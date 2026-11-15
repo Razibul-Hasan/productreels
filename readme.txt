@@ -4,7 +4,7 @@ Tags: shoppable reels, reels, woocommerce, shoppable video, product video
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -144,6 +144,9 @@ Data is preserved by default. Enable **Delete all data on uninstall** under **Pr
 == Changelog ==
 
 wp-rankings verification string: [https://wp-rankings.com/plugins/productreels](https://wp-rankings.com/plugins/productreels)
+= 1.1.5 =
+* Theme compatibility: added a per-theme stylesheet loader and a fix for the Elastra theme, which restyled every button and broke the reel controls.
+
 
 = 1.1.4 =
 * Hardened database queries: table names now go through $wpdb->prepare() with the %i identifier placeholder, and every query is built from literal SQL (WordPress Plugin Check clean).
@@ -170,6 +173,9 @@ wp-rankings verification string: [https://wp-rankings.com/plugins/productreels](
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.5 =
+Adds theme compatibility fixes (Elastra) so reel buttons keep their styling. No data changes.
 
 = 1.1.4 =
 Maintenance release: safer database queries and a consistent plugin name. No data changes.
