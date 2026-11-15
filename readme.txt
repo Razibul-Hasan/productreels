@@ -30,7 +30,7 @@ Display **WooCommerce reels** on product pages, homepages and landing pages as a
 
 **New to ProductReels? Watch the step-by-step tutorial:**
 
-* [ProductReels Tutorial – Create Shoppable Video Reels on YouTube](https://youtu.be/LrdGQSYt1Zw)
+[youtube https://www.youtube.com/watch?v=LrdGQSYt1Zw]
 
 **100% free:** No Pro plan, license key or locked features. Build shoppable video reels with Elementor, Gutenberg or a shortcode. Non-WooCommerce WordPress sites can also use video reels and custom links.
 
