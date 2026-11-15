@@ -1,0 +1,186 @@
+/**
+ * ProductReels – Elastra theme compatibility.
+ *
+ * Loaded only when Elastra (or a child theme of it) is active, and only on
+ * pages that print a reel. See includes/compat/class-productreels-theme-compat.php.
+ *
+ * Why this file exists
+ * --------------------
+ * Elastra's assets/css/block-styles.css styles every <button> on the site:
+ *
+ *   button:not(.components-button):not(.wp-block-navigation *)
+ *         :not(.pswp__button):not(.wc-block-mini-cart__button)
+ *         :not(.add_to_cart_button) { background: primary; padding; border;
+ *                                     border-radius; box-shadow; color; ... }
+ *
+ * Four :not() terms make that selector (0,4,1), which beats every rule the
+ * plugin uses to put its own buttons back ((0,2,0) to (0,3,0)). The result
+ * was green tiles, arrows, close and nav buttons, a green tap layer over the
+ * video, and a brightness filter on hover.
+ *
+ * How it is fixed
+ * ---------------
+ * The same declarations the plugin already uses (public/src/style.scss and
+ * src/shared/styles) are repeated here with one extra #id term in :not(), which
+ * lifts them to (1,x,x). They win without !important and without depending on
+ * stylesheet order. Only buttons inside a ProductReels scope are touched.
+ *
+ * To support another theme, copy this file to public/compat/<theme-slug>.css.
+ */
+
+/* Everything a ProductReels button can sit inside: inline widgets, the
+   fullscreen player portal and the compact (popup) player. */
+/* stylelint-disable selector-id-pattern */
+
+/* 1. Hover, focus and press. Elastra adds `filter: brightness() !important`
+      and nudges the button 1px on :active. Both are removed. */
+:is(.prs, .productreels-embed, .wr-portal-root, .wr-player-compact) button:not(#prs-compat):is(:hover, :focus, :active) {
+	filter: none !important;
+}
+
+:is(.prs, .productreels-embed, .wr-portal-root, .wr-player-compact) button:not(#prs-compat):active {
+	margin-block: 0;
+}
+
+/* 2. Reel tile: the whole card is one <button>. */
+:is(.prs, .productreels-embed) button.prs-tile:not(#prs-compat),
+:is(.prs, .productreels-embed) button.prs-tile:not(#prs-compat):is(:hover, :focus, :active) {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--pr-radius-reel);
+	background: var(--prs-card-bg, transparent);
+	box-shadow: none;
+	color: inherit;
+	font-size: inherit;
+	line-height: inherit;
+}
+
+/* 3. Carousel arrows (and the small ones under stacked cards). */
+:is(.prs, .productreels-embed) button.prs-arrow:not(#prs-compat),
+:is(.prs, .productreels-embed) button.prs-arrow:not(#prs-compat):is(:hover, :focus, :active) {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--prs-arrow-radius, 999px);
+	background: var(--prs-arrow-bg, var(--pr-surface));
+	color: var(--prs-arrow-fg, var(--pr-ink));
+	box-shadow: var(--pr-shadow-md);
+	font-size: inherit;
+	line-height: 1;
+}
+
+:is(.prs, .productreels-embed) button.prs-arrow:not(#prs-compat):hover:not(:disabled) {
+	background: var(--prs-arrow-bg-hover, var(--pr-surface-hover));
+	color: var(--prs-arrow-fg-hover, var(--pr-ink));
+}
+
+:is(.prs, .productreels-embed) button.prs-arrow:not(#prs-compat):focus-visible {
+	box-shadow: var(--pr-focus-ring);
+}
+
+/* 4. Popup close button. */
+:is(.prs, .productreels-embed) button.prs-close:not(#prs-compat),
+:is(.prs, .productreels-embed) button.prs-close:not(#prs-compat):is(:hover, :focus, :active) {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--pr-radius-pill);
+	background: var(--pr-ink);
+	color: var(--pr-on-ink);
+	box-shadow: 0 0 0 2px var(--pr-surface);
+	font-size: inherit;
+	line-height: 1;
+}
+
+:is(.prs, .productreels-embed) button.prs-close:not(#prs-compat):focus-visible {
+	box-shadow: 0 0 0 2px var(--pr-surface), 0 0 0 4px var(--pr-brand);
+}
+
+/* 5. Fullscreen / compact player: tap layer over the video. Without this the
+      whole video is covered by the theme's button colour. */
+:is(.wr-portal-root, .wr-player-compact) button.prs-player__tap:not(#prs-compat),
+:is(.wr-portal-root, .wr-player-compact) button.prs-player__tap:not(#prs-compat):is(:hover, :focus, :active) {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	box-shadow: none;
+}
+
+:is(.wr-portal-root, .wr-player-compact) button.prs-player__tap:not(#prs-compat):focus-visible {
+	box-shadow: inset 0 0 0 3px var(--pr-focus-studio);
+}
+
+/* 6. Player round icon buttons: sound, mute, share and similar. */
+:is(.wr-portal-root, .wr-player-compact) button.prs-iconbtn:not(#prs-compat),
+:is(.wr-portal-root, .wr-player-compact) button.prs-iconbtn:not(#prs-compat):is(:hover, :focus, :active) {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--pr-radius-pill);
+	background: var(--pr-reel-badge);
+	color: var(--pr-on-reel);
+	box-shadow: none;
+	font-size: inherit;
+	line-height: 1;
+}
+
+:is(.wr-portal-root, .wr-player-compact) .prs-volume button.prs-iconbtn:not(#prs-compat) {
+	background: transparent;
+}
+
+:is(.wr-portal-root, .wr-player-compact) button.prs-iconbtn:not(#prs-compat):focus-visible {
+	box-shadow: var(--pr-focus-ring-studio);
+}
+
+/* 7. Player close and previous / next. */
+.wr-portal-root button.prs-navbtn:not(#prs-compat),
+.wr-portal-root button.prs-navbtn:not(#prs-compat):is(:hover, :focus, :active) {
+	min-height: 0;
+	padding: 0;
+	border: 1px solid var(--pr-studio-line-strong);
+	border-radius: var(--prs-nav-radius, 999px);
+	background: var(--prs-nav-bg, var(--pr-studio-raised));
+	color: var(--prs-nav-fg, var(--pr-on-studio));
+	box-shadow: none;
+	font-size: inherit;
+	line-height: 1;
+}
+
+.wr-portal-root button.prs-navbtn:not(#prs-compat):hover {
+	background: var(--prs-nav-bg-hover, var(--pr-studio-line));
+	color: var(--prs-nav-fg-hover, var(--pr-on-studio));
+}
+
+.wr-portal-root button.prs-navbtn:not(#prs-compat):focus-visible {
+	box-shadow: var(--pr-focus-ring-studio);
+}
+
+/* 8. Add-to-cart round button on the product card. */
+:is(.wr-portal-root, .wr-player-compact) button.prs-card__add:not(#prs-compat),
+:is(.wr-portal-root, .wr-player-compact) button.prs-card__add:not(#prs-compat):is(:hover, :focus, :active) {
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--pr-radius-pill);
+	background: var(--pr-ink);
+	color: var(--pr-on-ink);
+	box-shadow: none;
+	font-size: inherit;
+	line-height: 1;
+}
+
+:is(.wr-portal-root, .wr-player-compact) button.prs-card__add:not(#prs-compat):hover {
+	background: var(--pr-studio-raised);
+}
+
+:is(.wr-portal-root, .wr-player-compact) button.prs-card__add.is-done:not(#prs-compat) {
+	background: var(--pr-ok);
+}
+
+:is(.wr-portal-root, .wr-player-compact) button.prs-card__add:not(#prs-compat):focus-visible {
+	box-shadow: var(--pr-focus-ring);
+}

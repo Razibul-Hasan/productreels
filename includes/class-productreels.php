@@ -174,6 +174,7 @@ class Productreels {
 		 * side of the site.
 		 */
 		require_once plugin_dir_path( __DIR__ ) . 'public/class-productreels-public.php';
+		require_once plugin_dir_path( __DIR__ ) . 'includes/compat/class-productreels-theme-compat.php';
 
 		$this->loader = new Productreels_Loader();
 	}
@@ -252,6 +253,9 @@ class Productreels {
 		// Registered on every page, enqueued only when a mount node was printed.
 		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'register_assets' );
 		$this->loader->add_action( 'wp_footer', $plugin_public, 'maybe_enqueue', 5 );
+
+		// Per-theme fixes for themes that restyle every button. Loaded right after the bundle.
+		Productreels_Theme_Compat::register( $this->loader );
 
 		// The on-demand player chunk has no handle of its own to carry its strings.
 		$this->loader->add_filter( 'load_script_translations', $plugin_public, 'merge_player_translations', 10, 4 );
