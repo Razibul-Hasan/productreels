@@ -122,6 +122,19 @@ export const PlayerStep = ( { styles, set } ) => (
 			) }
 		</PanelSection>
 
+		<PanelSection title={ __( 'Background', 'productreels' ) }>
+			<StyleColor
+				label={ __( 'Player background', 'productreels' ) }
+				path="playerBgColor"
+				styles={ styles }
+				set={ set }
+				help={ __(
+					'The colour behind the video when the player is open.',
+					'productreels'
+				) }
+			/>
+		</PanelSection>
+
 		<PanelSection title={ __( 'Navigation buttons', 'productreels' ) }>
 			<Field label={ __( 'Normal', 'productreels' ) }>
 				<div className="pr-fieldgrid">

@@ -16,7 +16,9 @@
  */
 
 import {
+	memo,
 	useCallback,
+	useDeferredValue,
 	useEffect,
 	useMemo,
 	useRef,
@@ -60,6 +62,13 @@ import {
 } from './editor/step-memory';
 
 const PANEL_ID = 'pr-studio-panel';
+
+/**
+ * The preview, memoized so it re-renders only when the widget, styles or
+ * device change, not on every unrelated editor state change (panel toggle,
+ * saving flag, dialogs).
+ */
+const Preview = memo( WidgetRenderer );
 
 /** Each step's panel title and one-line description. */
 const STEP_TEXT = {
@@ -204,7 +213,6 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 	const [ attached, setAttached ] = useState( [] );
 	const [ savedId, setSavedId ] = useState( widgetId || 0 );
 	const [ device, setDevice ] = useState( 'desktop' );
-	const [ changed, setChanged ] = useState( false );
 	const [ confirming, setConfirming ] = useState( null );
 	const [ deleting, setDeleting ] = useState( false );
 	const [ playing, setPlaying ] = useState( null );
@@ -223,6 +231,13 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 	} );
 
 	// A widget with no record yet is unsaved by definition.
+	// Derived, not stored: one render per edit instead of two.
+	const changed = useMemo(
+		() => snapshot( name, styles, attached ) !== baseline.current,
+		// baseline is a ref reset by adopt(), which also sets this state.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[ name, styles, attached, savedId ]
+	);
 	const dirty = changed || ! savedId;
 	const label = name.trim() || __( 'Untitled widget', 'productreels' );
 	const clearUnsaved = useUnsavedChanges( dirty, label );
@@ -239,7 +254,6 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 			attached: widget.reels,
 		};
 		baseline.current = snapshot( widget.name, widget.styles, widget.reels );
-		setChanged( false );
 	}, [] );
 
 	useEffect( () => {
@@ -268,11 +282,6 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 		};
 	}, [ widgetId, isNew, adopt, toasts ] );
 
-	const markChanged = ( nextName, nextStyles, nextAttached ) =>
-		setChanged(
-			snapshot( nextName, nextStyles, nextAttached ) !== baseline.current
-		);
-
 	/**
 	 * Write one style, or several at once.
 	 *
@@ -293,17 +302,14 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 		);
 
 		setStyles( next );
-		markChanged( name, next, attached );
 	};
 
 	const rename = ( value ) => {
 		setName( value );
-		markChanged( value, styles, attached );
 	};
 
 	const updateReels = ( next ) => {
 		setAttached( next );
-		markChanged( name, styles, next );
 	};
 
 	const canSave = ! saving && ! loading && dirty;
@@ -399,7 +405,6 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 		setName( saved.current.name );
 		setStyles( saved.current.styles );
 		setAttached( saved.current.attached );
-		setChanged( false );
 		setConfirming( null );
 		toasts.success( __( 'Changes discarded', 'productreels' ), {
 			icon: 'undo',
@@ -485,6 +490,14 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 		// duplicateWidget only reads savedId.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[ savedId, changed ]
+	);
+
+	// Dragging a slider updates the panel instantly; the heavy preview
+	// follows on a lower-priority render.
+	const previewStyles = useDeferredValue( styles );
+	const previewWidget = useMemo(
+		() => ( { id: savedId, name, reels: attached } ),
+		[ savedId, name, attached ]
 	);
 
 	const stepProps = {
@@ -577,9 +590,9 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 		);
 	} else {
 		stageBody = (
-			<WidgetRenderer
-				widget={ { id: savedId, name, reels: attached } }
-				styles={ styles }
+			<Preview
+				widget={ previewWidget }
+				styles={ previewStyles }
 				device={ device }
 				inEditor
 				onOpen={ preview }
@@ -650,7 +663,7 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 
 			{ playing && (
 				<Player
-					widget={ { id: savedId, name, reels: attached } }
+					widget={ previewWidget }
 					styles={ styles }
 					startReel={ playing.index }
 					services={ editorServices }

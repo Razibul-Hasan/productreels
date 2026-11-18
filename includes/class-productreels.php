@@ -112,69 +112,50 @@ class Productreels {
 		/**
 		 * The install layer: table definitions and the schema migration runner.
 		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/install/class-productreels-schema.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/install/class-productreels-migrations.php';
+		// Classes load on first use, so a storefront request never parses the
+		// REST controllers, repositories or admin class it does not touch.
+		spl_autoload_register(
+			static function ( $class_name ) {
+				static $map = array(
+					'Productreels_Schema' => 'includes/install/class-productreels-schema.php',
+					'Productreels_Migrations' => 'includes/install/class-productreels-migrations.php',
+					'Productreels_Validator' => 'includes/support/class-productreels-validator.php',
+					'Productreels_Rate_Limiter' => 'includes/support/class-productreels-rate-limiter.php',
+					'Productreels_Media' => 'includes/support/class-productreels-media.php',
+					'Productreels_Render_Cache' => 'includes/support/class-productreels-render-cache.php',
+					'Productreels_Promo' => 'includes/support/class-productreels-promo.php',
+					'Productreels_Elementor' => 'includes/integrations/class-productreels-elementor.php',
+					'Productreels_Sales' => 'includes/integrations/class-productreels-sales.php',
+					'Productreels_Repository' => 'includes/data/class-productreels-repository.php',
+					'Productreels_Settings' => 'includes/data/class-productreels-settings.php',
+					'Productreels_Files' => 'includes/data/class-productreels-files.php',
+					'Productreels_Clicks' => 'includes/data/class-productreels-clicks.php',
+					'Productreels_Reels' => 'includes/data/class-productreels-reels.php',
+					'Productreels_Widgets' => 'includes/data/class-productreels-widgets.php',
+					'Productreels_Stats' => 'includes/data/class-productreels-stats.php',
+					'Productreels_Rest_Controller' => 'includes/rest/class-productreels-rest-controller.php',
+					'Productreels_Rest_Widgets' => 'includes/rest/class-productreels-rest-widgets.php',
+					'Productreels_Rest_Reels' => 'includes/rest/class-productreels-rest-reels.php',
+					'Productreels_Rest_Products' => 'includes/rest/class-productreels-rest-products.php',
+					'Productreels_Rest_Tracking' => 'includes/rest/class-productreels-rest-tracking.php',
+					'Productreels_Rest_Settings' => 'includes/rest/class-productreels-rest-settings.php',
+					'Productreels_Rest_Overview' => 'includes/rest/class-productreels-rest-overview.php',
+					'Productreels_Rest_Promo' => 'includes/rest/class-productreels-rest-promo.php',
+					'Productreels_Rest' => 'includes/rest/class-productreels-rest.php',
+					'Productreels_Shortcodes' => 'includes/frontend/class-productreels-shortcodes.php',
+					'Productreels_Block' => 'includes/frontend/class-productreels-block.php',
+					'Productreels_Product_Pages' => 'includes/frontend/class-productreels-product-pages.php',
+					'Productreels_Admin' => 'admin/class-productreels-admin.php',
+					'Productreels_Public' => 'public/class-productreels-public.php',
+					'Productreels_Theme_Compat' => 'includes/compat/class-productreels-theme-compat.php',
+					'Productreels_WooCommerce' => 'includes/integrations/class-productreels-woocommerce.php',
+				);
 
-		/**
-		 * Support classes the data layer leans on.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/support/class-productreels-validator.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/support/class-productreels-rate-limiter.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/support/class-productreels-media.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/support/class-productreels-render-cache.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/support/class-productreels-promo.php';
-
-		/**
-		 * Integrations: WooCommerce helpers (always), Elementor (only when it is there).
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/integrations/class-productreels-woocommerce.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/integrations/class-productreels-elementor.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/integrations/class-productreels-sales.php';
-
-		/**
-		 * The data layer: the repository base, the five repositories and settings.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/data/class-productreels-repository.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/data/class-productreels-settings.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/data/class-productreels-files.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/data/class-productreels-clicks.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/data/class-productreels-reels.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/data/class-productreels-widgets.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/data/class-productreels-stats.php';
-
-		/**
-		 * The REST layer: the base controller, one controller per resource, and
-		 * the registrar that hooks them all to rest_api_init.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/rest/class-productreels-rest-controller.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/rest/class-productreels-rest-widgets.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/rest/class-productreels-rest-reels.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/rest/class-productreels-rest-products.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/rest/class-productreels-rest-tracking.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/rest/class-productreels-rest-settings.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/rest/class-productreels-rest-overview.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/rest/class-productreels-rest-promo.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/rest/class-productreels-rest.php';
-
-		/**
-		 * The frontend layer: shortcodes and the block, both of which only print
-		 * a mount node for the public bundle.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'includes/frontend/class-productreels-shortcodes.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/frontend/class-productreels-block.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/frontend/class-productreels-product-pages.php';
-
-		/**
-		 * The class responsible for defining all actions that occur in the admin area.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'admin/class-productreels-admin.php';
-
-		/**
-		 * The class responsible for defining all actions that occur in the public-facing
-		 * side of the site.
-		 */
-		require_once plugin_dir_path( __DIR__ ) . 'public/class-productreels-public.php';
-		require_once plugin_dir_path( __DIR__ ) . 'includes/compat/class-productreels-theme-compat.php';
+				if ( isset( $map[ $class_name ] ) ) {
+					require_once PRODUCTREELS_PATH . $map[ $class_name ];
+				}
+			}
+		);
 
 		$this->loader = new Productreels_Loader();
 	}

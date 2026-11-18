@@ -56,7 +56,7 @@ export const DeviceNote = ( { device } ) => {
 
 /* Keys 1.0.0 seeds with a transparent colour; their opacity is part of the
    setting, so they always show it. */
-const ALPHA_KEYS = [ 'overlayColor', 'cardBgColor' ];
+const ALPHA_KEYS = [ 'overlayColor', 'cardBgColor', 'playerBgColor' ];
 
 /**
  * A colour setting. 1.0.0's picker let every colour carry an alpha

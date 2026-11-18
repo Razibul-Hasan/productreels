@@ -60,7 +60,7 @@ body.wr-player-open {
 	align-items: center;
 	justify-content: center;
 	overflow: hidden;
-	background: var(--pr-studio);
+	background: var(--prs-room-bg, var(--pr-studio));
 	touch-action: none;
 	animation: prs-fade-in 320ms var(--prs-out);
 }

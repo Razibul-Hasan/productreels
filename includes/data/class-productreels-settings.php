@@ -247,6 +247,9 @@ class Productreels_Settings {
 			'showSeekbar'               => true,
 			'showVolumeControl'         => true,
 
+			// The player's background.
+			'playerBgColor'             => '#161a33',
+
 			// Preview nav buttons, inside the player.
 			'previewBtnBgColor'         => '#22274a',
 			'previewBtnIconColor'       => '#eef0ff',

@@ -57,6 +57,7 @@ export const styleVars = ( styles ) => ( {
  * @return {Object} Inline custom properties for the player's root.
  */
 export const playerVars = ( styles ) => ( {
+	'--prs-room-bg': styles.playerBgColor,
 	'--prs-nav-bg': styles.previewBtnBgColor,
 	'--prs-nav-fg': styles.previewBtnIconColor,
 	'--prs-nav-bg-hover': styles.previewBtnHoverBgColor,

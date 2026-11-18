@@ -405,6 +405,8 @@ class Productreels_Validator {
 			'showSeekbar'               => $flag,
 			'showVolumeControl'         => $flag,
 
+			'playerBgColor'             => $color,
+
 			// Preview nav buttons.
 			'previewBtnBgColor'         => $color,
 			'previewBtnIconColor'       => $color,
