@@ -1,13 +1,14 @@
 /**
  * Look step: what visitors see before they press play.
  *
- * Title, overlay, preview, hover, play button, view count, border and
- * shadow, and the carousel arrows. Each control writes the key 1.0.0 wrote.
- * Three 1.0.0 settings the design doesn't draw stay here, next to what they
- * belong to: the reel title on reels without a product card
- * (`showFallbackTitle`), the view count's background (`viewsBgColor`) and
- * the arrows' corner radius (`carouselBtnBorderRadius`); hover effect keeps
- * 1.0.0's "None", its default.
+ * Grouped the way a merchant thinks about a reel on the page: its title and
+ * overlay, the icons on it, its frame (border, corners, shadow), then how it
+ * moves (preview before play, hover effect). Each control writes the key
+ * 1.0.0 wrote. Three 1.0.0 settings the design doesn't draw stay here, next
+ * to what they belong to: the reel title on reels without a product card
+ * (`showFallbackTitle`) and the view count's background (`viewsBgColor`);
+ * hover effect keeps 1.0.0's "None", its default. The carousel arrows'
+ * colours live with the rest of the arrow settings, in the Layout step.
  */
 
 import { __ } from '@wordpress/i18n';
@@ -38,15 +39,13 @@ export const LookStep = ( { styles, set, device } ) => {
 	// "Off" is the click behaviour; 1.0.0's disable flag reads as Off and is
 	// cleared on any change, so a widget can never say hover and not preview.
 	const preview = styles.disablePreview ? 'click' : styles.playBehavior;
-	const carouselArrows =
-		styles.template === 'carousel' || styles.template === 'stacked';
 
 	return (
 		<>
-			<PanelSection title={ __( 'Title', 'productreels' ) }>
+			<PanelSection title={ __( 'Reel title', 'productreels' ) }>
 				<Segmented
 					block
-					label={ __( 'Title', 'productreels' ) }
+					label={ __( 'Reel title', 'productreels' ) }
 					value={ titleValue }
 					onChange={ ( value ) => set( 'appearance', value ) }
 					options={ [
@@ -80,9 +79,12 @@ export const LookStep = ( { styles, set, device } ) => {
 							) }
 						</p>
 						<Toggle
-							label={ __( 'Reel title', 'productreels' ) }
+							label={ __(
+								'Title on reels without a product',
+								'productreels'
+							) }
 							description={ __(
-								'On reels without a product card.',
+								'Shows the reel’s own title where there is no product card.',
 								'productreels'
 							) }
 							checked={ !! styles.showFallbackTitle }
@@ -90,6 +92,24 @@ export const LookStep = ( { styles, set, device } ) => {
 								set( 'showFallbackTitle', value )
 							}
 						/>
+						<div className="pr-fieldgrid">
+							<StyleColor
+								label={ __( 'Shade', 'productreels' ) }
+								help={ __(
+									'Darkens the video so text stays readable.',
+									'productreels'
+								) }
+								path="overlayColor"
+								styles={ styles }
+								set={ set }
+							/>
+							<StyleColor
+								label={ __( 'Text', 'productreels' ) }
+								path="captionColor"
+								styles={ styles }
+								set={ set }
+							/>
+						</div>
 					</>
 				) }
 				{ titleValue === 'title' && (
@@ -102,75 +122,7 @@ export const LookStep = ( { styles, set, device } ) => {
 				) }
 			</PanelSection>
 
-			{ ! circle && appearance === 'overlay' && (
-				<PanelSection title={ __( 'Overlay', 'productreels' ) }>
-					<div className="pr-fieldgrid">
-						<StyleColor
-							label={ __( 'Shade', 'productreels' ) }
-							path="overlayColor"
-							styles={ styles }
-							set={ set }
-						/>
-						<StyleColor
-							label={ __( 'Text', 'productreels' ) }
-							path="captionColor"
-							styles={ styles }
-							set={ set }
-						/>
-					</div>
-				</PanelSection>
-			) }
-
-			<PanelSection title={ __( 'Preview before play', 'productreels' ) }>
-				<Segmented
-					block
-					label={ __( 'Preview before play', 'productreels' ) }
-					value={ preview }
-					onChange={ ( value ) =>
-						set( { playBehavior: value, disablePreview: false } )
-					}
-					options={ [
-						{ value: 'click', label: __( 'Off', 'productreels' ) },
-						{
-							value: 'hover',
-							label: __( 'On hover', 'productreels' ),
-						},
-						{
-							value: 'autoplay',
-							label: __( 'When visible', 'productreels' ),
-						},
-					] }
-				/>
-				<p className="pr-t-small pr-muted">
-					{ __(
-						'Plays the video silently on the reel itself.',
-						'productreels'
-					) }
-				</p>
-			</PanelSection>
-
-			<PanelSection title={ __( 'Hover effect', 'productreels' ) }>
-				<Segmented
-					block
-					label={ __( 'Hover effect', 'productreels' ) }
-					value={ styles.hoverEffect }
-					onChange={ ( value ) => set( 'hoverEffect', value ) }
-					options={ [
-						{ value: 'none', label: __( 'None', 'productreels' ) },
-						{
-							value: 'zoom-in',
-							label: __( 'Zoom in', 'productreels' ),
-						},
-						{
-							value: 'zoom-out',
-							label: __( 'Zoom out', 'productreels' ),
-						},
-						{ value: 'lift', label: __( 'Lift', 'productreels' ) },
-					] }
-				/>
-			</PanelSection>
-
-			<PanelSection>
+			<PanelSection title={ __( 'On each reel', 'productreels' ) }>
 				<Toggle
 					label={ __( 'Play button', 'productreels' ) }
 					description={ __(
@@ -227,7 +179,7 @@ export const LookStep = ( { styles, set, device } ) => {
 			</PanelSection>
 
 			<PanelSection
-				title={ __( 'Border and shadow', 'productreels' ) }
+				title={ __( 'Border, corners and shadow', 'productreels' ) }
 				aside={ <DeviceNote device={ device } /> }
 			>
 				<RangeField
@@ -246,7 +198,7 @@ export const LookStep = ( { styles, set, device } ) => {
 				<RangeField
 					label={ __( 'Corner radius', 'productreels' ) }
 					help={ __(
-						'Each device has its own; the rest are the same on every device.',
+						'Set for the device shown in the preview. The other settings here apply to every device.',
 						'productreels'
 					) }
 					min={ 0 }
@@ -275,51 +227,73 @@ export const LookStep = ( { styles, set, device } ) => {
 				/>
 			</PanelSection>
 
-			{ carouselArrows && (
-				<PanelSection title={ __( 'Carousel arrows', 'productreels' ) }>
-					<Field label={ __( 'Normal', 'productreels' ) }>
-						<div className="pr-fieldgrid">
-							<StyleColor
-								label={ __( 'Background', 'productreels' ) }
-								path="carouselBtnBgColor"
-								styles={ styles }
-								set={ set }
-							/>
-							<StyleColor
-								label={ __( 'Icon', 'productreels' ) }
-								path="carouselBtnIconColor"
-								styles={ styles }
-								set={ set }
-							/>
-						</div>
-					</Field>
-					<Field label={ __( 'On hover', 'productreels' ) }>
-						<div className="pr-fieldgrid">
-							<StyleColor
-								label={ __( 'Background', 'productreels' ) }
-								path="carouselBtnHoverBgColor"
-								styles={ styles }
-								set={ set }
-							/>
-							<StyleColor
-								label={ __( 'Icon', 'productreels' ) }
-								path="carouselBtnHoverIconColor"
-								styles={ styles }
-								set={ set }
-							/>
-						</div>
-					</Field>
-					<RangeField
-						label={ __( 'Corner radius', 'productreels' ) }
-						min={ 0 }
-						max={ 100 }
-						value={ styles.carouselBtnBorderRadius }
+			<PanelSection title={ __( 'Motion', 'productreels' ) }>
+				<Field
+					label={ __( 'Preview before play', 'productreels' ) }
+					help={ __(
+						'Plays the video silently on the reel itself.',
+						'productreels'
+					) }
+				>
+					<Segmented
+						block
+						label={ __( 'Preview before play', 'productreels' ) }
+						value={ preview }
 						onChange={ ( value ) =>
-							set( 'carouselBtnBorderRadius', value )
+							set( {
+								playBehavior: value,
+								disablePreview: false,
+							} )
 						}
+						options={ [
+							{
+								value: 'click',
+								label: __( 'Off', 'productreels' ),
+							},
+							{
+								value: 'hover',
+								label: __( 'On hover', 'productreels' ),
+							},
+							{
+								value: 'autoplay',
+								label: __( 'When visible', 'productreels' ),
+							},
+						] }
 					/>
-				</PanelSection>
-			) }
+				</Field>
+				<Field
+					label={ __( 'Hover effect', 'productreels' ) }
+					help={ __(
+						'How a reel reacts when the pointer is over it.',
+						'productreels'
+					) }
+				>
+					<Segmented
+						block
+						label={ __( 'Hover effect', 'productreels' ) }
+						value={ styles.hoverEffect }
+						onChange={ ( value ) => set( 'hoverEffect', value ) }
+						options={ [
+							{
+								value: 'none',
+								label: __( 'None', 'productreels' ),
+							},
+							{
+								value: 'zoom-in',
+								label: __( 'Zoom in', 'productreels' ),
+							},
+							{
+								value: 'zoom-out',
+								label: __( 'Zoom out', 'productreels' ),
+							},
+							{
+								value: 'lift',
+								label: __( 'Lift', 'productreels' ),
+							},
+						] }
+					/>
+				</Field>
+			</PanelSection>
 		</>
 	);
 };

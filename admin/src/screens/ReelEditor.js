@@ -3,9 +3,11 @@
  *
  * A wide dialog. On the left the reel in the storefront player, compact and
  * live: every change to the form shows there at once. On the right, top to
- * bottom: Video (where the clips come from, their order), Title, Cover (a
- * frame from the video or any image) and Shop this reel (tagged products and
- * buttons, each picked in a dialog over the sheet).
+ * bottom, the two things a reel can't save without, numbered and marked
+ * Required or Done: 1. Video (where the clips come from, their order) and
+ * 2. Shop this reel (tagged products and buttons, each picked in a dialog
+ * over the sheet). Then, marked Optional, Title and cover (a frame from the
+ * video or any image).
  *
  * The saved payload is 1.0.0's: { title, thumbnail, links, files }, with the
  * same file and link shapes, through the same REST calls. A reel still needs
@@ -25,6 +27,7 @@ import { CompactPlayer } from '@shared/player/CompactPlayer';
 import { Icon } from '@shared/Icon';
 import { boot, products as productsApi, reels as reelsApi } from '../api';
 import {
+	Badge,
 	Button,
 	ConfirmDialog,
 	Dialog,
@@ -61,6 +64,60 @@ import { splitBySize, tooBigMessage } from '../upload-limit';
 import { rowForError, sortLinkResults } from '../link-results';
 
 const TITLE_ID = 'pr-reel-title';
+
+/**
+ * A section's heading, saying what the section is for and whether the reel
+ * needs it: numbered with Required or Done for the two things a reel can't
+ * save without, Optional for the rest. Status is always a word, never colour
+ * alone.
+ *
+ * @param {Object}  props          Props.
+ * @param {string}  props.id       The heading's id, for aria-labelledby.
+ * @param {number}  props.number   The step number; none for optional parts.
+ * @param {string}  props.title    The heading.
+ * @param {string}  props.hint     One line under it.
+ * @param {boolean} props.done     Whether a required part is filled in.
+ * @param {boolean} props.optional Whether the reel can save without it.
+ * @return {Object} The heading.
+ */
+const SectionHead = ( { id, number, title, hint, done, optional } ) => {
+	let status = (
+		<Badge tone="outline">{ __( 'Required', 'productreels' ) }</Badge>
+	);
+
+	if ( optional ) {
+		status = (
+			<Badge tone="outline">{ __( 'Optional', 'productreels' ) }</Badge>
+		);
+	} else if ( done ) {
+		status = (
+			<Badge tone="ok" icon="check">
+				{ __( 'Done', 'productreels' ) }
+			</Badge>
+		);
+	}
+
+	return (
+		<div className="pr-sheet__sechead">
+			<div className="pr-sheet__secmain">
+				<h3 className="pr-t-heading pr-sheet__sectitle" id={ id }>
+					{ number && (
+						<span
+							className="pr-sheet__num pr-t-caption"
+							data-done={ done ? 'true' : undefined }
+							aria-hidden="true"
+						>
+							{ number }
+						</span>
+					) }
+					{ title }
+				</h3>
+				{ hint && <p className="pr-t-small">{ hint }</p> }
+			</div>
+			{ status }
+		</div>
+	);
+};
 
 const SOURCE_META = {
 	native: { icon: 'success', label: __( 'Uploaded', 'productreels' ) },
@@ -854,25 +911,29 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 					className="pr-sheet__section"
 					aria-labelledby="pr-reel-video"
 				>
-					<div className="pr-sheet__sechead">
-						<h3 className="pr-t-heading" id="pr-reel-video">
-							{ __( 'Video', 'productreels' ) }
-						</h3>
-						{ files.length > 0 && (
-							<span className="pr-t-small pr-muted">
-								{ sprintf(
-									/* translators: %s: number of clips. */
-									_n(
-										'%s clip',
-										'%s clips',
-										files.length,
+					<SectionHead
+						id="pr-reel-video"
+						number={ 1 }
+						title={ __( 'Video', 'productreels' ) }
+						done={ files.length > 0 }
+						hint={
+							files.length > 0
+								? sprintf(
+										/* translators: %s: number of clips. */
+										_n(
+											'%s clip.',
+											'%s clips. They play in this order; use the arrows to change it.',
+											files.length,
+											'productreels'
+										),
+										formatNumber( files.length )
+									)
+								: __(
+										'Upload a vertical video, or paste a YouTube Shorts, Vimeo or video link.',
 										'productreels'
-									),
-									formatNumber( files.length )
-								) }
-							</span>
-						) }
-					</div>
+									)
+						}
+					/>
 					{ rows.length > 0 && (
 						<VideoList
 							items={ rows }
@@ -942,7 +1003,50 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 					) }
 				</section>
 
-				<section className="pr-sheet__section">
+				<section
+					className="pr-sheet__section"
+					aria-labelledby="pr-reel-shop"
+				>
+					<SectionHead
+						id="pr-reel-shop"
+						number={ 2 }
+						title={ __( 'Shop this reel', 'productreels' ) }
+						done={ links.length > 0 }
+						hint={ __(
+							'Tag products or add a button. They show over the video so shoppers can buy.',
+							'productreels'
+						) }
+					/>
+					<ShopLinks
+						ref={ tagRef }
+						links={ links }
+						products={ products }
+						wooActive={ wooActive }
+						onTag={ openTagging }
+						onAddButton={ () => openButton() }
+						onEdit={ openButton }
+						onRemove={ ( index ) =>
+							setLinks(
+								links.filter( ( entry, at ) => at !== index )
+							)
+						}
+						onMove={ moveLink }
+					/>
+				</section>
+
+				<section
+					className="pr-sheet__section"
+					aria-labelledby="pr-reel-details"
+				>
+					<SectionHead
+						id="pr-reel-details"
+						optional
+						title={ __( 'Title and cover', 'productreels' ) }
+						hint={ __(
+							'How the reel looks before it plays. Leave them as they are if you like.',
+							'productreels'
+						) }
+					/>
 					<TextField
 						id={ TITLE_ID }
 						label={ __( 'Title', 'productreels' ) }
@@ -954,17 +1058,9 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 						value={ title }
 						onChange={ ( event ) => setTitle( event.target.value ) }
 					/>
-				</section>
-
-				<section
-					className="pr-sheet__section"
-					aria-labelledby="pr-reel-cover"
-				>
-					<div className="pr-sheet__sechead">
-						<h3 className="pr-t-heading" id="pr-reel-cover">
-							{ __( 'Cover', 'productreels' ) }
-						</h3>
-					</div>
+					<span className="pr-t-label" id="pr-reel-cover">
+						{ __( 'Cover', 'productreels' ) }
+					</span>
 					<Filmstrip
 						src={ captureSrc }
 						provider={ provider }
@@ -983,35 +1079,6 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 							setPick( null );
 							setThumbnail( '' );
 						} }
-					/>
-				</section>
-
-				<section
-					className="pr-sheet__section"
-					aria-labelledby="pr-reel-shop"
-				>
-					<div className="pr-sheet__sechead">
-						<h3 className="pr-t-heading" id="pr-reel-shop">
-							{ __( 'Shop this reel', 'productreels' ) }
-						</h3>
-						<span className="pr-t-small pr-muted">
-							{ __( 'Shown over the video', 'productreels' ) }
-						</span>
-					</div>
-					<ShopLinks
-						ref={ tagRef }
-						links={ links }
-						products={ products }
-						wooActive={ wooActive }
-						onTag={ openTagging }
-						onAddButton={ () => openButton() }
-						onEdit={ openButton }
-						onRemove={ ( index ) =>
-							setLinks(
-								links.filter( ( entry, at ) => at !== index )
-							)
-						}
-						onMove={ moveLink }
 					/>
 				</section>
 			</div>

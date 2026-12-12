@@ -40,6 +40,7 @@ import {
 	STUDIO_STEPS,
 	Skeleton,
 	Stage,
+	StepNav,
 	StudioHeader,
 	StudioPanel,
 	StudioRail,
@@ -77,48 +78,58 @@ const STEP_TEXT = {
 	reels: {
 		title: __( 'Reels', 'productreels' ),
 		description: __(
-			'Drag to set the order they appear in.',
+			'Choose which videos this widget shows. Drag them to set the order.',
 			'productreels'
 		),
 	},
 	layout: {
 		title: __( 'Layout', 'productreels' ),
-		description: __( 'How reels sit on the page.', 'productreels' ),
+		description: __(
+			'Pick a layout, then set the size, spacing and heading.',
+			'productreels'
+		),
 	},
 	look: {
 		title: __( 'Look', 'productreels' ),
 		description: __(
-			'What visitors see before they press play.',
+			'Style each reel as it sits on the page, before anyone presses play.',
 			'productreels'
 		),
 	},
 	player: {
 		title: __( 'Player', 'productreels' ),
 		description: __(
-			'What opens when a shopper taps a reel.',
+			'The full-screen player that opens when a shopper taps a reel.',
 			'productreels'
 		),
 	},
 	card: {
 		title: __( 'Product card', 'productreels' ),
-		description: __( 'How tagged products appear.', 'productreels' ),
+		description: __(
+			'How tagged products and their buy button appear.',
+			'productreels'
+		),
 	},
 	advanced: {
 		title: __( 'Advanced', 'productreels' ),
 		description: __(
-			'Video loading, and a class for your own CSS.',
+			'Optional. Video loading, and a class for your own CSS.',
 			'productreels'
 		),
 	},
 	place: {
 		title: __( 'Place it', 'productreels' ),
-		description: __( 'Put this widget on a page.', 'productreels' ),
+		description: __(
+			'Add this widget to a page with a shortcode, block or Elementor.',
+			'productreels'
+		),
 	},
 };
 
-const STEP_IDS = STUDIO_STEPS.map( ( step ) => step.id ).concat(
-	PLACE_STEP.id
-);
+/** Every step in rail order, the last being Place it. */
+const ALL_STEPS = STUDIO_STEPS.concat( PLACE_STEP );
+
+const STEP_IDS = ALL_STEPS.map( ( step ) => step.id );
 
 /**
  * Write a dotted path into a nested object without mutating the original.
@@ -643,6 +654,25 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 	}
 
 	const text = STEP_TEXT[ step ];
+	const stepIndex = STEP_IDS.indexOf( step );
+	const isPlace = step === PLACE_STEP.id;
+	// Place it is where the work ends up, not one more setting: it gets no
+	// number, and the last setting step leads into it.
+	const eyebrow = isPlace
+		? __( 'Last step', 'productreels' )
+		: sprintf(
+				/* translators: 1: this step's number, 2: how many setting steps. */
+				__( 'Step %1$d of %2$d', 'productreels' ),
+				stepIndex + 1,
+				STUDIO_STEPS.length
+			);
+	const stepNav = (
+		<StepNav
+			prev={ ALL_STEPS[ stepIndex - 1 ] || null }
+			next={ ALL_STEPS[ stepIndex + 1 ] || null }
+			onStep={ selectStep }
+		/>
+	);
 
 	// A deleted widget, a stale link or a dropped connection: say so, rather
 	// than an empty editor with a shortcode for a widget that isn't there.
@@ -723,9 +753,13 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 				panel={
 					panelOpen && (
 						<StudioPanel
+							// A new step starts at the top of its panel.
+							key={ step }
 							id={ PANEL_ID }
 							title={ text.title }
 							description={ text.description }
+							eyebrow={ eyebrow }
+							footer={ stepNav }
 						>
 							{ body }
 						</StudioPanel>

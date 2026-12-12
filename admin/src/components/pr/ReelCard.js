@@ -61,7 +61,7 @@ export const widgetsLabel = ( count ) =>
 				_n( 'In %s widget', 'In %s widgets', count, 'productreels' ),
 				formatNumber( count )
 			)
-		: __( 'Not in a widget', 'productreels' );
+		: __( 'Not used yet', 'productreels' );
 
 /**
  * The reel's cover: its own image, its first file's poster, or the first
@@ -223,7 +223,24 @@ export const ReelCard = ( {
 								{ buttonsLabel( buttons ) }
 							</span>
 						) }
-						<span>{ widgetsLabel( reel.widget_count || 0 ) }</span>
+						{ /* A reel in no widget shows nowhere on the site: say so
+						     in the warning colour, with an alert icon, so it
+						     stands out. */ }
+						<span
+							className={
+								reel.widget_count > 0
+									? undefined
+									: 'pr-reelcard__unused'
+							}
+						>
+							<Icon
+								name={
+									reel.widget_count > 0 ? 'grid' : 'alert'
+								}
+								size={ 13 }
+							/>
+							{ widgetsLabel( reel.widget_count || 0 ) }
+						</span>
 					</span>
 				</button>
 				<div className="pr-reelcard__actions" ref={ more }>

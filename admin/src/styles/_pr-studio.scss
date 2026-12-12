@@ -242,6 +242,47 @@ a.pr-studio__crumb:focus-visible {
 	border-top: 0;
 }
 
+/* "Step 2 of 6" above the step's title. */
+
+.pr-panel__eyebrow {
+	margin: 0;
+	color: var(--pr-brand-strong);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+/* Back and next, pinned under the scrolling body. */
+
+.pr-panel__foot {
+	flex: none;
+	padding: var(--pr-space-3) var(--pr-space-5);
+	border-top: 1px solid var(--pr-line);
+	background: var(--pr-surface);
+}
+
+.pr-stepnav {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--pr-space-2);
+}
+
+/* The icons are the button's own flex items; a theme that blocks or sizes
+   every svg must not push them onto a line of their own. */
+
+.pr-stepnav .pr-btn {
+	flex: none;
+}
+
+.pr-stepnav .pr-btn > svg {
+	display: block;
+	flex: none;
+}
+
+[dir="rtl"] .pr-stepnav .pr-btn > svg {
+	transform: scaleX(-1);
+}
+
 /* ------------------------------------------------------------ Reels step */
 
 .pr-reelrows {
@@ -487,14 +528,6 @@ a.pr-studio__crumb:focus-visible {
 
 .pr-cardart--classic .pr-cardart__btn {
 	border-radius: 3px;
-}
-
-.pr-cardnote {
-	color: var(--pr-ink-muted);
-}
-
-.pr-cardnote:empty {
-	display: none;
 }
 
 /* -------------------------------------------------------- Place it step */

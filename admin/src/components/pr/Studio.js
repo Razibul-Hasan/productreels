@@ -285,8 +285,15 @@ export const StudioRail = ( {
 	);
 };
 
+/**
+ * The open step's panel.
+ *
+ * `eyebrow` names where the step sits ("Step 2 of 6"); `footer` holds the
+ * back and next buttons, pinned under the scrolling body so the way on is
+ * always in view.
+ */
 export const StudioPanel = forwardRef(
-	( { id, title, description, children }, ref ) => (
+	( { id, title, description, eyebrow, footer, children }, ref ) => (
 		<aside
 			ref={ ref }
 			id={ id }
@@ -294,6 +301,11 @@ export const StudioPanel = forwardRef(
 			aria-labelledby={ id ? `${ id }-title` : undefined }
 		>
 			<div className="pr-panel__head">
+				{ eyebrow && (
+					<p className="pr-panel__eyebrow pr-t-caption">
+						{ eyebrow }
+					</p>
+				) }
 				<h2
 					className="pr-t-title"
 					id={ id ? `${ id }-title` : undefined }
@@ -303,8 +315,52 @@ export const StudioPanel = forwardRef(
 				{ description && <p className="pr-t-small">{ description }</p> }
 			</div>
 			<div className="pr-panel__body">{ children }</div>
+			{ footer && <div className="pr-panel__foot">{ footer }</div> }
 		</aside>
 	)
+);
+
+/**
+ * Back and next under a step's panel.
+ *
+ * @param {Object}   props        Props.
+ * @param {Object}   props.prev   The step before: { id, label }, or null.
+ * @param {Object}   props.next   The step after: { id, label }, or null.
+ * @param {Function} props.onStep Receives a step id.
+ * @return {Object} The buttons.
+ */
+export const StepNav = ( { prev, next, onStep } ) => (
+	<nav
+		className="pr-stepnav"
+		aria-label={ __( 'Previous and next step', 'productreels' ) }
+	>
+		{ prev ? (
+			<Button
+				variant="ghost"
+				size="sm"
+				icon="chevron-left"
+				onClick={ () => onStep( prev.id ) }
+			>
+				{ prev.label }
+			</Button>
+		) : (
+			<span />
+		) }
+		{ next && (
+			<Button
+				variant="secondary"
+				size="sm"
+				iconRight="chevron-right"
+				onClick={ () => onStep( next.id ) }
+			>
+				{ sprintf(
+					/* translators: %s: the next step's name, e.g. Layout. */
+					__( 'Next: %s', 'productreels' ),
+					next.label
+				) }
+			</Button>
+		) }
+	</nav>
 );
 
 export const PanelSection = ( { title, aside, children, className } ) => (

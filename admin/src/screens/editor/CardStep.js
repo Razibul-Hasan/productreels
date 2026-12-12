@@ -3,15 +3,16 @@
  * player.
  *
  * Add to cart and Direct Checkout are one buy button or the other, as in
- * 1.0.0: turning either on turns the other off in the same change, and a
- * polite status line says so. Both may be off.
+ * 1.0.0, so they are one choice here: None, Add to cart or Buy now. It still
+ * writes 1.0.0's two keys (`showAddToCart`, `directCheckout`), never both on.
+ * A stored widget with both on reads as Buy now, which is what the storefront
+ * shows for it.
  *
  * On a modern card the buy button is a round icon or a pill with its text;
  * a classic card always shows the text, so the choice is offered for modern
  * cards only.
  */
 
-import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import {
 	Field,
@@ -33,46 +34,41 @@ const CardArt = ( { kind } ) => (
 	</span>
 );
 
+/**
+ * Which buy button the stored keys describe.
+ *
+ * @param {Object} styles The widget styles.
+ * @return {string} none, cart or checkout.
+ */
+const buyMode = ( styles ) => {
+	if ( styles.directCheckout ) {
+		return 'checkout';
+	}
+
+	return styles.showAddToCart ? 'cart' : 'none';
+};
+
+const BUY_HELP = {
+	none: __(
+		'The card shows the product without a buy button.',
+		'productreels'
+	),
+	cart: __(
+		'Adds the product to the cart and keeps the shopper watching.',
+		'productreels'
+	),
+	checkout: __(
+		'Adds the product and goes straight to checkout.',
+		'productreels'
+	),
+};
+
 export const CardStep = ( { styles, set } ) => {
-	const [ status, setStatus ] = useState( '' );
-
-	const setAddToCart = ( on ) => {
-		if ( on && styles.directCheckout ) {
-			set( { showAddToCart: true, directCheckout: false } );
-			setStatus(
-				__(
-					'Direct Checkout is now off: a card has one buy button.',
-					'productreels'
-				)
-			);
-
-			return;
-		}
-
-		set( 'showAddToCart', on );
-		setStatus( '' );
-	};
-
-	const setCheckout = ( on ) => {
-		if ( on && styles.showAddToCart ) {
-			set( { directCheckout: true, showAddToCart: false } );
-			setStatus(
-				__(
-					'Add to cart is now off: a card has one buy button.',
-					'productreels'
-				)
-			);
-
-			return;
-		}
-
-		set( 'directCheckout', on );
-		setStatus( '' );
-	};
+	const mode = buyMode( styles );
 
 	return (
 		<>
-			<PanelSection title={ __( 'Style', 'productreels' ) }>
+			<PanelSection title={ __( 'Card style', 'productreels' ) }>
 				<OptionCards
 					variant="tile"
 					className="pr-cardstyles"
@@ -99,7 +95,93 @@ export const CardStep = ( { styles, set } ) => {
 				/>
 			</PanelSection>
 
-			<PanelSection>
+			<PanelSection title={ __( 'Buy button', 'productreels' ) }>
+				<Field
+					label={ __( 'What it does', 'productreels' ) }
+					help={ BUY_HELP[ mode ] }
+				>
+					<Segmented
+						block
+						label={ __( 'Buy button', 'productreels' ) }
+						value={ mode }
+						onChange={ ( value ) =>
+							set( {
+								showAddToCart: value === 'cart',
+								directCheckout: value === 'checkout',
+							} )
+						}
+						options={ [
+							{
+								value: 'none',
+								label: __( 'None', 'productreels' ),
+							},
+							{
+								value: 'cart',
+								label: __( 'Add to cart', 'productreels' ),
+							},
+							{
+								value: 'checkout',
+								label: __( 'Buy now', 'productreels' ),
+							},
+						] }
+					/>
+				</Field>
+				{ mode === 'cart' && (
+					<TextField
+						label={ __( 'Button text', 'productreels' ) }
+						value={ styles.addToCartText }
+						onChange={ ( event ) =>
+							set( 'addToCartText', event.target.value )
+						}
+					/>
+				) }
+				{ mode === 'checkout' && (
+					<TextField
+						label={ __( 'Button text', 'productreels' ) }
+						value={ styles.directCheckoutText }
+						onChange={ ( event ) =>
+							set( 'directCheckoutText', event.target.value )
+						}
+					/>
+				) }
+				{ styles.productCardStyle !== 'classic' && mode !== 'none' && (
+					<Field
+						label={ __( 'Button look', 'productreels' ) }
+						help={
+							styles.buyButtonDisplay === 'text'
+								? __(
+										'A button with its text, next to the price.',
+										'productreels'
+									)
+								: __(
+										'A round icon button. Screen readers still hear its text.',
+										'productreels'
+									)
+						}
+					>
+						<Segmented
+							block
+							label={ __( 'Button look', 'productreels' ) }
+							value={ styles.buyButtonDisplay || 'icon' }
+							onChange={ ( value ) =>
+								set( 'buyButtonDisplay', value )
+							}
+							options={ [
+								{
+									value: 'icon',
+									label: __( 'Icon', 'productreels' ),
+								},
+								{
+									value: 'text',
+									label: __( 'Text', 'productreels' ),
+								},
+							] }
+						/>
+					</Field>
+				) }
+			</PanelSection>
+
+			<PanelSection title={ __( 'Details', 'productreels' ) }>
 				<Toggle
 					label={ __( 'Show ratings', 'productreels' ) }
 					description={ __(
@@ -109,92 +191,6 @@ export const CardStep = ( { styles, set } ) => {
 					checked={ !! styles.showRatings }
 					onChange={ ( value ) => set( 'showRatings', value ) }
 				/>
-			</PanelSection>
-
-			<PanelSection title={ __( 'Buy button', 'productreels' ) }>
-				<Toggle
-					label={ __( 'Add to cart', 'productreels' ) }
-					description={ __(
-						'Adds the product and keeps the shopper on the page.',
-						'productreels'
-					) }
-					checked={ !! styles.showAddToCart }
-					onChange={ setAddToCart }
-				/>
-				{ styles.showAddToCart && (
-					<div className="pr-subfields">
-						<TextField
-							label={ __( 'Button text', 'productreels' ) }
-							value={ styles.addToCartText }
-							onChange={ ( event ) =>
-								set( 'addToCartText', event.target.value )
-							}
-						/>
-					</div>
-				) }
-				<Toggle
-					label={ __( 'Direct Checkout', 'productreels' ) }
-					description={ __(
-						'Adds the product and goes straight to checkout. Turns Add to cart off.',
-						'productreels'
-					) }
-					checked={ !! styles.directCheckout }
-					onChange={ setCheckout }
-				/>
-				{ styles.directCheckout && (
-					<div className="pr-subfields">
-						<TextField
-							label={ __( 'Button text', 'productreels' ) }
-							value={ styles.directCheckoutText }
-							onChange={ ( event ) =>
-								set( 'directCheckoutText', event.target.value )
-							}
-						/>
-					</div>
-				) }
-				{ styles.productCardStyle !== 'classic' &&
-					( styles.showAddToCart || styles.directCheckout ) && (
-						<Field
-							label={ __( 'Button look', 'productreels' ) }
-							help={
-								styles.buyButtonDisplay === 'text'
-									? __(
-											'A button with its text, next to the price.',
-											'productreels'
-										)
-									: __(
-											'A round icon button. Screen readers still hear its text.',
-											'productreels'
-										)
-							}
-						>
-							<Segmented
-								block
-								label={ __( 'Button look', 'productreels' ) }
-								value={ styles.buyButtonDisplay || 'icon' }
-								onChange={ ( value ) =>
-									set( 'buyButtonDisplay', value )
-								}
-								options={ [
-									{
-										value: 'icon',
-										label: __( 'Icon', 'productreels' ),
-									},
-									{
-										value: 'text',
-										label: __( 'Text', 'productreels' ),
-									},
-								] }
-							/>
-						</Field>
-					) }
-				<p
-					className="pr-cardnote pr-t-small"
-					role="status"
-					aria-live="polite"
-				>
-					{ status }
-				</p>
 			</PanelSection>
 		</>
 	);

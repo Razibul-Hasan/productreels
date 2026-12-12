@@ -61,10 +61,7 @@ const toError = ( error ) => {
 	const message =
 		error && typeof error.message === 'string' && error.message
 			? error.message
-			: __(
-					'Something went wrong. Please try again.',
-					'productreels'
-				);
+			: __( 'Something went wrong. Please try again.', 'productreels' );
 
 	const wrapped = new Error( message );
 

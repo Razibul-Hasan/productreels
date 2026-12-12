@@ -29,6 +29,7 @@ import {
 	reelLinkCounts,
 	reelMenuItems,
 	useToasts,
+	widgetsLabel,
 } from '../components/pr';
 import { formatNumber } from '../format';
 import { useDebounced } from '../hooks/use-debounced';
@@ -43,15 +44,15 @@ const VIEW_KEY = 'productreels_reels_view';
 
 const FILTERS = {
 	all: __( 'All', 'productreels' ),
-	products: __( 'Tagged products', 'productreels' ),
-	buttons: __( 'With a button', 'productreels' ),
-	unused: __( 'Not in a widget', 'productreels' ),
+	products: __( 'With products', 'productreels' ),
+	buttons: __( 'With buttons', 'productreels' ),
+	unused: __( 'Not used yet', 'productreels' ),
 };
 
 const EMPTY_FILTER_TITLES = {
 	products: __( 'No reels have tagged products', 'productreels' ),
 	buttons: __( 'No reels have a button', 'productreels' ),
-	unused: __( 'Every reel is in a widget', 'productreels' ),
+	unused: __( 'Every reel is used in a widget', 'productreels' ),
 };
 
 const readView = () => {
@@ -172,7 +173,13 @@ const ReelTable = ( {
 									{ formatNumber( buttons ) }
 								</td>
 								<td className="num pr-t-body">
-									{ formatNumber( reel.widget_count || 0 ) }
+									{ reel.widget_count > 0 ? (
+										formatNumber( reel.widget_count )
+									) : (
+										<span className="pr-reelcard__unused pr-t-small">
+											{ widgetsLabel( 0 ) }
+										</span>
+									) }
 								</td>
 								<td className="num pr-t-body">
 									{ formatNumber( reel.view_count ) }
@@ -609,7 +616,7 @@ export const ReelsLibrary = () => {
 				title={ __( 'Reels', 'productreels' ) }
 				count={ libraryTotal || null }
 				description={ __(
-					'Each reel is one vertical video and the products it sells. Use it in as many widgets as you like.',
+					'A reel is one vertical video and the products it sells. Add reels here, then show them on your site by adding them to a widget.',
 					'productreels'
 				) }
 				actions={

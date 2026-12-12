@@ -1,10 +1,11 @@
 /**
  * Player step: what opens when a shopper taps a reel.
  *
- * Slide direction, sound, loop, seek bar, volume and the navigation buttons.
- * Two 1.0.0 settings the design doesn't draw stay here: what shows over the
- * video in the player (`playerAppearance`, with `showPlayerFallbackTitle`)
- * and the navigation buttons' corner radius (`previewBtnBorderRadius`).
+ * Playback first (sound, loop, seek bar, volume), then how shoppers move
+ * between reels, what shows on the video, and the colours. Two 1.0.0
+ * settings the design doesn't draw stay here: what shows over the video in
+ * the player (`playerAppearance`, with `showPlayerFallbackTitle`) and the
+ * navigation buttons' corner radius (`previewBtnBorderRadius`).
  */
 
 import { __ } from '@wordpress/i18n';
@@ -19,32 +20,7 @@ import { StyleColor } from './fields';
 
 export const PlayerStep = ( { styles, set } ) => (
 	<>
-		<PanelSection title={ __( 'Slide direction', 'productreels' ) }>
-			<Segmented
-				block
-				label={ __( 'Slide direction', 'productreels' ) }
-				value={ styles.slideDirection }
-				onChange={ ( value ) => set( 'slideDirection', value ) }
-				options={ [
-					{
-						value: 'horizontal',
-						label: __( 'Horizontal', 'productreels' ),
-					},
-					{
-						value: 'vertical',
-						label: __( 'Vertical', 'productreels' ),
-					},
-				] }
-			/>
-			<p className="pr-t-small pr-muted">
-				{ __(
-					'Sideways, or up and down like a feed.',
-					'productreels'
-				) }
-			</p>
-		</PanelSection>
-
-		<PanelSection>
+		<PanelSection title={ __( 'Playback', 'productreels' ) }>
 			<Toggle
 				label={ __( 'Play with sound', 'productreels' ) }
 				description={ __(
@@ -83,35 +59,70 @@ export const PlayerStep = ( { styles, set } ) => (
 			/>
 		</PanelSection>
 
-		<PanelSection title={ __( 'Over the video', 'productreels' ) }>
-			<Segmented
-				block
-				label={ __( 'Over the video', 'productreels' ) }
-				value={ styles.playerAppearance }
-				onChange={ ( value ) => set( 'playerAppearance', value ) }
-				options={ [
-					{
-						value: 'overlay',
-						label: __( 'Products', 'productreels' ),
-					},
-					{
-						value: 'title',
-						label: __( 'Title only', 'productreels' ),
-					},
-					{ value: 'none', label: __( 'Nothing', 'productreels' ) },
-				] }
-			/>
-			<p className="pr-t-small pr-muted">
-				{ __(
-					'Products shows the product card and buttons; the other two hide them in the player.',
+		<PanelSection title={ __( 'Moving between reels', 'productreels' ) }>
+			<Field
+				label={ __( 'Swipe direction', 'productreels' ) }
+				help={ __(
+					'Sideways, or up and down like a social feed.',
 					'productreels'
 				) }
-			</p>
+			>
+				<Segmented
+					block
+					label={ __( 'Swipe direction', 'productreels' ) }
+					value={ styles.slideDirection }
+					onChange={ ( value ) => set( 'slideDirection', value ) }
+					options={ [
+						{
+							value: 'horizontal',
+							label: __( 'Horizontal', 'productreels' ),
+						},
+						{
+							value: 'vertical',
+							label: __( 'Vertical', 'productreels' ),
+						},
+					] }
+				/>
+			</Field>
+		</PanelSection>
+
+		<PanelSection title={ __( 'On the video', 'productreels' ) }>
+			<Field
+				label={ __( 'Show', 'productreels' ) }
+				help={ __(
+					'Products shows the product card and buy button. The other two hide them in the player.',
+					'productreels'
+				) }
+			>
+				<Segmented
+					block
+					label={ __( 'What shows on the video', 'productreels' ) }
+					value={ styles.playerAppearance }
+					onChange={ ( value ) => set( 'playerAppearance', value ) }
+					options={ [
+						{
+							value: 'overlay',
+							label: __( 'Products', 'productreels' ),
+						},
+						{
+							value: 'title',
+							label: __( 'Title only', 'productreels' ),
+						},
+						{
+							value: 'none',
+							label: __( 'Nothing', 'productreels' ),
+						},
+					] }
+				/>
+			</Field>
 			{ styles.playerAppearance === 'overlay' && (
 				<Toggle
-					label={ __( 'Reel title', 'productreels' ) }
+					label={ __(
+						'Title on reels without a product',
+						'productreels'
+					) }
 					description={ __(
-						'On reels with no product or button to show.',
+						'Shows the reel’s own title where there is no product or button.',
 						'productreels'
 					) }
 					checked={ !! styles.showPlayerFallbackTitle }
@@ -122,7 +133,7 @@ export const PlayerStep = ( { styles, set } ) => (
 			) }
 		</PanelSection>
 
-		<PanelSection title={ __( 'Background', 'productreels' ) }>
+		<PanelSection title={ __( 'Colours', 'productreels' ) }>
 			<StyleColor
 				label={ __( 'Player background', 'productreels' ) }
 				path="playerBgColor"
@@ -135,8 +146,10 @@ export const PlayerStep = ( { styles, set } ) => (
 			/>
 		</PanelSection>
 
-		<PanelSection title={ __( 'Navigation buttons', 'productreels' ) }>
-			<Field label={ __( 'Normal', 'productreels' ) }>
+		<PanelSection
+			title={ __( 'Next and previous buttons', 'productreels' ) }
+		>
+			<Field label={ __( 'Colours', 'productreels' ) }>
 				<div className="pr-fieldgrid">
 					<StyleColor
 						label={ __( 'Background', 'productreels' ) }
@@ -152,7 +165,7 @@ export const PlayerStep = ( { styles, set } ) => (
 					/>
 				</div>
 			</Field>
-			<Field label={ __( 'On hover', 'productreels' ) }>
+			<Field label={ __( 'Colours on hover', 'productreels' ) }>
 				<div className="pr-fieldgrid">
 					<StyleColor
 						label={ __( 'Background', 'productreels' ) }

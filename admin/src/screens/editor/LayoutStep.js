@@ -53,33 +53,122 @@ const TITLE_FALLBACK = {
 	spacingBottom: 16,
 };
 
+/**
+ * Every arrow setting in one place: where the arrows sit (carousel only),
+ * their colours and their corners. Carousel and stacked both draw them.
+ *
+ * @param {Object}   props        Props.
+ * @param {Object}   props.styles The widget styles.
+ * @param {Function} props.set    Style setter.
+ * @return {Object} The section.
+ */
+const ArrowsSection = ( { styles, set } ) => (
+	<PanelSection title={ __( 'Arrows', 'productreels' ) }>
+		{ styles.template === 'carousel' && (
+			<Field label={ __( 'Position', 'productreels' ) }>
+				<Segmented
+					block
+					label={ __( 'Arrow position', 'productreels' ) }
+					value={ styles.carouselBtnPosition }
+					onChange={ ( value ) =>
+						set( 'carouselBtnPosition', value )
+					}
+					options={ [
+						{
+							value: 'outside',
+							label: __( 'Outside', 'productreels' ),
+						},
+						{
+							value: 'inside',
+							label: __( 'Inside', 'productreels' ),
+						},
+					] }
+				/>
+			</Field>
+		) }
+		<Field label={ __( 'Colours', 'productreels' ) }>
+			<div className="pr-fieldgrid">
+				<StyleColor
+					label={ __( 'Background', 'productreels' ) }
+					path="carouselBtnBgColor"
+					styles={ styles }
+					set={ set }
+				/>
+				<StyleColor
+					label={ __( 'Icon', 'productreels' ) }
+					path="carouselBtnIconColor"
+					styles={ styles }
+					set={ set }
+				/>
+			</div>
+		</Field>
+		<Field label={ __( 'Colours on hover', 'productreels' ) }>
+			<div className="pr-fieldgrid">
+				<StyleColor
+					label={ __( 'Background', 'productreels' ) }
+					path="carouselBtnHoverBgColor"
+					styles={ styles }
+					set={ set }
+				/>
+				<StyleColor
+					label={ __( 'Icon', 'productreels' ) }
+					path="carouselBtnHoverIconColor"
+					styles={ styles }
+					set={ set }
+				/>
+			</div>
+		</Field>
+		<RangeField
+			label={ __( 'Corner radius', 'productreels' ) }
+			min={ 0 }
+			max={ 100 }
+			value={ styles.carouselBtnBorderRadius }
+			onChange={ ( value ) => set( 'carouselBtnBorderRadius', value ) }
+		/>
+	</PanelSection>
+);
+
+const StackSection = ( { stacked, set } ) => (
+	<PanelSection title={ __( 'Stack', 'productreels' ) }>
+		<RangeField
+			label={ __( 'Cards in the deck', 'productreels' ) }
+			help={ __( 'How many cards show at once.', 'productreels' ) }
+			min={ 2 }
+			max={ 5 }
+			unit=""
+			value={ stacked.depth }
+			onChange={ ( value ) => set( 'stacked.depth', value ) }
+		/>
+		<RangeField
+			label={ __( 'Offset', 'productreels' ) }
+			help={ __( 'How far each card behind peeks out.', 'productreels' ) }
+			min={ 0 }
+			max={ 80 }
+			value={ stacked.offset }
+			onChange={ ( value ) => set( 'stacked.offset', value ) }
+		/>
+		<RangeField
+			label={ __( 'Scale', 'productreels' ) }
+			help={ __(
+				'How much smaller each card behind is.',
+				'productreels'
+			) }
+			min={ 0.5 }
+			max={ 1 }
+			step={ 0.01 }
+			unit=""
+			value={ stacked.scale }
+			onChange={ ( value ) => set( 'stacked.scale', value ) }
+		/>
+	</PanelSection>
+);
+
 const LayoutOptions = ( { styles, set } ) => {
 	const { marquee, stacked, popup } = styles;
 
 	switch ( styles.template ) {
 		case 'carousel':
-			return (
-				<PanelSection title={ __( 'Carousel arrows', 'productreels' ) }>
-					<Segmented
-						block
-						label={ __( 'Carousel arrows', 'productreels' ) }
-						value={ styles.carouselBtnPosition }
-						onChange={ ( value ) =>
-							set( 'carouselBtnPosition', value )
-						}
-						options={ [
-							{
-								value: 'outside',
-								label: __( 'Outside', 'productreels' ),
-							},
-							{
-								value: 'inside',
-								label: __( 'Inside', 'productreels' ),
-							},
-						] }
-					/>
-				</PanelSection>
-			);
+			return <ArrowsSection styles={ styles } set={ set } />;
 
 		case 'marquee':
 			return (
@@ -128,40 +217,10 @@ const LayoutOptions = ( { styles, set } ) => {
 
 		case 'stacked':
 			return (
-				<PanelSection title={ __( 'Stack', 'productreels' ) }>
-					<RangeField
-						label={ __( 'Depth', 'productreels' ) }
-						help={ __(
-							'How many cards show in the deck.',
-							'productreels'
-						) }
-						min={ 2 }
-						max={ 5 }
-						unit=""
-						value={ stacked.depth }
-						onChange={ ( value ) => set( 'stacked.depth', value ) }
-					/>
-					<RangeField
-						label={ __( 'Offset', 'productreels' ) }
-						min={ 0 }
-						max={ 80 }
-						value={ stacked.offset }
-						onChange={ ( value ) => set( 'stacked.offset', value ) }
-					/>
-					<RangeField
-						label={ __( 'Scale', 'productreels' ) }
-						help={ __(
-							'How much smaller each card behind is.',
-							'productreels'
-						) }
-						min={ 0.5 }
-						max={ 1 }
-						step={ 0.01 }
-						unit=""
-						value={ stacked.scale }
-						onChange={ ( value ) => set( 'stacked.scale', value ) }
-					/>
-				</PanelSection>
+				<>
+					<StackSection stacked={ stacked } set={ set } />
+					<ArrowsSection styles={ styles } set={ set } />
+				</>
 			);
 
 		case 'popup':
@@ -326,7 +385,7 @@ const TitleSection = ( { styles, set } ) => {
 
 	return (
 		<PanelSection
-			title={ __( 'Title', 'productreels' ) }
+			title={ __( 'Heading', 'productreels' ) }
 			aside={
 				! isDefault && (
 					<Button
@@ -352,13 +411,13 @@ const TitleSection = ( { styles, set } ) => {
 			<Field
 				label={ __( 'Position', 'productreels' ) }
 				help={ __(
-					'The title is the widget’s name, above its reels.',
+					'Shows the widget’s name as a heading above the reels.',
 					'productreels'
 				) }
 			>
 				<Segmented
 					block
-					label={ __( 'Title position', 'productreels' ) }
+					label={ __( 'Heading position', 'productreels' ) }
 					value={ title.alignment }
 					onChange={ ( value ) =>
 						set( 'widgetTitle.alignment', value )

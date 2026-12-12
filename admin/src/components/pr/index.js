@@ -57,6 +57,7 @@ export {
 	PanelSection,
 	STUDIO_STEPS,
 	Stage,
+	StepNav,
 	StudioHeader,
 	StudioPanel,
 	StudioRail,

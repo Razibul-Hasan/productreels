@@ -25,9 +25,18 @@ const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 module.exports = {
 	...defaultConfig,
 	entry: {
-		'admin/dist/productreels-admin': path.resolve( __dirname, 'admin/src/index.js' ),
-		'public/dist/productreels-public': path.resolve( __dirname, 'public/src/index.js' ),
-		'block/dist/productreels-block': path.resolve( __dirname, 'block/src/index.js' ),
+		'admin/dist/productreels-admin': path.resolve(
+			__dirname,
+			'admin/src/index.js'
+		),
+		'public/dist/productreels-public': path.resolve(
+			__dirname,
+			'public/src/index.js'
+		),
+		'block/dist/productreels-block': path.resolve(
+			__dirname,
+			'block/src/index.js'
+		),
 	},
 	output: {
 		...defaultConfig.output,
