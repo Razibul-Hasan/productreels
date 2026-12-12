@@ -4,7 +4,7 @@ Tags: shoppable reels, reels, woocommerce, shoppable video, product video
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,6 +150,16 @@ Data is preserved by default. Enable **Delete all data on uninstall** under **Pr
 == Changelog ==
 
 wp-rankings verification string: [https://wp-rankings.com/plugins/productreels](https://wp-rankings.com/plugins/productreels)
+= 1.1.7 =
+* Widget editor: steps regrouped into clear sections, with "Step X of Y" and back/next buttons; arrow settings now live together in Layout, and the product card's buy button is a single choice (None, Add to cart or Buy now).
+* Reel editor: Video and Shop this reel are numbered and marked Required or Done; title and cover are optional. Unsaved changes now warn before you leave.
+* Uploads: the server's size limit is shown and checked before uploading, there is a "Select videos" button, and a failed link check no longer says the link is wrong.
+* Buttons no longer need a campaign name, and the CSS class field is under Advanced. A store with no products gets "Add a product" or "Add a button instead".
+* A widget with no reels is flagged before you place it, and a widget that can't be opened now shows an error instead of an empty editor.
+* Statistics opens on the last 30 days, and each widget's views, clicks and rate in the Widgets list link to its statistics.
+* Reels library: filters for reels with products, with buttons, or not used in any widget.
+* Error messages now stay until dismissed. Tested up to WordPress 7.2.
+
 = 1.1.6 =
 * Added a player background colour control (with opacity) to the Player step.
 * Faster widget editor: fewer re-renders while dragging sliders, and a lighter preview refresh.
@@ -184,6 +194,9 @@ wp-rankings verification string: [https://wp-rankings.com/plugins/productreels](
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.7 =
+Clearer widget and reel editors, safer uploads and an unsaved-changes warning in the reel editor. No data changes.
 
 = 1.1.6 =
 Adds a player background colour setting and performance improvements. No data changes.
