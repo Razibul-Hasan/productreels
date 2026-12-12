@@ -13,11 +13,14 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useState,
 } from '@wordpress/element';
 
 export const UnsavedContext = createContext( {
 	setDirty: () => {},
 } );
+
+let nextKey = 0;
 
 /**
  * Report this screen's unsaved state to the shell.
@@ -28,17 +31,20 @@ export const UnsavedContext = createContext( {
  */
 export const useUnsavedChanges = ( dirty, label = '' ) => {
 	const { setDirty } = useContext( UnsavedContext );
+	// Each guard reports under its own key, so the reel sheet over the
+	// widget editor doesn't clear the editor's state when it closes.
+	const [ key ] = useState( () => `guard-${ ++nextKey }` );
 
 	useEffect( () => {
-		setDirty( dirty, label );
-	}, [ dirty, label, setDirty ] );
+		setDirty( key, dirty, label );
+	}, [ key, dirty, label, setDirty ] );
 
 	// Leaving the screen takes its draft with it.
-	useEffect( () => () => setDirty( false, '' ), [ setDirty ] );
+	useEffect( () => () => setDirty( key, false, '' ), [ key, setDirty ] );
 
 	// For a screen that navigates straight after saving: clears the shell's
 	// state now, before the hash changes, rather than on the next render.
-	return useCallback( () => setDirty( false, '' ), [ setDirty ] );
+	return useCallback( () => setDirty( key, false, '' ), [ key, setDirty ] );
 };
 
 /**

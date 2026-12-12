@@ -15,6 +15,7 @@ import {
 	useSubmenuHighlight,
 } from './hooks/use-hash-route';
 import { UnsavedContext, useLeaveWarning } from './hooks/use-unsaved-guard';
+import { mergeUnsaved } from './hooks/unsaved-registry';
 import { AppHeader, ConfirmDialog, ToastProvider } from './components/pr';
 import { ReelsLibrary } from './screens/ReelsLibrary';
 import { Settings } from './screens/Settings';
@@ -133,18 +134,30 @@ const App = () => {
 	useDocumentTitle( meta.title, boot.title );
 	useLeaveWarning( unsaved.dirty );
 
-	const setDirty = useCallback( ( value, label = '' ) => {
-		dirty.current = !! value;
+	// Every guard's state by key; see mergeUnsaved for how they combine.
+	const guards = useRef( new Map() );
+
+	const setDirty = useCallback( ( key, value, label = '' ) => {
+		guards.current.delete( key );
+
+		if ( value ) {
+			guards.current.set( key, { dirty: true, label } );
+		}
+
+		const next = mergeUnsaved( guards.current );
+
+		dirty.current = next.dirty;
 		setUnsaved( ( current ) =>
-			current.dirty === !! value && current.label === label
+			current.dirty === next.dirty && current.label === next.label
 				? current
-				: { dirty: !! value, label }
+				: next
 		);
 	}, [] );
 
 	const context = useMemo( () => ( { setDirty } ), [ setDirty ] );
 
 	const leave = useCallback( () => {
+		guards.current.clear();
 		setUnsaved( { dirty: false, label: '' } );
 		leaveAnyway();
 	}, [ leaveAnyway ] );

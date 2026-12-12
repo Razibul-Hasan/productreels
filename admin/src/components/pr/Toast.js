@@ -1,7 +1,8 @@
 /**
  * Toasts: brief confirmations of something the person just did.
  *
- * Ink pills, bottom centre of the app, five seconds each. Every timer pauses
+ * Ink pills, bottom centre of the app, five seconds each (an error stays
+ * until dismissed: see toast-rules.js). Every timer pauses
  * while a toast is hovered or holds focus, so one being read (or about to be
  * undone) never vanishes mid-sentence. A loading toast has no timer; whoever
  * created it resolves it.
@@ -32,6 +33,7 @@ import { __ } from '@wordpress/i18n';
 import { Icon } from '@shared/Icon';
 import { Button } from './Button';
 import { portalRoot } from './portal';
+import { autoDismisses } from './toast-rules';
 
 const DURATION = 5000;
 
@@ -42,6 +44,13 @@ const ICONS = {
 };
 
 const cx = ( ...names ) => names.filter( Boolean ).join( ' ' );
+
+// A toast that stays needs a way to go: an error gets Dismiss unless it
+// already offers something to do.
+const withDismiss = ( variant, options ) =>
+	variant === 'error' && ! options.action
+		? { ...options, action: { label: __( 'Dismiss', 'productreels' ) } }
+		: options;
 
 const announce = ( message, variant ) => {
 	if ( typeof message === 'string' && message ) {
@@ -109,11 +118,11 @@ export const ToastProvider = ( { children } ) => {
 
 			setToasts( ( current ) => [
 				...current,
-				{ id, message, variant, ...options },
+				{ id, message, variant, ...withDismiss( variant, options ) },
 			] );
 			announce( message, variant );
 
-			if ( variant !== 'loading' ) {
+			if ( autoDismisses( variant ) ) {
 				schedule( id );
 			}
 
@@ -127,12 +136,22 @@ export const ToastProvider = ( { children } ) => {
 			setToasts( ( current ) =>
 				current.map( ( toast ) =>
 					toast.id === id
-						? { id, message, variant, ...options }
+						? {
+								id,
+								message,
+								variant,
+								...withDismiss( variant, options ),
+							}
 						: toast
 				)
 			);
 			announce( message, variant );
-			schedule( id );
+
+			if ( autoDismisses( variant ) ) {
+				schedule( id );
+			} else {
+				clearTimeout( timers.current.get( id ) );
+			}
 		},
 		[ schedule ]
 	);
@@ -147,7 +166,7 @@ export const ToastProvider = ( { children } ) => {
 		held.current = false;
 		setToasts( ( current ) => {
 			current
-				.filter( ( toast ) => toast.variant !== 'loading' )
+				.filter( ( toast ) => autoDismisses( toast.variant ) )
 				.forEach( ( toast ) => schedule( toast.id ) );
 
 			return current;

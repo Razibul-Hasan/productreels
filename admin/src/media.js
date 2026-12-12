@@ -11,6 +11,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 import { boot } from './api';
 import { nonceMiddleware } from './api/client';
+import { uploadFailureMessage } from './upload-limit';
 import { uuid } from './uuid';
 
 /** The formats that play in every browser the storefront supports. */
@@ -283,11 +284,7 @@ export const uploadMedia = ( file, onProgress ) => {
 
 			reject(
 				new Error(
-					data?.message ||
-						__(
-							'The upload failed. Please try again.',
-							'productreels'
-						)
+					uploadFailureMessage( request.status, data?.message )
 				)
 			);
 		};

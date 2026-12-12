@@ -28,6 +28,8 @@ export const ProductPicker = ( {
 	onToggle,
 	wooActive,
 	pluginsUrl,
+	newProductUrl = '',
+	onUseButton,
 } ) => {
 	const [ search, setSearch ] = useState( '' );
 	const [ items, setItems ] = useState( [] );
@@ -125,6 +127,50 @@ export const ProductPicker = ( {
 			>
 				{ __(
 					'Check your connection, then try again.',
+					'productreels'
+				) }
+			</Notice>
+		);
+	} else if ( items.length === 0 && ! term ) {
+		// Nothing to tag yet: not a dead end, two ways on.
+		list = (
+			<Notice
+				title={ __(
+					'Your store has no published products yet.',
+					'productreels'
+				) }
+				actions={
+					( newProductUrl || onUseButton ) && (
+						<>
+							{ newProductUrl && (
+								<a
+									className="pr-btn pr-btn--secondary pr-btn--sm pr-t-body-strong"
+									href={ newProductUrl }
+									target="_blank"
+									rel="noreferrer"
+								>
+									<span>
+										{ __(
+											'Add a product',
+											'productreels'
+										) }
+									</span>
+								</a>
+							) }
+							{ onUseButton && (
+								<Button size="sm" onClick={ onUseButton }>
+									{ __(
+										'Add a button instead',
+										'productreels'
+									) }
+								</Button>
+							) }
+						</>
+					)
+				}
+			>
+				{ __(
+					'Publish a product to tag it here, or give the reel a button with any link.',
 					'productreels'
 				) }
 			</Notice>

@@ -20,6 +20,7 @@ import {
 	TemplatePicker,
 	TextField,
 } from '../components/pr';
+import { rememberStep } from './editor/step-memory';
 
 export const DRAFT_ROUTE = '#/widgets/draft';
 
@@ -87,6 +88,8 @@ export const CreateWidgetDialog = ( { navigate, onClose } ) => {
 	const submit = ( event ) => {
 		event.preventDefault();
 		writeDraft( { name: name.trim(), template, shape } );
+		// Every new widget starts on Reels, whatever step the last draft was on.
+		rememberStep( 'draft', 'reels' );
 		navigate( DRAFT_ROUTE );
 	};
 
@@ -118,7 +121,10 @@ export const CreateWidgetDialog = ( { navigate, onClose } ) => {
 			<form id={ formId } className="pr-create" onSubmit={ submit }>
 				<TextField
 					label={ __( 'Widget name', 'productreels' ) }
-					help={ __( 'Only you see this.', 'productreels' ) }
+					help={ __(
+						'Shown above the reels only if you turn on the heading.',
+						'productreels'
+					) }
 					placeholder={ __( 'Homepage stories', 'productreels' ) }
 					maxLength={ 191 }
 					value={ name }

@@ -35,6 +35,7 @@ import {
 	DeviceFrame,
 	EmptyState,
 	LAYOUTS,
+	Notice,
 	PLACE_STEP,
 	STUDIO_STEPS,
 	Skeleton,
@@ -54,6 +55,7 @@ import { LookStep } from './editor/LookStep';
 import { PlaceStep } from './editor/PlaceStep';
 import { PlayerStep } from './editor/PlayerStep';
 import { ReelsStep } from './editor/ReelsStep';
+import { showsNothing } from './editor/reel-check';
 import {
 	OPEN_STEP,
 	openStep,
@@ -207,6 +209,9 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 	const stepKey = isNew ? 'draft' : String( widgetId );
 
 	const [ loading, setLoading ] = useState( ! isNew );
+	// A widget that couldn't be opened: the editor gives way to an error.
+	const [ loadError, setLoadError ] = useState( null );
+	const [ attempt, setAttempt ] = useState( 0 );
 	const [ saving, setSaving ] = useState( false );
 	const [ name, setName ] = useState( start.name );
 	const [ styles, setStyles ] = useState( start.styles );
@@ -270,7 +275,11 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 					adopt( widget );
 				}
 			} )
-			.catch( ( error ) => toasts.error( error.message ) )
+			.catch( ( error ) => {
+				if ( ! cancelled ) {
+					setLoadError( error );
+				}
+			} )
 			.finally( () => {
 				if ( ! cancelled ) {
 					setLoading( false );
@@ -280,7 +289,7 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 		return () => {
 			cancelled = true;
 		};
-	}, [ widgetId, isNew, adopt, toasts ] );
+	}, [ widgetId, isNew, adopt, attempt ] );
 
 	/**
 	 * Write one style, or several at once.
@@ -335,8 +344,29 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 
 			adopt( widget );
 
+			// Saved with nothing to show: say so, and offer the way to fix it.
+			const empty = showsNothing( styles, attached );
+			const emptyMessage = __(
+				'Widget saved. Add reels so it shows on your store.',
+				'productreels'
+			);
+			const chooseReels = __( 'Choose reels', 'productreels' );
+
 			if ( ! first ) {
-				toasts.success( __( 'Widget saved', 'productreels' ) );
+				toasts.success(
+					empty ? emptyMessage : __( 'Widget saved', 'productreels' ),
+					empty
+						? {
+								action: {
+									label: chooseReels,
+									onClick: () => {
+										setStep( 'reels' );
+										setPanelOpen( true );
+									},
+								},
+							}
+						: {}
+				);
 
 				return;
 			}
@@ -346,12 +376,21 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 			clearDraft();
 			rememberStep( String( widget.id ), step );
 			clearUnsaved();
-			toasts.success( __( 'Widget saved', 'productreels' ), {
-				action: {
-					label: __( 'Place it', 'productreels' ),
-					onClick: () => openStep( widget.id, PLACE_STEP.id ),
-				},
-			} );
+			toasts.success(
+				empty ? emptyMessage : __( 'Widget saved', 'productreels' ),
+				{
+					action: empty
+						? {
+								label: chooseReels,
+								onClick: () => openStep( widget.id, 'reels' ),
+							}
+						: {
+								label: __( 'Place it', 'productreels' ),
+								onClick: () =>
+									openStep( widget.id, PLACE_STEP.id ),
+							},
+				}
+			);
 			navigate( `#/widgets/${ widget.id }` );
 		} catch ( error ) {
 			toasts.error( error.message );
@@ -547,6 +586,8 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 					set={ setStyle }
 					onSave={ save }
 					saving={ saving }
+					noReels={ ! loading && showsNothing( styles, attached ) }
+					onChooseReels={ () => selectStep( 'reels' ) }
 				/>
 			);
 			break;
@@ -602,6 +643,53 @@ export const WidgetEditor = ( { widgetId, navigate } ) => {
 	}
 
 	const text = STEP_TEXT[ step ];
+
+	// A deleted widget, a stale link or a dropped connection: say so, rather
+	// than an empty editor with a shortcode for a widget that isn't there.
+	if ( loadError ) {
+		const notFound = loadError.status === 404;
+
+		return (
+			<div className="pr-page">
+				<Notice
+					tone="danger"
+					title={
+						notFound
+							? __(
+									'This widget no longer exists.',
+									'productreels'
+								)
+							: __( 'Couldn’t open this widget.', 'productreels' )
+					}
+					actions={
+						<>
+							{ ! notFound && (
+								<Button
+									size="sm"
+									variant="primary"
+									onClick={ () => {
+										setLoadError( null );
+										setLoading( true );
+										setAttempt( ( count ) => count + 1 );
+									} }
+								>
+									{ __( 'Try again', 'productreels' ) }
+								</Button>
+							) }
+							<Button
+								size="sm"
+								onClick={ () => navigate( '#/widgets' ) }
+							>
+								{ __( 'Back to widgets', 'productreels' ) }
+							</Button>
+						</>
+					}
+				>
+					{ notFound ? null : loadError.message }
+				</Notice>
+			</div>
+		);
+	}
 
 	return (
 		<>

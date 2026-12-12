@@ -39,6 +39,8 @@ import {
 import { formatMoney, formatNumber, formatRate } from '../format';
 import { ReelEditor } from './ReelEditor';
 import { openStep } from './editor/step-memory';
+import { latestOnly } from './stats/latest';
+import { nothingYet } from './stats/nothing-yet';
 import { TrendChart } from './stats/TrendChart';
 
 /** Sales numbers need WooCommerce. */
@@ -508,9 +510,13 @@ export const Statistics = ( { widgetId, navigate } ) => {
 	const [ stats, setStats ] = useState( null );
 	const [ error, setError ] = useState( null );
 	const [ editingReel, setEditingReel ] = useState( null );
-	const [ range, setRange ] = useState( 'all' );
+	// 30 days, not All time: a day range counts this widget's own views, where
+	// All time counts each reel's views from everywhere it is shown.
+	const [ range, setRange ] = useState( '30' );
 	const [ reelSort, toggleReelSort ] = useSort( 'view_count' );
 	const [ buttonSort, toggleButtonSort ] = useSort( 'clickCount' );
+	// Ranges switched quickly: only the last one's answer is shown.
+	const [ latest ] = useState( latestOnly );
 
 	const load = useCallback(
 		async ( { quiet = false } = {} ) => {
@@ -520,10 +526,12 @@ export const Statistics = ( { widgetId, navigate } ) => {
 			}
 
 			try {
-				const [ full, report ] = await Promise.all( [
-					widgetsApi.get( widgetId ),
-					widgetsApi.stats( widgetId, { range } ),
-				] );
+				const [ full, report ] = await latest(
+					Promise.all( [
+						widgetsApi.get( widgetId ),
+						widgetsApi.stats( widgetId, { range } ),
+					] )
+				);
 
 				setWidget( full );
 				setStats( report );
@@ -533,7 +541,7 @@ export const Statistics = ( { widgetId, navigate } ) => {
 				}
 			}
 		},
-		[ widgetId, range ]
+		[ widgetId, range, latest ]
 	);
 
 	useEffect( () => {
@@ -606,12 +614,7 @@ export const Statistics = ( { widgetId, navigate } ) => {
 				<Loading />
 			</>
 		);
-	} else if (
-		range === 'all' &&
-		stats.totals.views === 0 &&
-		stats.totals.clicks === 0 &&
-		! stats.totals.orders
-	) {
+	} else if ( nothingYet( range, stats.totals, widget?.created_at ) ) {
 		body = (
 			<EmptyState
 				panel

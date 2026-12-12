@@ -46,6 +46,7 @@
 	"scripts": {
 		"build": "wp-scripts build",
 		"start": "wp-scripts start",
+		"test:js": "wp-scripts test-unit-js tests/js",
 		"lint:js": "wp-scripts lint-js admin/src public/src src block/src",
 		"lint:js:fix": "wp-scripts lint-js admin/src public/src src block/src --fix",
 		"lint:php": "phpcs",

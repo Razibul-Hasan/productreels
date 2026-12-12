@@ -17,6 +17,7 @@ import { Icon } from '@shared/Icon';
 import { boot } from '../../api';
 import {
 	Button,
+	Notice,
 	PanelSection,
 	ShortcodeChip,
 	Toggle,
@@ -132,10 +133,52 @@ const BuilderArt = ( { builder, name } ) => (
 	</div>
 );
 
-export const PlaceStep = ( { id, name, styles, set, onSave, saving } ) => {
+/**
+ * Said before anything else on Place it when the widget has no reels to show:
+ * placed like that, it would leave an empty spot on the page.
+ *
+ * @param {Object}   props               Props.
+ * @param {Function} props.onChooseReels Opens the Reels step.
+ */
+const NoReelsNotice = ( { onChooseReels } ) => (
+	<PanelSection>
+		<Notice
+			tone="warn"
+			title={ __( 'This widget has no reels yet', 'productreels' ) }
+			actions={
+				onChooseReels && (
+					<Button size="sm" icon="film" onClick={ onChooseReels }>
+						{ __( 'Choose reels', 'productreels' ) }
+					</Button>
+				)
+			}
+		>
+			{ __(
+				'It won’t show on your store until you add some.',
+				'productreels'
+			) }
+		</Notice>
+	</PanelSection>
+);
+
+export const PlaceStep = ( {
+	id,
+	name,
+	styles,
+	set,
+	onSave,
+	saving,
+	noReels = false,
+	onChooseReels,
+} ) => {
+	const warning = noReels ? (
+		<NoReelsNotice onChooseReels={ onChooseReels } />
+	) : null;
+
 	if ( ! id ) {
 		return (
 			<>
+				{ warning }
 				<ProductPagesSection styles={ styles } set={ set } />
 				<PanelSection>
 					<div className="pr-placenote">
@@ -158,6 +201,7 @@ export const PlaceStep = ( { id, name, styles, set, onSave, saving } ) => {
 
 	return (
 		<>
+			{ warning }
 			<ProductPagesSection styles={ styles } set={ set } />
 
 			<PanelSection title={ __( 'Shortcode', 'productreels' ) }>

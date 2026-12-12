@@ -1,8 +1,8 @@
 /**
  * LinkForm: a custom button on a reel.
  *
- * Same fields and the same rules as 1.0.0: text, a full http(s) link and a
- * campaign are required; new tab and a CSS class are optional. Errors say
+ * Same fields as 1.0.0. Text and a full http(s) link are required; campaign,
+ * new tab and a CSS class (under Advanced) are optional. Errors say
  * what to do ("Add https:// to the start of the link."). The button's
  * btn_uuid is the caller's business: an edit keeps it, so its clicks keep
  * counting.
@@ -10,74 +10,9 @@
 
 import { __ } from '@wordpress/i18n';
 import { TextField, Toggle } from './Fields';
+import { linkDraft, validateLink } from './link-draft';
 
-/**
- * The form's values for a link, or for a new one.
- *
- * @param {Object|null} link A custom link, or null.
- * @return {Object} The draft.
- */
-export const linkDraft = ( link ) => ( {
-	buttonText: link?.buttonText || '',
-	buttonUrl: link?.buttonUrl || '',
-	campaignName: link?.campaignName || '',
-	// 1.0.0 opened new buttons in a new tab unless told otherwise.
-	openInNewTab: link ? link.openInNewTab !== false : true,
-	customClass: link?.customClass || '',
-} );
-
-const isWebLink = ( value ) => {
-	try {
-		const parsed = new URL( value );
-
-		return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-	} catch ( error ) {
-		return false;
-	}
-};
-
-/**
- * What is wrong with a draft, field by field.
- *
- * @param {Object} draft The draft.
- * @return {Object} Messages keyed by field; empty when it can be saved.
- */
-export const validateLink = ( draft ) => {
-	const errors = {};
-	const url = draft.buttonUrl.trim();
-
-	if ( draft.buttonText.trim() === '' ) {
-		errors.buttonText = __(
-			'Add the words shoppers see on the button.',
-			'productreels'
-		);
-	}
-
-	if ( draft.campaignName.trim() === '' ) {
-		errors.campaignName = __(
-			"Add a campaign name to group this button's clicks.",
-			'productreels'
-		);
-	}
-
-	if ( url === '' ) {
-		errors.buttonUrl = __(
-			'Add the link the button opens.',
-			'productreels'
-		);
-	} else if ( ! isWebLink( url ) ) {
-		errors.buttonUrl =
-			! /^[a-z][a-z0-9+.-]*:/i.test( url ) &&
-			isWebLink( `https://${ url }` )
-				? __( 'Add https:// to the start of the link.', 'productreels' )
-				: __(
-						"This isn't a full web link. It should look like https://yourstore.com/sale.",
-						'productreels'
-					);
-	}
-
-	return errors;
-};
+export { linkDraft, validateLink };
 
 export const LinkForm = ( { draft, errors, onChange } ) => {
 	const set = ( key ) => ( event ) =>
@@ -102,7 +37,7 @@ export const LinkForm = ( { draft, errors, onChange } ) => {
 					label={ __( 'Campaign', 'productreels' ) }
 					placeholder={ __( 'October sale', 'productreels' ) }
 					help={ __(
-						"Groups this button's clicks in statistics.",
+						"Optional. Groups this button's clicks in statistics.",
 						'productreels'
 					) }
 					error={ errors.campaignName }
@@ -134,16 +69,22 @@ export const LinkForm = ( { draft, errors, onChange } ) => {
 					onChange( { ...draft, openInNewTab: value } )
 				}
 			/>
-			<TextField
-				label={ __( 'CSS class', 'productreels' ) }
-				placeholder={ __( 'optional', 'productreels' ) }
-				help={ __(
-					'For your own styling. Added to the button.',
-					'productreels'
-				) }
-				value={ draft.customClass }
-				onChange={ set( 'customClass' ) }
-			/>
+			{ /* For developers: out of the way unless it's already in use. */ }
+			<details className="pr-advanced" open={ !! draft.customClass }>
+				<summary className="pr-t-body-strong">
+					{ __( 'Advanced', 'productreels' ) }
+				</summary>
+				<TextField
+					label={ __( 'CSS class', 'productreels' ) }
+					placeholder={ __( 'optional', 'productreels' ) }
+					help={ __(
+						'For your own styling. Added to the button.',
+						'productreels'
+					) }
+					value={ draft.customClass }
+					onChange={ set( 'customClass' ) }
+				/>
+			</details>
 		</div>
 	);
 };

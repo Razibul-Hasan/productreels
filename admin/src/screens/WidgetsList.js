@@ -352,17 +352,45 @@ const WidgetTable = ( {
 						<td>
 							<ShortcodeChip code={ shortcodeOf( widget.id ) } />
 						</td>
+						{ /* The numbers lead to the widget's Statistics. Only the
+						     first link is a tab stop: one per row is enough. */ }
 						<td className="num pr-t-body">
-							{ formatNumber( widget.view_total ) }
+							<a
+								className="pr-numlink"
+								href={ `#/widgets/${ widget.id }/stats` }
+								aria-label={ sprintf(
+									/* translators: 1: number of views, 2: widget name. */
+									__(
+										'%1$s views. Statistics for %2$s',
+										'productreels'
+									),
+									formatNumber( widget.view_total ),
+									widget.name
+								) }
+							>
+								{ formatNumber( widget.view_total ) }
+							</a>
 						</td>
 						<td className="num pr-t-body">
-							{ formatNumber( widget.click_total ) }
+							<a
+								className="pr-numlink"
+								href={ `#/widgets/${ widget.id }/stats` }
+								tabIndex={ -1 }
+							>
+								{ formatNumber( widget.click_total ) }
+							</a>
 						</td>
 						<td className="num pr-t-body">
-							{ formatRate(
-								widget.click_total,
-								widget.view_total
-							) }
+							<a
+								className="pr-numlink"
+								href={ `#/widgets/${ widget.id }/stats` }
+								tabIndex={ -1 }
+							>
+								{ formatRate(
+									widget.click_total,
+									widget.view_total
+								) }
+							</a>
 						</td>
 						<td className="muted pr-t-body">
 							{ formatDate( widget.created_at ) }
@@ -805,7 +833,8 @@ export const WidgetsList = ( { navigate, creating = false } ) => {
 	return (
 		<div className="pr-home">
 			{ /* First thing under the app bar, above the page header. */ }
-			<PromoBanner />
+			{ /* Not over the first-run guide: setup comes first. */ }
+			{ ! showGuide && <PromoBanner /> }
 			{ body }
 
 			{ editingReel !== null && (

@@ -56,6 +56,9 @@ import {
 } from '../media';
 import { editorServices } from '../preview-services';
 import { uuid } from '../uuid';
+import { useUnsavedChanges } from '../hooks/use-unsaved-guard';
+import { splitBySize, tooBigMessage } from '../upload-limit';
+import { rowForError, sortLinkResults } from '../link-results';
 
 const TITLE_ID = 'pr-reel-title';
 
@@ -280,17 +283,27 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 
 	const uploadFiles = ( list ) => {
 		const all = Array.from( list || [] );
-		const allowed = all.filter( isAllowedVideo );
-
-		setUploadError(
-			refusedMessage(
-				all
-					.filter( ( file ) => ! isAllowedVideo( file ) )
-					.map( ( file ) => file.name )
-			)
+		// Over the server's limit: refused now, rather than failing after
+		// minutes of uploading. The rest of the drop still goes up.
+		const { fits, tooBig } = splitBySize(
+			all.filter( isAllowedVideo ),
+			boot.maxUploadSize
 		);
 
-		allowed.forEach( ( file ) => {
+		setUploadError(
+			[
+				refusedMessage(
+					all
+						.filter( ( file ) => ! isAllowedVideo( file ) )
+						.map( ( file ) => file.name )
+				),
+				tooBigMessage( tooBig, formatSize( boot.maxUploadSize ) ),
+			]
+				.filter( Boolean )
+				.join( ' ' )
+		);
+
+		fits.forEach( ( file ) => {
 			const key = uuid();
 			const preview = URL.createObjectURL( file );
 
@@ -341,7 +354,8 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 	};
 
 	// Same rules as 1.0.0: the server must recognise every link, and a
-	// YouTube or Vimeo box only takes its own provider's links.
+	// YouTube or Vimeo box only takes its own provider's links. A check that
+	// never came back is reported as that, not as a wrong link.
 	const addLinks = async ( source, urls ) => {
 		const results = await Promise.all(
 			urls.map( async ( url ) => {
@@ -349,23 +363,21 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 					const result = await reelsApi.validateUrl( url, source );
 
 					if ( source !== 'hosted' && result.source !== source ) {
-						return null;
+						return { refused: true };
 					}
 
-					return { url, result };
+					return { ok: { url, result } };
 				} catch ( error ) {
-					return null;
+					return rowForError( error );
 				}
 			} )
 		);
 
-		const refused = results
-			.map( ( row, index ) => ( row ? -1 : index ) )
-			.filter( ( index ) => index >= 0 );
+		const outcome = sortLinkResults( results );
 
-		if ( refused.length === 0 ) {
+		if ( outcome.refused.length === 0 && ! outcome.failed ) {
 			addFiles(
-				results.map( ( { url, result } ) => ( {
+				results.map( ( { ok: { url, result } } ) => ( {
 					file_uuid: uuid(),
 					wp_media_id: 0,
 					url,
@@ -378,7 +390,7 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 			);
 		}
 
-		return refused;
+		return outcome;
 	};
 
 	const moveFile = ( from, to ) =>
@@ -609,6 +621,14 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 		pick !== null ||
 		uploads.length > 0;
 
+	// Back, reload or a WordPress menu link would close the sheet, cancel its
+	// uploads and lose its edits: the app's leave guard covers it like it
+	// covers the widget editor.
+	const clearUnsaved = useUnsavedChanges(
+		dirty,
+		title.trim() || __( 'this reel', 'productreels' )
+	);
+
 	let missing = '';
 
 	if ( files.length === 0 && links.length === 0 ) {
@@ -696,6 +716,7 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 				: await reelsApi.update( reelId, payload );
 
 			toasts.success( __( 'Reel saved', 'productreels' ) );
+			clearUnsaved();
 			onSaved( saved );
 		} catch ( error ) {
 			toasts.error( error.message );
@@ -890,10 +911,10 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 					{ rows.length === 0 || adding ? (
 						<SourcePicker
 							focusRef={ sourceRef }
-							uploadError={ uploadError }
 							onChooseLibrary={ chooseLibrary }
 							onDropFiles={ uploadFiles }
 							onAddLinks={ addLinks }
+							maxUploadLabel={ formatSize( boot.maxUploadSize ) }
 						/>
 					) : (
 						<Button
@@ -908,6 +929,16 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 						>
 							{ __( 'Add another video', 'productreels' ) }
 						</Button>
+					) }
+					{ /* Outside the picker: a drop that uploads something
+					     swaps the picker for the list in the same render, and
+					     what was refused (not a video, too large) must still
+					     be said. The next drop or library pick replaces it. */ }
+					{ uploadError && (
+						<p className="pr-field__error pr-t-small" role="alert">
+							<Icon name="alert" size={ 15 } />
+							<span>{ uploadError }</span>
+						</p>
 					) }
 				</section>
 
@@ -1113,6 +1144,11 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 						onToggle={ toggleProduct }
 						wooActive={ wooActive }
 						pluginsUrl={ boot.pluginsUrl }
+						newProductUrl={ boot.newProductUrl }
+						onUseButton={ () => {
+							setTagging( null );
+							openButton();
+						} }
 					/>
 				</Dialog>
 			) }

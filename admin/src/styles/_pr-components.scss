@@ -450,3 +450,13 @@ code.pr-t-code,
 	direction: ltr;
 	unicode-bidi: isolate;
 }
+
+/* An "Advanced" disclosure inside a form (the button's CSS class). */
+.pr-advanced > summary {
+	cursor: pointer;
+	width: max-content;
+}
+
+.pr-advanced[open] > summary {
+	margin-bottom: var(--pr-space-3);
+}

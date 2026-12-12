@@ -438,17 +438,21 @@ class Productreels_Admin
 	{
 		return array_merge(
 			array(
-				'restUrl'    => esc_url_raw(rest_url()),
-				'nonce'      => wp_create_nonce('wp_rest'),
-				'defaults'   => Productreels_Settings::default_styles(),
-				'settings'   => Productreels_Settings::all(),
-				'version'    => PRODUCTREELS_VERSION,
-				'logoUrl'    => PRODUCTREELS_URL . 'admin/images/logo.png',
-				'title'      => $this->title_parts,
+				'restUrl'       => esc_url_raw(rest_url()),
+				'nonce'         => wp_create_nonce('wp_rest'),
+				'defaults'      => Productreels_Settings::default_styles(),
+				'settings'      => Productreels_Settings::all(),
+				'version'       => PRODUCTREELS_VERSION,
+				'logoUrl'       => PRODUCTREELS_URL . 'admin/images/logo.png',
+				'title'         => $this->title_parts,
 				// The reel editor's "WooCommerce is turned off" notice links here.
-				'pluginsUrl' => current_user_can('activate_plugins') ? esc_url_raw(admin_url('plugins.php')) : '',
+				'pluginsUrl'    => current_user_can('activate_plugins') ? esc_url_raw(admin_url('plugins.php')) : '',
 				// The Widgets screen's seasonal banner, or null once it ended or was dismissed.
-				'promo'      => Productreels_Promo::bootstrap(),
+				'promo'         => Productreels_Promo::bootstrap(),
+				// Bytes; the reel sheet refuses bigger videos before uploading them.
+				'maxUploadSize' => (int) wp_max_upload_size(),
+				// The product picker's "Add a product" link when the store has none.
+				'newProductUrl' => current_user_can('edit_products') ? esc_url_raw(admin_url('post-new.php?post_type=product')) : '',
 			),
 			Productreels_WooCommerce::bootstrap()
 		);

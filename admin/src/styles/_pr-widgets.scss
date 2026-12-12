@@ -503,3 +503,15 @@
 		background: var(--pr-brand-soft);
 	}
 }
+
+/* Views, clicks and rate in a row link to that widget's Statistics. */
+.pr-numlink {
+	color: inherit;
+	text-decoration: none;
+}
+
+.pr-numlink:hover,
+.pr-numlink:focus-visible {
+	color: var(--pr-brand);
+	text-decoration: underline;
+}

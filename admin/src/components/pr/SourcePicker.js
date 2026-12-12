@@ -8,7 +8,7 @@
  * line numbers in the box still match.
  */
 
-import { useState } from '@wordpress/element';
+import { useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Icon } from '@shared/Icon';
 import { Button } from './Button';
@@ -127,7 +127,9 @@ export const SourcePicker = ( {
 	onAddLinks,
 	uploadError,
 	focusRef,
+	maxUploadLabel = '',
 } ) => {
+	const fileInput = useRef( null );
 	const [ source, setSource ] = useState( 'upload' );
 	const [ text, setText ] = useState( '' );
 	const [ error, setError ] = useState( '' );
@@ -152,12 +154,21 @@ export const SourcePicker = ( {
 		setError( '' );
 
 		try {
-			const refused = await onAddLinks(
+			const { refused, failed } = await onAddLinks(
 				source,
 				entries.map( ( entry ) => entry.url )
 			);
 
-			if ( refused.length > 0 ) {
+			// A check that didn't come back says nothing about the links,
+			// so it comes first: no one should fix links that were fine.
+			if ( failed ) {
+				setError(
+					__(
+						'Couldn’t check the links. Check your connection and try again.',
+						'productreels'
+					)
+				);
+			} else if ( refused.length > 0 ) {
 				setError(
 					linkError(
 						source,
@@ -225,8 +236,37 @@ export const SourcePicker = ( {
 								'Any video format; MP4 plays everywhere. Add several at once and each one becomes its own clip.',
 								'productreels'
 							) }
+							{ maxUploadLabel &&
+								' ' +
+									sprintf(
+										/* translators: %s: upload limit, e.g. "64 MB". */
+										__( 'Up to %s each.', 'productreels' ),
+										maxUploadLabel
+									) }
 						</span>
 						<span className="pr-rowh pr-drop__actions">
+							{ /* For anyone who doesn't drag files, or can't. */ }
+							<input
+								ref={ fileInput }
+								type="file"
+								accept="video/*"
+								multiple
+								hidden
+								tabIndex={ -1 }
+								onChange={ ( event ) => {
+									onDropFiles( event.target.files );
+									// Picking the same file again still fires.
+									event.target.value = '';
+								} }
+							/>
+							<Button
+								size="sm"
+								variant="primary"
+								icon="upload"
+								onClick={ () => fileInput.current?.click() }
+							>
+								{ __( 'Select videos', 'productreels' ) }
+							</Button>
 							<Button
 								size="sm"
 								icon="image"
