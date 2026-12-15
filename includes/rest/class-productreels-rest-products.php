@@ -180,8 +180,12 @@ class Productreels_Rest_Products extends Productreels_Rest_Controller {
 		sort( $ids );
 
 		$ids       = array_slice( $ids, 0, 100 );
-		$cache_key = 'productreels_products_' . md5( implode( ',', $ids ) );
-		$cached    = get_transient( $cache_key );
+		// Guests share one copy. A logged-in customer can have prices of their
+		// own (a role's, or any at all where guests must log in to see them),
+		// so theirs are always read fresh and never kept.
+		$shared    = ! is_user_logged_in();
+		$cache_key = 'productreels_products_' . md5( implode( ',', $ids ) . '|' . PRODUCTREELS_VERSION . '|' . get_woocommerce_currency() . '|' . (int) Productreels_WooCommerce::can_buy() );
+		$cached    = $shared ? get_transient( $cache_key ) : false;
 
 		if ( is_array( $cached ) ) {
 			return rest_ensure_response( $cached );
@@ -200,7 +204,9 @@ class Productreels_Rest_Products extends Productreels_Rest_Controller {
 			$items[] = $this->present( $product );
 		}
 
-		set_transient( $cache_key, $items, self::BATCH_CACHE );
+		if ( $shared ) {
+			set_transient( $cache_key, $items, self::BATCH_CACHE );
+		}
 
 		return rest_ensure_response( $items );
 	}
@@ -260,6 +266,8 @@ class Productreels_Rest_Products extends Productreels_Rest_Controller {
 			$image = wc_placeholder_img_src( 'woocommerce_thumbnail' );
 		}
 
+		$can_buy = Productreels_WooCommerce::can_buy();
+
 		return array(
 			'id'           => $product->get_id(),
 			'name'         => $product->get_name(),
@@ -269,7 +277,8 @@ class Productreels_Rest_Products extends Productreels_Rest_Controller {
 			'rating'       => (float) $product->get_average_rating(),
 			'rating_count' => (int) $product->get_rating_count(),
 			'in_stock'     => (bool) $product->is_in_stock(),
-			'purchasable'  => (bool) ( $product->is_purchasable() && $product->is_type( 'simple' ) ),
+			'purchasable'  => (bool) ( $can_buy && $product->is_purchasable() && $product->is_type( 'simple' ) ),
+			'view_only'    => ! $can_buy,
 		);
 	}
 }

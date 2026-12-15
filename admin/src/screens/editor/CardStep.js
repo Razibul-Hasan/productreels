@@ -53,10 +53,7 @@ const BUY_HELP = {
 		'The card shows the product without a buy button.',
 		'productreels'
 	),
-	cart: __(
-		'Adds the product to the cart and keeps the shopper watching.',
-		'productreels'
-	),
+	cart: __( 'Adds the product to the shopper’s cart.', 'productreels' ),
 	checkout: __(
 		'Adds the product and goes straight to checkout.',
 		'productreels'
@@ -127,13 +124,36 @@ export const CardStep = ( { styles, set } ) => {
 					/>
 				</Field>
 				{ mode === 'cart' && (
-					<TextField
-						label={ __( 'Button text', 'productreels' ) }
-						value={ styles.addToCartText }
-						onChange={ ( event ) =>
-							set( 'addToCartText', event.target.value )
-						}
-					/>
+					<>
+						<Toggle
+							label={ __(
+								'Go to cart page after adding',
+								'productreels'
+							) }
+							description={
+								styles.cartRedirect
+									? __(
+											'On: the cart page opens right after the product is added.',
+											'productreels'
+										)
+									: __(
+											'Off: shoppers keep watching and get a “View cart” link.',
+											'productreels'
+										)
+							}
+							checked={ !! styles.cartRedirect }
+							onChange={ ( value ) =>
+								set( 'cartRedirect', value )
+							}
+						/>
+						<TextField
+							label={ __( 'Button text', 'productreels' ) }
+							value={ styles.addToCartText }
+							onChange={ ( event ) =>
+								set( 'addToCartText', event.target.value )
+							}
+						/>
+					</>
 				) }
 				{ mode === 'checkout' && (
 					<TextField

@@ -28,6 +28,7 @@ const headers = () => {
  * @return {Promise<any>} The decoded body.
  */
 export const api = async ( path, init = {} ) => {
+	const sent = boot.nonce;
 	const response = await fetch( `${ boot.apiBase }${ path }`, {
 		credentials: 'same-origin',
 		...init,
@@ -40,6 +41,19 @@ export const api = async ( path, init = {} ) => {
 		body = await response.json();
 	} catch ( error ) {
 		body = null;
+	}
+
+	// A cached page can be older than the nonce printed in it, and WordPress
+	// refuses a dead nonce where it would have accepted none.
+	if (
+		sent &&
+		response.status === 403 &&
+		body &&
+		body.code === 'rest_cookie_invalid_nonce'
+	) {
+		boot.nonce = '';
+
+		return api( path, init );
 	}
 
 	if ( ! response.ok ) {
@@ -138,22 +152,16 @@ export const createServices = ( widgetId ) => ( {
 
 		rememberView( widgetId, reel.id );
 
-		fetch(
-			`${ boot.apiBase }widgets/${ widgetId }/reels/${ reel.id }/view`,
-			{
-				method: 'POST',
-				credentials: 'same-origin',
-				keepalive: true,
-				headers: headers(),
+		api( `widgets/${ widgetId }/reels/${ reel.id }/view`, {
+			method: 'POST',
+			keepalive: true,
+		} ).catch( ( error ) => {
+			// 429 means "already counted this minute" — nothing to do. No
+			// status at all means the request never got an answer.
+			if ( error.status && error.status !== 429 ) {
+				viewed.delete( viewKey( widgetId, reel.id ) );
 			}
-		)
-			.then( ( response ) => {
-				// 429 means "already counted this minute" — nothing to do.
-				if ( ! response.ok && response.status !== 429 ) {
-					viewed.delete( viewKey( widgetId, reel.id ) );
-				}
-			} )
-			.catch( () => {} );
+		} );
 	},
 
 	// The server looks the button up on the reel and records its own labels,

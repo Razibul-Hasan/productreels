@@ -64,6 +64,35 @@ class Productreels_WooCommerce {
 	}
 
 	/**
+	 * Whether the store is selling to the current visitor.
+	 *
+	 * False in Woodmart's catalog mode, and for guests where Woodmart shows
+	 * prices only to customers who log in: the theme takes its own Add to cart
+	 * buttons away there, so the reels must not bring them back.
+	 *
+	 * @since  1.1.8
+	 * @return bool Whether it is.
+	 */
+	public static function can_buy() {
+		$can_buy = true;
+
+		if ( function_exists( 'woodmart_get_opt' ) ) {
+			$can_buy = ! woodmart_get_opt( 'catalog_mode' )
+				&& ( is_user_logged_in() || ! woodmart_get_opt( 'login_prices' ) );
+		}
+
+		/**
+		 * Filters whether reels offer Add to cart and Buy now to this visitor.
+		 *
+		 * When false, reels link to the product page instead.
+		 *
+		 * @since 1.1.8
+		 * @param bool $can_buy Whether the store is selling to this visitor.
+		 */
+		return (bool) apply_filters( 'productreels_can_buy', $can_buy );
+	}
+
+	/**
 	 * The Store API nonce the frontend sends with add-to-cart requests.
 	 *
 	 * @since  1.0.0

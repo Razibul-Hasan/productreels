@@ -159,6 +159,15 @@ wp-rankings verification string: [https://wp-rankings.com/plugins/productreels](
 * Theme compatibility stylesheets are now included in the plugin download.
 * Shortcodes accept an `el_class` attribute for your own CSS class.
 * Phones held sideways: the product price in the player is no longer cut short.
+* New "Go to cart page after adding" switch in the widget editor's product card step. Off by default: shoppers stay on the reel, and the added-to-cart message now has a "View cart" link.
+* Fixed "Failed to add to cart" showing after a successful add in the Bricks theme, and wherever another script fails on the cart event.
+* Classic checkout: the order and total now update when a product is added from a reel on the checkout page.
+* Woodmart: adding to the cart no longer opens the side cart or popup behind the player, where it took over the keyboard.
+* Woodmart: reels placed on product pages now show on products built with the Woodmart layout builder.
+* Woodmart: catalog mode and "Login to see prices" are respected. Reels link to the product instead of offering Add to cart or Buy now.
+* Fixed prices meant for logged-in customers being shown to guests (and the reverse) for up to five minutes.
+* Fixed reels disappearing, and Add to cart failing, on cached pages older than a day.
+* Developers: new `productreels_can_buy` filter.
 
 = 1.1.7 =
 * Widget editor: steps regrouped into clear sections, with "Step X of Y" and back/next buttons; arrow settings now live together in Layout, and the product card's buy button is a single choice (None, Add to cart or Buy now).

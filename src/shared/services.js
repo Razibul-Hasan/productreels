@@ -17,6 +17,7 @@
  * @property {string}   cartUrl     Where "View cart" goes.
  * @property {string}   checkoutUrl Where "Buy now" goes once the product is in the cart.
  * @property {boolean}  hasWoo      Whether WooCommerce is available.
+ * @property {boolean}  preview     Whether this is the editor, which must not be navigated away from.
  */
 
 export const noopServices = {
@@ -28,6 +29,7 @@ export const noopServices = {
 	cartUrl: '',
 	checkoutUrl: '',
 	hasWoo: false,
+	preview: false,
 };
 
 /**

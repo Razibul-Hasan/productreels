@@ -270,6 +270,9 @@ class Productreels_Settings {
 			'showRatings'               => true,
 			'showAddToCart'             => true,
 			'addToCartText'             => 'Add to cart',
+			// After Add to cart: go to the cart page instead of staying on
+			// the reel.
+			'cartRedirect'              => false,
 			// The alternative to Add to cart: add, then straight to checkout.
 			// The editor keeps the two exclusive; if both arrive on, this wins.
 			'directCheckout'            => false,

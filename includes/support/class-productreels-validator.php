@@ -444,6 +444,7 @@ class Productreels_Validator {
 				'type'   => 'text',
 				'length' => 60,
 			),
+			'cartRedirect'              => $flag,
 			'directCheckout'            => $flag,
 			'directCheckoutText'        => array(
 				'type'   => 'text',

@@ -28,10 +28,9 @@ import { ReelIcon } from '../ReelIcon';
 import { withDefaults } from '../services';
 import { playerVars } from '../styleVars';
 import { PlayerSlide } from './PlayerSlide';
+import { PlayerToast } from './PlayerToast';
 import { Seekbar } from './Seekbar';
 import { VolumeControl } from './VolumeControl';
-
-const TOAST_MS = 4000;
 
 export const CompactPlayer = ( { reel, styles, services: given, label } ) => {
 	const services = useMemo( () => withDefaults( given ), [ given ] );
@@ -174,19 +173,12 @@ export const CompactPlayer = ( { reel, styles, services: given, label } ) => {
 	const products = useProducts( reels, services );
 
 	const showToast = useCallback(
-		( tone, message ) => setToast( { tone, message, id: Date.now() } ),
+		( tone, message, link ) =>
+			setToast( { tone, message, link, id: Date.now() } ),
 		[]
 	);
 
-	useEffect( () => {
-		if ( ! toast ) {
-			return undefined;
-		}
-
-		const timer = setTimeout( () => setToast( null ), TOAST_MS );
-
-		return () => clearTimeout( timer );
-	}, [ toast ] );
+	const hideToast = useCallback( () => setToast( null ), [] );
 
 	const hasFile = !! current.file;
 	const showBar = hasFile && styles.showSeekbar;
@@ -262,14 +254,7 @@ export const CompactPlayer = ( { reel, styles, services: given, label } ) => {
 					</div>
 				) }
 
-				{ toast && (
-					<div
-						className={ `prs-toast prs-toast--${ toast.tone } pr-t-label` }
-						role="status"
-					>
-						{ toast.message }
-					</div>
-				) }
+				<PlayerToast toast={ toast } onDone={ hideToast } />
 			</div>
 		</div>
 	);

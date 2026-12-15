@@ -19,7 +19,8 @@
  * spark).
  *
  * One button, in one of two flavours: Add to cart keeps the shopper on the
- * page and offers "View cart" once it lands; Buy now adds the product and
+ * page and offers "View cart" once it lands, or opens the cart page when
+ * `cartRedirect` is on; Buy now adds the product and
  * goes straight to checkout. The editor keeps the two flags exclusive, and
  * if both somehow arrive on, Buy now wins — the more deliberate choice.
  *
@@ -29,21 +30,40 @@
 
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, _x, sprintf } from '@wordpress/i18n';
+import { afterAdd } from './after-add';
 import { ReelIcon } from './ReelIcon';
 
 /**
  * WooCommerce's own price markup, coloured by the stylesheet.
  *
- * @param {Object} props           Props.
- * @param {string} props.html      The product's `price_html`.
- * @param {string} props.className The type class.
+ * @param {Object}  props           Props.
+ * @param {string}  props.html      The product's `price_html`.
+ * @param {string}  props.className The type class.
+ * @param {boolean} props.plain     Inside a button: text only, no links.
  * @return {Object} The price.
  */
-export const Price = ( { html, className = 'pr-t-caption' } ) => (
+export const Price = ( {
+	html,
+	className = 'pr-t-caption',
+	plain = false,
+} ) => (
+	// A theme can put a link here ("Login to see prices"). Its click is kept
+	// from the theme's own script, which would open a drawer behind the player:
+	// the link goes where it points. Nothing here is a control of its own.
+	// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
 	<span
 		className={ `prs-price ${ className }` }
+		onClick={ ( event ) => {
+			if ( event.target.closest( 'a' ) ) {
+				event.stopPropagation();
+			}
+		} }
 		// WooCommerce formats this string itself; it is the same markup the shop page prints.
-		dangerouslySetInnerHTML={ { __html: html || '' } }
+		dangerouslySetInnerHTML={ {
+			__html: plain
+				? ( html || '' ).replace( /<\/?a\b[^>]*>/gi, '' )
+				: html || '',
+		} }
 	/>
 );
 
@@ -119,7 +139,7 @@ export const TileCard = ( { product, showRatings } ) => (
 					{ showRatings && product.rating_count > 0 && (
 						<Stars rating={ product.rating } />
 					) }
-					<Price html={ product.price_html } />
+					<Price html={ product.price_html } plain />
 				</>
 			) : (
 				<Lines />
@@ -135,6 +155,8 @@ export const ProductCard = ( {
 	showRatings = true,
 	showAddToCart = true,
 	addToCartText,
+	cartRedirect = false,
+	preview = false,
 	directCheckout = false,
 	directCheckoutText,
 	buttonDisplay = 'icon',
@@ -227,13 +249,12 @@ export const ProductCard = ( {
 		try {
 			await onAddToCart( product, link );
 			setState( 'added' );
-
-			if ( onToast ) {
-				onToast(
-					'success',
-					__( 'Product added to cart!', 'productreels' )
-				);
-			}
+			afterAdd( {
+				redirect: cartRedirect,
+				cartUrl,
+				preview,
+				onToast,
+			} );
 		} catch ( error ) {
 			failed( error );
 		}
@@ -288,7 +309,17 @@ export const ProductCard = ( {
 	let action = null;
 
 	if ( directCheckout || showAddToCart ) {
-		if ( ! product.in_stock ) {
+		if ( product.view_only ) {
+			// The store is not selling to this visitor: catalog mode, or
+			// prices only for customers who log in.
+			action = {
+				kind: 'link',
+				icon: 'chevron-right',
+				href: product.permalink,
+				onClick: navigate,
+				text: __( 'View product', 'productreels' ),
+			};
+		} else if ( ! product.in_stock ) {
 			action = {
 				kind: 'out',
 				text: __( 'Out of stock', 'productreels' ),

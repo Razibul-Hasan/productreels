@@ -21,6 +21,7 @@
 
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { afterAdd } from '../after-add';
 import { Price, Stars } from '../ProductCard';
 import { ReelIcon } from '../ReelIcon';
 
@@ -315,10 +316,12 @@ const Detail = ( { link, base, styles, services, onTrack, onToast } ) => {
 			}
 
 			setState( 'added' );
-			onToast(
-				'success',
-				__( 'Product added to cart!', 'productreels' )
-			);
+			afterAdd( {
+				redirect: styles.cartRedirect,
+				cartUrl: services.cartUrl,
+				preview: services.preview,
+				onToast,
+			} );
 		} catch ( error ) {
 			setState( 'idle' );
 			onToast(
@@ -342,7 +345,7 @@ const Detail = ( { link, base, styles, services, onTrack, onToast } ) => {
 	// What the one button is: a button, a link, or a word in its place.
 	let action;
 
-	if ( ! wantsBuy ) {
+	if ( ! wantsBuy || base.view_only ) {
 		action = {
 			href: base.permalink,
 			text: __( 'View product', 'productreels' ),
@@ -596,7 +599,7 @@ const List = ( { items, onPick } ) => (
 									<span className="prs-pp__rowname pr-t-body-strong">
 										{ product.name }
 									</span>
-									<Price html={ product.price_html } />
+									<Price html={ product.price_html } plain />
 								</>
 							) : (
 								<>

@@ -75,6 +75,11 @@ class Productreels_Product_Pages {
 			$loader->add_action( $hook[0], 'Productreels_Product_Pages', 'print_' . $position, $hook[1] );
 		}
 
+		// A product page built in Woodmart's layout builder fires none of those.
+		$loader->add_action( 'woocommerce_before_main_content', 'Productreels_Product_Pages', 'print_layout_start', 15 );
+		$loader->add_action( 'woocommerce_after_main_content', 'Productreels_Product_Pages', 'print_layout_end', 5 );
+		$loader->add_filter( 'do_shortcode_tag', 'Productreels_Product_Pages', 'print_beside_layout_element', 10, 2 );
+
 		foreach ( array( 'productreels_widget_created', 'productreels_widget_updated', 'productreels_widget_deleted' ) as $event ) {
 			$loader->add_action( $event, 'Productreels_Product_Pages', 'rebuild' );
 		}
@@ -131,14 +136,87 @@ class Productreels_Product_Pages {
 	}
 
 	/**
+	 * Whether this product page comes from Woodmart's layout builder.
+	 *
+	 * @since  1.1.8
+	 * @access private
+	 * @return bool Whether it does.
+	 */
+	private static function in_woodmart_layout() {
+		return class_exists( 'XTS\\Modules\\Layouts\\Main' )
+			&& function_exists( 'is_product' ) && is_product()
+			&& ! post_password_required()
+			&& XTS\Modules\Layouts\Main::get_instance()->has_custom_layout( 'single_product' );
+	}
+
+	/**
+	 * Above a product built in Woodmart's layout builder.
+	 *
+	 * @since  1.1.8
+	 * @return void
+	 */
+	public static function print_layout_start() {
+		if ( self::in_woodmart_layout() ) {
+			self::print_position( 'before_product' );
+		}
+	}
+
+	/**
+	 * Beside the layout's own Add to cart and Tabs elements.
+	 *
+	 * @since  1.1.8
+	 * @param  string $output What the shortcode printed.
+	 * @param  string $tag    The shortcode.
+	 * @return string The same, with any reels placed there.
+	 */
+	public static function print_beside_layout_element( $output, $tag ) {
+		$around = array(
+			'woodmart_single_product_add_to_cart' => array( '', 'after_cart' ),
+			'woodmart_single_product_tabs'        => array( 'before_tabs', 'after_tabs' ),
+		);
+
+		if ( ! isset( $around[ $tag ] ) || ! self::in_woodmart_layout() ) {
+			return $output;
+		}
+
+		ob_start();
+		self::print_position( $around[ $tag ][0] );
+		$before = ob_get_clean();
+
+		ob_start();
+		self::print_position( $around[ $tag ][1] );
+		$after = ob_get_clean();
+
+		return $before . $output . $after;
+	}
+
+	/**
+	 * Under a product built in Woodmart's layout builder: the widgets placed
+	 * there, and any whose spot the layout does not have.
+	 *
+	 * @since  1.1.8
+	 * @return void
+	 */
+	public static function print_layout_end() {
+		if ( ! self::in_woodmart_layout() ) {
+			return;
+		}
+
+		foreach ( array_keys( self::POSITIONS ) as $position ) {
+			self::print_position( $position, 'after_product' );
+		}
+	}
+
+	/**
 	 * Print the widgets placed at one position.
 	 *
 	 * @since  1.1.1
 	 * @access private
 	 * @param  string $position A key of POSITIONS.
+	 * @param  string $spot     Where it really prints, when that is elsewhere.
 	 * @return void
 	 */
-	private static function print_position( $position ) {
+	private static function print_position( $position, $spot = '' ) {
 		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
 			return;
 		}
@@ -158,7 +236,7 @@ class Productreels_Product_Pages {
 
 			printf(
 				'<div class="prs-product-page prs-product-page--%1$s">%2$s</div>',
-				esc_attr( str_replace( '_', '-', $position ) ),
+				esc_attr( str_replace( '_', '-', '' === $spot ? $position : $spot ) ),
 				$markup // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- widget_markup() escapes every value it prints.
 			);
 		}

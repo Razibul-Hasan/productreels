@@ -26,4 +26,5 @@ export const editorServices = {
 	cartUrl: boot.cartUrl || '',
 	checkoutUrl: boot.checkoutUrl || '',
 	hasWoo: !! boot.hasWoo,
+	preview: true,
 };

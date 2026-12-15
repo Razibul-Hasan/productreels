@@ -44,6 +44,7 @@ import { withDefaults } from '../services';
 import { playerVars } from '../styleVars';
 import { PlayerNav } from './PlayerNav';
 import { PlayerSlide } from './PlayerSlide';
+import { PlayerToast } from './PlayerToast';
 import { ProductPanel } from './ProductPanel';
 import { Seekbar } from './Seekbar';
 import { VolumeControl } from './VolumeControl';
@@ -51,7 +52,6 @@ import { VolumeControl } from './VolumeControl';
 const FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const TOAST_MS = 4000;
 const STEP_MS = 360;
 /* How long the closing animation runs before the player unmounts. */
 const EXIT_MS = 240;
@@ -493,19 +493,12 @@ export const Player = ( {
 	/* ------------------------------------------------------------- toast */
 
 	const showToast = useCallback(
-		( tone, message ) => setToast( { tone, message, id: Date.now() } ),
+		( tone, message, link ) =>
+			setToast( { tone, message, link, id: Date.now() } ),
 		[]
 	);
 
-	useEffect( () => {
-		if ( ! toast ) {
-			return undefined;
-		}
-
-		const timer = setTimeout( () => setToast( null ), TOAST_MS );
-
-		return () => clearTimeout( timer );
-	}, [ toast ] );
+	const hideToast = useCallback( () => setToast( null ), [] );
 
 	/* ---------------------------------------------- dialog housekeeping */
 
@@ -944,14 +937,7 @@ export const Player = ( {
 				</div>
 			) }
 
-			{ toast && (
-				<div
-					className={ `prs-toast prs-toast--${ toast.tone } pr-t-label` }
-					role="status"
-				>
-					{ toast.message }
-				</div>
-			) }
+			<PlayerToast toast={ toast } onDone={ hideToast } />
 		</div>,
 		portalRoot()
 	);
