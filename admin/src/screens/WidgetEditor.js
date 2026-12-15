@@ -120,7 +120,7 @@ const STEP_TEXT = {
 	place: {
 		title: __( 'Place it', 'productreels' ),
 		description: __(
-			'Add this widget to a page with a shortcode, block or Elementor.',
+			'Add this widget to a page with a shortcode, the block editor, Elementor or WPBakery.',
 			'productreels'
 		),
 	},

@@ -19,7 +19,7 @@ if ( ! defined( 'WPINC' ) ) {
  *
  * The script and stylesheet are registered on every frontend request but
  * enqueued only in the footer, and only when something on the page — a
- * shortcode, the block, the Elementor widget — has printed a mount node and
+ * shortcode, the block, a page builder element — has printed a mount node and
  * called request_assets(). A page with no reels loads zero ProductReels bytes.
  *
  * @since      1.0.0

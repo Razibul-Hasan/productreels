@@ -125,6 +125,7 @@ class Productreels {
 					'Productreels_Render_Cache' => 'includes/support/class-productreels-render-cache.php',
 					'Productreels_Promo' => 'includes/support/class-productreels-promo.php',
 					'Productreels_Elementor' => 'includes/integrations/class-productreels-elementor.php',
+					'Productreels_WPBakery' => 'includes/integrations/class-productreels-wpbakery.php',
 					'Productreels_Sales' => 'includes/integrations/class-productreels-sales.php',
 					'Productreels_Repository' => 'includes/data/class-productreels-repository.php',
 					'Productreels_Settings' => 'includes/data/class-productreels-settings.php',
@@ -184,7 +185,7 @@ class Productreels {
 		Productreels_Stats::register( $this->loader );
 		Productreels_Sales::register( $this->loader );
 
-		// Placement: shortcodes, the block, and Elementor when it is active.
+		// Placement: shortcodes, the block, and Elementor and WPBakery when active.
 		$shortcodes = new Productreels_Shortcodes();
 		$block      = new Productreels_Block();
 		$elementor  = new Productreels_Elementor();
@@ -192,6 +193,7 @@ class Productreels {
 		$this->loader->add_action( 'init', $shortcodes, 'register' );
 		$this->loader->add_action( 'init', $block, 'register' );
 		$this->loader->add_action( 'plugins_loaded', $elementor, 'maybe_boot', 20 );
+		Productreels_WPBakery::register( $this->loader );
 
 		// Widgets set to show on every product page.
 		Productreels_Product_Pages::register( $this->loader );

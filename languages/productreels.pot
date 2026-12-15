@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ProductReels – Shoppable Video Reels for WooCommerce 1.1.4\n"
+"Project-Id-Version: ProductReels – Shoppable Video Reels for WooCommerce 1.1.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/productreels\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-31T15:13:53+00:00\n"
+"POT-Creation-Date: 2026-12-15T07:23:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: productreels\n"
@@ -43,6 +43,9 @@ msgstr ""
 #: admin/class-productreels-admin.php:129
 #: admin/class-productreels-admin.php:388
 #: admin/partials/productreels-admin-display.php:23
+#: includes/frontend/class-productreels-shortcodes.php:150
+#: includes/integrations/class-productreels-wpbakery.php:132
+#: includes/integrations/class-productreels-wpbakery.php:192
 #: includes/integrations/widgets/class-productreels-elementor-widget.php:49
 #: includes/integrations/widgets/class-productreels-elementor-widget.php:112
 #: includes/integrations/widgets/class-productreels-elementor-widget.php:167
@@ -53,29 +56,29 @@ msgstr ""
 
 #: admin/class-productreels-admin.php:139
 #: admin/class-productreels-admin.php:140
-#: admin/src/App.js:39
+#: admin/src/App.js:40
 #: admin/src/components/pr/AppHeader.js:19
 #: admin/src/components/pr/Studio.js:190
-#: admin/src/screens/ReelsLibrary.js:116
-#: admin/src/screens/WidgetsList.js:749
+#: admin/src/screens/ReelsLibrary.js:117
+#: admin/src/screens/WidgetsList.js:777
 msgid "Widgets"
 msgstr ""
 
 #: admin/class-productreels-admin.php:149
-#: admin/src/App.js:66
+#: admin/src/App.js:67
 #: admin/src/components/pr/AppHeader.js:25
 #: admin/src/components/pr/Studio.js:32
-#: admin/src/screens/ReelsLibrary.js:609
-#: admin/src/screens/Statistics.js:243
-#: admin/src/screens/Statistics.js:498
-#: admin/src/screens/WidgetEditor.js:67
+#: admin/src/screens/ReelsLibrary.js:616
+#: admin/src/screens/Statistics.js:245
+#: admin/src/screens/Statistics.js:500
+#: admin/src/screens/WidgetEditor.js:79
 #: admin/src/screens/WidgetsList.js:273
 #: src/shared/templates/Carousel.jsx:201
 msgid "Reels"
 msgstr ""
 
 #: admin/class-productreels-admin.php:150
-#: admin/src/App.js:71
+#: admin/src/App.js:72
 #: admin/src/components/pr/AppHeader.js:31
 #: admin/src/screens/Settings.js:429
 #: admin/src/screens/Settings.js:585
@@ -84,10 +87,10 @@ msgid "Settings"
 msgstr ""
 
 #: admin/class-productreels-admin.php:151
-#: admin/src/App.js:45
+#: admin/src/App.js:46
 #: admin/src/components/pr/StepGuide.js:118
-#: admin/src/screens/CreateWidget.js:96
-#: admin/src/screens/WidgetsList.js:787
+#: admin/src/screens/CreateWidget.js:99
+#: admin/src/screens/WidgetsList.js:815
 #: block/src/index.js:81
 msgid "Create widget"
 msgstr ""
@@ -118,30 +121,114 @@ msgstr ""
 msgid "Untitled widget %d"
 msgstr ""
 
+#: includes/frontend/class-productreels-shortcodes.php:74
+msgid "Choose a widget in the element’s settings."
+msgstr ""
+
+#: includes/frontend/class-productreels-shortcodes.php:104
+msgid "Choose a reel in the element’s settings."
+msgstr ""
+
 #. translators: %d: widget id.
-#: includes/frontend/class-productreels-shortcodes.php:106
+#: includes/frontend/class-productreels-shortcodes.php:175
 #, php-format
 msgid "ProductReels: widget #%d was not found."
 msgstr ""
 
-#: includes/frontend/class-productreels-shortcodes.php:107
+#: includes/frontend/class-productreels-shortcodes.php:176
 msgid "ProductReels: the shortcode needs a widget id, e.g. [productreels id=\"1\"]."
 msgstr ""
 
 #. translators: %d: reel id.
-#: includes/frontend/class-productreels-shortcodes.php:161
+#: includes/frontend/class-productreels-shortcodes.php:230
 #, php-format
 msgid "ProductReels: reel #%d was not found."
 msgstr ""
 
-#: includes/frontend/class-productreels-shortcodes.php:162
+#: includes/frontend/class-productreels-shortcodes.php:231
 msgid "ProductReels: the shortcode needs a reel id, e.g. [productreels_reel id=\"1\"]."
 msgstr ""
 
+#: includes/integrations/class-productreels-wpbakery.php:115
 #: includes/integrations/widgets/class-productreels-elementor-widget.php:120
 #: admin/src/screens/WidgetsList.js:267
 #: block/src/index.js:178
 msgid "Widget"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:116
+msgid "— Choose a widget —"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:117
+msgid "Create widgets and change their layout, colours and player in ProductReels → Widgets."
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:124
+msgid "Product ID"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:126
+msgid "Optional. Only for widgets that show the current product’s reels: the product to use on a page that is not a product page."
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:133
+msgid "Shoppable video reels widget"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:147
+msgid "ProductReels: single reel"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:148
+msgid "One shoppable video reel"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:153
+#: admin/src/screens/Statistics.js:253
+msgid "Reel"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:154
+msgid "— Choose a reel —"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:155
+msgid "Add reels in ProductReels → Reels."
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:175
+msgid "Extra class name"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:177
+msgid "Optional. A class for your own CSS."
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:182
+msgid "CSS box"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:184
+msgid "Design Options"
+msgstr ""
+
+#. translators: %s: "Widget" or "Reel".
+#: includes/integrations/class-productreels-wpbakery.php:239
+#, php-format
+msgid "%s ID"
+msgstr ""
+
+#. translators: 1: widget name, 2: widget id.
+#: includes/integrations/class-productreels-wpbakery.php:249
+#: includes/integrations/widgets/class-productreels-elementor-widget.php:225
+#, php-format
+msgid "%1$s (#%2$d)"
+msgstr ""
+
+#: includes/integrations/class-productreels-wpbakery.php:250
+#: src/shared/Thumbnail.jsx:266
+msgid "Untitled"
 msgstr ""
 
 #: includes/integrations/widgets/class-productreels-elementor-widget.php:131
@@ -150,8 +237,8 @@ msgstr ""
 
 #: includes/integrations/widgets/class-productreels-elementor-widget.php:140
 #: admin/src/components/pr/ReelCard.js:114
-#: admin/src/components/pr/Studio.js:436
-#: admin/src/screens/ReelEditor.js:1045
+#: admin/src/components/pr/Studio.js:492
+#: admin/src/screens/ReelEditor.js:1143
 msgid "Preview"
 msgstr ""
 
@@ -171,12 +258,6 @@ msgstr ""
 
 #: includes/integrations/widgets/class-productreels-elementor-widget.php:199
 msgid "ProductReels → Widgets"
-msgstr ""
-
-#. translators: 1: widget name, 2: widget id.
-#: includes/integrations/widgets/class-productreels-elementor-widget.php:225
-#, php-format
-msgid "%1$s (#%2$d)"
 msgstr ""
 
 #: includes/rest/class-productreels-rest-controller.php:72
@@ -251,44 +332,44 @@ msgstr ""
 msgid "That button is not part of this reel."
 msgstr ""
 
-#: admin/src/App.js:51
+#: admin/src/App.js:52
 msgid "New widget"
 msgstr ""
 
-#: admin/src/App.js:56
-#: admin/src/screens/Statistics.js:636
-#: admin/src/screens/Statistics.js:703
+#: admin/src/App.js:57
+#: admin/src/screens/Statistics.js:639
+#: admin/src/screens/Statistics.js:706
 #: block/src/index.js:77
 msgid "Edit widget"
 msgstr ""
 
-#: admin/src/App.js:61
-#: admin/src/screens/Statistics.js:685
-#: admin/src/screens/WidgetsList.js:398
+#: admin/src/App.js:62
+#: admin/src/screens/Statistics.js:688
+#: admin/src/screens/WidgetsList.js:426
 msgid "Statistics"
 msgstr ""
 
-#: admin/src/App.js:180
+#: admin/src/App.js:193
 msgid "Leave without saving?"
 msgstr ""
 
-#: admin/src/App.js:181
+#: admin/src/App.js:194
 msgid "Leave"
 msgstr ""
 
-#: admin/src/App.js:182
-#: admin/src/screens/ReelEditor.js:1178
-#: admin/src/screens/WidgetEditor.js:666
+#: admin/src/App.js:195
+#: admin/src/screens/ReelEditor.js:1281
+#: admin/src/screens/WidgetEditor.js:801
 msgid "Keep editing"
 msgstr ""
 
 #. translators: %s: what has unsaved changes, e.g. a widget's name.
-#: admin/src/App.js:190
+#: admin/src/App.js:203
 #, js-format
 msgid "Your changes to %s will be lost."
 msgstr ""
 
-#: admin/src/App.js:196
+#: admin/src/App.js:209
 msgid "Your changes will be lost."
 msgstr ""
 
@@ -302,8 +383,8 @@ msgstr ""
 
 #: admin/src/components/pr/AppHeader.js:98
 #: admin/src/components/pr/AppHeader.js:112
-#: admin/src/components/pr/PromoBanner.js:246
-#: admin/src/screens/Statistics.js:472
+#: admin/src/components/pr/PromoBanner.js:358
+#: admin/src/screens/Statistics.js:474
 msgid "(opens in a new tab)"
 msgstr ""
 
@@ -312,7 +393,7 @@ msgid "Documentation"
 msgstr ""
 
 #: admin/src/components/pr/Badge.js:17
-#: admin/src/screens/ReelsLibrary.js:661
+#: admin/src/screens/ReelsLibrary.js:668
 msgid "Grid"
 msgstr ""
 
@@ -329,7 +410,7 @@ msgid "One row people swipe through"
 msgstr ""
 
 #: admin/src/components/pr/Badge.js:27
-#: admin/src/screens/editor/LayoutStep.js:86
+#: admin/src/screens/editor/LayoutStep.js:175
 msgid "Marquee"
 msgstr ""
 
@@ -346,7 +427,7 @@ msgid "A fanned deck of cards"
 msgstr ""
 
 #: admin/src/components/pr/Badge.js:37
-#: admin/src/screens/editor/LayoutStep.js:169
+#: admin/src/screens/editor/LayoutStep.js:228
 msgid "Popup"
 msgstr ""
 
@@ -386,16 +467,16 @@ msgid "Loading…"
 msgstr ""
 
 #: admin/src/components/pr/Dialog.js:233
-#: admin/src/screens/ReelEditor.js:1106
+#: admin/src/screens/ReelEditor.js:1204
 #: src/shared/templates/Popup.jsx:170
 msgid "Close"
 msgstr ""
 
 #: admin/src/components/pr/Dialog.js:278
-#: admin/src/screens/CreateWidget.js:105
-#: admin/src/screens/ReelEditor.js:1023
-#: admin/src/screens/ReelEditor.js:1091
-#: admin/src/screens/ReelEditor.js:1137
+#: admin/src/screens/CreateWidget.js:108
+#: admin/src/screens/ReelEditor.js:1121
+#: admin/src/screens/ReelEditor.js:1189
+#: admin/src/screens/ReelEditor.js:1240
 msgid "Cancel"
 msgstr ""
 
@@ -472,77 +553,79 @@ msgstr ""
 msgid "Use first frame"
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:50
+#: admin/src/components/pr/link-draft.js:44
 msgid "Add the words shoppers see on the button."
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:57
-msgid "Add a campaign name to group this button's clicks."
-msgstr ""
-
-#: admin/src/components/pr/LinkForm.js:64
+#: admin/src/components/pr/link-draft.js:51
 msgid "Add the link the button opens."
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:72
+#: admin/src/components/pr/link-draft.js:59
 msgid "Add https:// to the start of the link."
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:73
+#: admin/src/components/pr/link-draft.js:60
 msgid "This isn't a full web link. It should look like https://yourstore.com/sale."
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:90
-#: admin/src/screens/editor/CardStep.js:127
-#: admin/src/screens/editor/CardStep.js:147
-#: admin/src/screens/Statistics.js:412
+#: admin/src/components/pr/LinkForm.js:25
+#: admin/src/screens/editor/CardStep.js:131
+#: admin/src/screens/editor/CardStep.js:140
+#: admin/src/screens/Statistics.js:414
 msgid "Button text"
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:91
+#: admin/src/components/pr/LinkForm.js:26
 msgid "Shop the look"
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:92
+#: admin/src/components/pr/LinkForm.js:27
 msgid "Short and specific works best."
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:102
-#: admin/src/screens/Statistics.js:418
+#: admin/src/components/pr/LinkForm.js:37
+#: admin/src/screens/Statistics.js:420
 msgid "Campaign"
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:103
+#: admin/src/components/pr/LinkForm.js:38
 msgid "October sale"
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:104
-msgid "Groups this button's clicks in statistics."
+#: admin/src/components/pr/LinkForm.js:39
+msgid "Optional. Groups this button's clicks in statistics."
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:115
-#: admin/src/screens/Statistics.js:422
+#: admin/src/components/pr/LinkForm.js:50
+#: admin/src/screens/Statistics.js:424
 msgid "Link"
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:127
+#: admin/src/components/pr/LinkForm.js:62
 msgid "Open in a new tab"
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:128
+#: admin/src/components/pr/LinkForm.js:63
 msgid "Keeps the reel open behind it."
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:138
-#: admin/src/screens/editor/AdvancedStep.js:20
+#: admin/src/components/pr/LinkForm.js:75
+#: admin/src/components/pr/Studio.js:39
+#: admin/src/screens/WidgetEditor.js:114
+msgid "Advanced"
+msgstr ""
+
+#: admin/src/components/pr/LinkForm.js:78
+#: admin/src/screens/editor/AdvancedStep.js:23
 msgid "CSS class"
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:139
+#: admin/src/components/pr/LinkForm.js:79
 msgid "optional"
 msgstr ""
 
-#: admin/src/components/pr/LinkForm.js:140
+#: admin/src/components/pr/LinkForm.js:80
 msgid "For your own styling. Added to the button."
 msgstr ""
 
@@ -554,110 +637,125 @@ msgstr ""
 msgid "Filter"
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:81
+#: admin/src/components/pr/ProductPicker.js:83
 msgid "WooCommerce is turned off"
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:89
+#: admin/src/components/pr/ProductPicker.js:91
 msgid "Open Plugins"
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:95
+#: admin/src/components/pr/ProductPicker.js:97
 msgid "Product tags need WooCommerce. Turn it on to tag products, or add a button with any link instead."
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:109
+#: admin/src/components/pr/ProductPicker.js:111
 msgid "Loading products…"
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:116
+#: admin/src/components/pr/ProductPicker.js:118
 msgid "Products couldn't be loaded"
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:122
+#: admin/src/components/pr/ProductPicker.js:124
 #: admin/src/screens/editor/ReelsStep.js:336
-#: admin/src/screens/ReelEditor.js:818
-#: admin/src/screens/ReelsLibrary.js:454
+#: admin/src/screens/ReelEditor.js:896
+#: admin/src/screens/ReelsLibrary.js:461
 #: admin/src/screens/Settings.js:600
-#: admin/src/screens/Statistics.js:594
-#: admin/src/screens/WidgetsList.js:690
+#: admin/src/screens/Statistics.js:602
+#: admin/src/screens/WidgetEditor.js:706
+#: admin/src/screens/WidgetsList.js:718
 msgid "Try again"
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:126
-#: admin/src/screens/ReelEditor.js:822
+#: admin/src/components/pr/ProductPicker.js:128
+#: admin/src/screens/ReelEditor.js:900
 msgid "Check your connection, then try again."
 msgstr ""
 
-#. translators: %s: what was searched for.
 #: admin/src/components/pr/ProductPicker.js:138
+#: admin/src/components/pr/ProductPicker.js:190
+msgid "Your store has no published products yet."
+msgstr ""
+
+#: admin/src/components/pr/ProductPicker.js:153
+msgid "Add a product"
+msgstr ""
+
+#: admin/src/components/pr/ProductPicker.js:162
+msgid "Add a button instead"
+msgstr ""
+
+#: admin/src/components/pr/ProductPicker.js:172
+msgid "Publish a product to tag it here, or give the reel a button with any link."
+msgstr ""
+
+#. translators: %s: what was searched for.
+#: admin/src/components/pr/ProductPicker.js:184
 #, js-format
 msgid "No products match “%s”. Try part of the name, or the SKU."
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:144
-msgid "Your store has no published products yet."
-msgstr ""
-
-#: admin/src/components/pr/ProductPicker.js:155
-#: admin/src/screens/editor/PlayerStep.js:95
-#: admin/src/screens/ReelsLibrary.js:110
+#: admin/src/components/pr/ProductPicker.js:201
+#: admin/src/screens/editor/PlayerStep.js:105
+#: admin/src/screens/ReelsLibrary.js:111
 msgid "Products"
 msgstr ""
 
 #. translators: %s: product SKU.
-#: admin/src/components/pr/ProductPicker.js:202
+#: admin/src/components/pr/ProductPicker.js:248
 #, js-format
 msgid "SKU %s"
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:211
+#: admin/src/components/pr/ProductPicker.js:257
 #: src/shared/player/ProductPanel.jsx:366
 #: src/shared/player/ProductPanel.jsx:372
 #: src/shared/ProductCard.jsx:294
 msgid "Out of stock"
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:224
+#: admin/src/components/pr/ProductPicker.js:270
 msgid "Search products by name or SKU"
 msgstr ""
 
-#: admin/src/components/pr/ProductPicker.js:240
+#: admin/src/components/pr/ProductPicker.js:286
 #: admin/src/screens/editor/ReelsStep.js:394
-#: admin/src/screens/ReelsLibrary.js:586
+#: admin/src/screens/ReelsLibrary.js:593
 msgid "Load more"
 msgstr ""
 
 #. translators: 1: how many are shown, 2: how many there are in all.
-#: admin/src/components/pr/ProductPicker.js:245
+#: admin/src/components/pr/ProductPicker.js:291
 #: admin/src/screens/editor/ReelsStep.js:384
-#: admin/src/screens/ReelsLibrary.js:595
+#: admin/src/screens/ReelsLibrary.js:602
 #, js-format
 msgid "Showing %1$s of %2$s"
 msgstr ""
 
-#: admin/src/components/pr/PromoBanner.js:189
+#: admin/src/components/pr/PromoBanner.js:297
 msgid "Couldn’t hide the banner. Try again."
 msgstr ""
 
-#: admin/src/components/pr/PromoBanner.js:206
-msgid "Halloween special"
+#: admin/src/components/pr/PromoBanner.js:314
+msgid "Black Friday special"
 msgstr ""
 
-#: admin/src/components/pr/PromoBanner.js:209
-msgid "Is Your Website Scaring Away Customers?"
+#. translators: <hl> marks the highlighted words.
+#: admin/src/components/pr/PromoBanner.js:319
+msgid "Is Your Website Ready for <hl>Black Friday?</hl>"
 msgstr ""
 
-#: admin/src/components/pr/PromoBanner.js:216
-msgid "Give your business a stunning website makeover this Halloween!"
+#: admin/src/components/pr/PromoBanner.js:328
+msgid "Give your business a stunning website makeover this Black Friday!"
 msgstr ""
 
-#: admin/src/components/pr/PromoBanner.js:227
-msgid "Explore Website Makeovers"
+#: admin/src/components/pr/PromoBanner.js:339
+msgid "Explore Black Friday Deals"
 msgstr ""
 
-#: admin/src/components/pr/PromoBanner.js:253
-msgid "Dismiss the Halloween banner"
+#: admin/src/components/pr/PromoBanner.js:365
+msgid "Dismiss the Black Friday banner"
 msgstr ""
 
 #. translators: 1: a setting name, e.g. "Gap", 2: a unit, e.g. "px".
@@ -672,19 +770,19 @@ msgstr ""
 
 #: admin/src/components/pr/ReelCard.js:22
 #: admin/src/components/pr/SourcePicker.js:22
-#: admin/src/screens/ReelEditor.js:64
+#: admin/src/screens/ReelEditor.js:124
 msgid "YouTube Shorts"
 msgstr ""
 
 #: admin/src/components/pr/ReelCard.js:23
 #: admin/src/components/pr/SourcePicker.js:25
-#: admin/src/screens/ReelEditor.js:65
+#: admin/src/screens/ReelEditor.js:125
 msgid "Vimeo"
 msgstr ""
 
 #: admin/src/components/pr/ReelCard.js:24
 #: admin/src/components/pr/SourcePicker.js:28
-#: admin/src/screens/ReelEditor.js:66
+#: admin/src/screens/ReelEditor.js:126
 msgid "Video link"
 msgstr ""
 
@@ -713,18 +811,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/src/components/pr/ReelCard.js:64
-#: admin/src/screens/ReelsLibrary.js:48
-msgid "Not in a widget"
+#: admin/src/screens/ReelsLibrary.js:49
+msgid "Not used yet"
 msgstr ""
 
 #: admin/src/components/pr/ReelCard.js:117
-#: admin/src/screens/WidgetsList.js:384
+#: admin/src/screens/WidgetsList.js:412
 msgid "Edit"
 msgstr ""
 
 #: admin/src/components/pr/ReelCard.js:121
-#: admin/src/screens/ReelsLibrary.js:744
-#: admin/src/screens/ReelsLibrary.js:770
+#: admin/src/screens/ReelsLibrary.js:751
+#: admin/src/screens/ReelsLibrary.js:777
 msgid "Delete reel"
 msgid_plural "Delete reels"
 msgstr[0] ""
@@ -732,7 +830,7 @@ msgstr[1] ""
 
 #. translators: %s: reel title.
 #: admin/src/components/pr/ReelCard.js:162
-#: admin/src/screens/ReelsLibrary.js:149
+#: admin/src/screens/ReelsLibrary.js:150
 #, js-format
 msgid "Select %s"
 msgstr ""
@@ -753,15 +851,15 @@ msgstr ""
 #: admin/src/components/pr/ReelCard.js:202
 #: admin/src/components/pr/ShopLinks.js:205
 #: admin/src/screens/WidgetsList.js:204
-#: admin/src/screens/WidgetsList.js:380
+#: admin/src/screens/WidgetsList.js:408
 #, js-format
 msgid "Edit %s"
 msgstr ""
 
 #. translators: %s: a reel title or widget name.
-#: admin/src/components/pr/ReelCard.js:233
-#: admin/src/screens/ReelsLibrary.js:185
-#: admin/src/screens/WidgetsList.js:389
+#: admin/src/components/pr/ReelCard.js:250
+#: admin/src/screens/ReelsLibrary.js:192
+#: admin/src/screens/WidgetsList.js:417
 #, js-format
 msgid "More actions for %s"
 msgstr ""
@@ -809,7 +907,7 @@ msgid "No longer for sale, so its card is hidden"
 msgstr ""
 
 #: admin/src/components/pr/ShopLinks.js:94
-#: admin/src/screens/ReelEditor.js:1067
+#: admin/src/screens/ReelEditor.js:1165
 msgid "Tag products"
 msgstr ""
 
@@ -818,7 +916,7 @@ msgid "From your WooCommerce store"
 msgstr ""
 
 #: admin/src/components/pr/ShopLinks.js:115
-#: admin/src/screens/ReelEditor.js:1127
+#: admin/src/screens/ReelEditor.js:1230
 msgid "Add a button"
 msgstr ""
 
@@ -849,12 +947,12 @@ msgid "Remove %s"
 msgstr ""
 
 #: admin/src/components/pr/ShortcodeChip.js:64
-#: admin/src/screens/WidgetsList.js:620
+#: admin/src/screens/WidgetsList.js:648
 msgid "Couldn’t copy. Select the shortcode and copy it yourself."
 msgstr ""
 
 #: admin/src/components/pr/ShortcodeChip.js:74
-#: admin/src/screens/WidgetsList.js:615
+#: admin/src/screens/WidgetsList.js:643
 msgid "Shortcode copied"
 msgstr ""
 
@@ -913,28 +1011,42 @@ msgid_plural "Lines %s are not video links. Use the full link to a video file, l
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/src/components/pr/SourcePicker.js:145
+#: admin/src/components/pr/SourcePicker.js:147
 msgid "Paste a link first, one per line."
 msgstr ""
 
-#: admin/src/components/pr/SourcePicker.js:181
+#: admin/src/components/pr/SourcePicker.js:166
+msgid "Couldn’t check the links. Check your connection and try again."
+msgstr ""
+
+#: admin/src/components/pr/SourcePicker.js:192
 msgid "Video source"
 msgstr ""
 
-#: admin/src/components/pr/SourcePicker.js:218
+#: admin/src/components/pr/SourcePicker.js:229
 msgid "Drop vertical videos here"
 msgstr ""
 
-#: admin/src/components/pr/SourcePicker.js:224
+#: admin/src/components/pr/SourcePicker.js:235
 msgid "Any video format; MP4 plays everywhere. Add several at once and each one becomes its own clip."
 msgstr ""
 
-#: admin/src/components/pr/SourcePicker.js:235
+#. translators: %s: upload limit, e.g. "64 MB".
+#: admin/src/components/pr/SourcePicker.js:243
+#, js-format
+msgid "Up to %s each."
+msgstr ""
+
+#: admin/src/components/pr/SourcePicker.js:268
+msgid "Select videos"
+msgstr ""
+
+#: admin/src/components/pr/SourcePicker.js:275
 msgid "Choose from Media Library"
 msgstr ""
 
-#: admin/src/components/pr/SourcePicker.js:283
-#: admin/src/media.js:188
+#: admin/src/components/pr/SourcePicker.js:323
+#: admin/src/media.js:189
 msgid "Add videos"
 msgstr ""
 
@@ -956,10 +1068,10 @@ msgstr ""
 
 #: admin/src/components/pr/StepGuide.js:108
 #: admin/src/screens/editor/ReelsStep.js:367
-#: admin/src/screens/ReelEditor.js:1008
-#: admin/src/screens/ReelsLibrary.js:541
-#: admin/src/screens/ReelsLibrary.js:635
-#: admin/src/screens/WidgetsList.js:780
+#: admin/src/screens/ReelEditor.js:1106
+#: admin/src/screens/ReelsLibrary.js:548
+#: admin/src/screens/ReelsLibrary.js:642
+#: admin/src/screens/WidgetsList.js:808
 msgid "Add reel"
 msgstr ""
 
@@ -976,11 +1088,11 @@ msgid "Place it on a page"
 msgstr ""
 
 #: admin/src/components/pr/StepGuide.js:124
-msgid "Paste the shortcode, or add the ProductReels block in the editor or Elementor. This step ticks off once a widget is on a page."
+msgid "Paste the shortcode, or add ProductReels in the block editor, Elementor or WPBakery. This step ticks off once a widget is on a page."
 msgstr ""
 
 #: admin/src/components/pr/StepGuide.js:128
-#: admin/src/screens/WidgetsList.js:419
+#: admin/src/screens/WidgetsList.js:447
 msgid "Copy shortcode"
 msgstr ""
 
@@ -999,38 +1111,34 @@ msgid "Mark as done"
 msgstr ""
 
 #: admin/src/components/pr/StepGuide.js:241
+#: admin/src/screens/ReelEditor.js:95
 msgid "Done"
 msgstr ""
 
 #: admin/src/components/pr/Studio.js:33
 #: admin/src/components/pr/TemplatePicker.js:161
-#: admin/src/screens/WidgetEditor.js:74
+#: admin/src/screens/WidgetEditor.js:86
 msgid "Layout"
 msgstr ""
 
 #: admin/src/components/pr/Studio.js:34
-#: admin/src/screens/WidgetEditor.js:78
+#: admin/src/screens/WidgetEditor.js:93
 msgid "Look"
 msgstr ""
 
 #: admin/src/components/pr/Studio.js:35
-#: admin/src/screens/WidgetEditor.js:85
+#: admin/src/screens/WidgetEditor.js:100
 msgid "Player"
 msgstr ""
 
 #: admin/src/components/pr/Studio.js:36
-#: admin/src/screens/WidgetEditor.js:92
+#: admin/src/screens/WidgetEditor.js:107
 msgid "Product card"
 msgstr ""
 
-#: admin/src/components/pr/Studio.js:39
-#: admin/src/screens/WidgetEditor.js:96
-msgid "Advanced"
-msgstr ""
-
 #: admin/src/components/pr/Studio.js:46
-#: admin/src/screens/WidgetEditor.js:103
-#: admin/src/screens/WidgetEditor.js:345
+#: admin/src/screens/WidgetEditor.js:121
+#: admin/src/screens/WidgetEditor.js:399
 msgid "Place it"
 msgstr ""
 
@@ -1047,7 +1155,7 @@ msgid "Mobile"
 msgstr ""
 
 #: admin/src/components/pr/Studio.js:127
-#: admin/src/screens/CreateWidget.js:120
+#: admin/src/screens/CreateWidget.js:123
 msgid "Widget name"
 msgstr ""
 
@@ -1058,15 +1166,16 @@ msgid "Rename widget: %s"
 msgstr ""
 
 #: admin/src/components/pr/Studio.js:169
-#: admin/src/screens/editor/PlaceStep.js:157
-#: admin/src/screens/Statistics.js:692
-#: admin/src/screens/WidgetEditor.js:227
+#: admin/src/screens/editor/PlaceStep.js:200
+#: admin/src/screens/Statistics.js:695
+#: admin/src/screens/WidgetEditor.js:258
 msgid "Untitled widget"
 msgstr ""
 
 #: admin/src/components/pr/Studio.js:185
-#: admin/src/screens/Statistics.js:590
-#: admin/src/screens/Statistics.js:686
+#: admin/src/screens/Statistics.js:598
+#: admin/src/screens/Statistics.js:689
+#: admin/src/screens/WidgetEditor.js:713
 msgid "Back to widgets"
 msgstr ""
 
@@ -1075,7 +1184,7 @@ msgid "Unsaved changes"
 msgstr ""
 
 #: admin/src/components/pr/Studio.js:206
-#: admin/src/screens/WidgetEditor.js:665
+#: admin/src/screens/WidgetEditor.js:800
 msgid "Discard changes"
 msgstr ""
 
@@ -1084,7 +1193,7 @@ msgid "More: duplicate or delete"
 msgstr ""
 
 #: admin/src/components/pr/Studio.js:227
-#: admin/src/screens/editor/PlaceStep.js:149
+#: admin/src/screens/editor/PlaceStep.js:192
 msgid "Save widget"
 msgstr ""
 
@@ -1092,21 +1201,35 @@ msgstr ""
 msgid "Widget settings"
 msgstr ""
 
-#: admin/src/components/pr/Studio.js:326
+#: admin/src/components/pr/Studio.js:335
+msgid "Previous and next step"
+msgstr ""
+
+#. translators: %s: the next step's name, e.g. Layout.
+#: admin/src/components/pr/Studio.js:358
+#, js-format
+msgid "Next: %s"
+msgstr ""
+
+#: admin/src/components/pr/Studio.js:382
 msgid "Preview device"
 msgstr ""
 
-#: admin/src/components/pr/Studio.js:422
+#: admin/src/components/pr/Studio.js:478
 msgid "Live preview"
 msgstr ""
 
 #. translators: 1: a device name, e.g. Desktop; 2: its width in pixels.
-#: admin/src/components/pr/Studio.js:447
+#: admin/src/components/pr/Studio.js:503
 #, js-format
 msgid "%1$s, %2$d px"
 msgstr ""
 
-#: admin/src/components/pr/Toast.js:178
+#: admin/src/components/pr/Toast.js:52
+msgid "Dismiss"
+msgstr ""
+
+#: admin/src/components/pr/Toast.js:197
 msgid "Notifications"
 msgstr ""
 
@@ -1124,158 +1247,176 @@ msgstr ""
 msgid "Remove video"
 msgstr ""
 
-#: admin/src/media.js:186
+#: admin/src/media.js:187
 msgid "Choose videos"
 msgstr ""
 
-#: admin/src/media.js:219
+#: admin/src/media.js:220
 msgid "Choose a cover image"
 msgstr ""
 
-#: admin/src/media.js:221
+#: admin/src/media.js:222
 msgid "Use as cover"
 msgstr ""
 
-#: admin/src/media.js:287
-msgid "The upload failed. Please try again."
-msgstr ""
-
-#: admin/src/media.js:298
+#: admin/src/media.js:295
 msgid "The upload failed. Check your connection and try again."
 msgstr ""
 
-#: admin/src/screens/CreateWidget.js:73
+#: admin/src/screens/CreateWidget.js:74
 msgid "Rectangle"
 msgstr ""
 
-#: admin/src/screens/CreateWidget.js:76
+#: admin/src/screens/CreateWidget.js:77
 msgid "Circle"
 msgstr ""
 
-#: admin/src/screens/CreateWidget.js:97
+#: admin/src/screens/CreateWidget.js:100
 msgid "Choose how reels sit on the page. You can change it any time."
 msgstr ""
 
-#: admin/src/screens/CreateWidget.js:113
-#: admin/src/screens/WidgetEditor.js:572
+#: admin/src/screens/CreateWidget.js:116
+#: admin/src/screens/editor/PlaceStep.js:151
+#: admin/src/screens/WidgetEditor.js:364
+#: admin/src/screens/WidgetEditor.js:637
 msgid "Choose reels"
 msgstr ""
 
-#: admin/src/screens/CreateWidget.js:121
-msgid "Only you see this."
+#: admin/src/screens/CreateWidget.js:124
+msgid "Shown above the reels only if you turn on the heading."
 msgstr ""
 
-#: admin/src/screens/CreateWidget.js:122
+#: admin/src/screens/CreateWidget.js:128
 msgid "Homepage stories"
 msgstr ""
 
-#: admin/src/screens/CreateWidget.js:134
-#: admin/src/screens/CreateWidget.js:137
+#: admin/src/screens/CreateWidget.js:140
+#: admin/src/screens/CreateWidget.js:143
 msgid "Reel shape"
 msgstr ""
 
-#: admin/src/screens/editor/AdvancedStep.js:11
-msgid "Lazy load videos"
+#: admin/src/screens/editor/AdvancedStep.js:10
+msgid "Loading"
 msgstr ""
 
 #: admin/src/screens/editor/AdvancedStep.js:12
-msgid "Loads each video only when it scrolls into view."
+msgid "Lazy load videos"
+msgstr ""
+
+#: admin/src/screens/editor/AdvancedStep.js:13
+msgid "Loads each video only when it scrolls into view. Keeps pages fast."
 msgstr ""
 
 #: admin/src/screens/editor/AdvancedStep.js:21
+msgid "Custom CSS"
+msgstr ""
+
+#: admin/src/screens/editor/AdvancedStep.js:24
 msgid "Added to the widget’s wrapper, for your own CSS. Separate several with spaces."
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:43
-msgid "Direct Checkout is now off: a card has one buy button."
+#: admin/src/screens/editor/CardStep.js:52
+msgid "The card shows the product without a buy button."
+msgstr ""
+
+#: admin/src/screens/editor/CardStep.js:56
+msgid "Adds the product to the cart and keeps the shopper watching."
 msgstr ""
 
 #: admin/src/screens/editor/CardStep.js:60
-msgid "Add to cart is now off: a card has one buy button."
+msgid "Adds the product and goes straight to checkout."
+msgstr ""
+
+#: admin/src/screens/editor/CardStep.js:71
+msgid "Card style"
 msgstr ""
 
 #: admin/src/screens/editor/CardStep.js:75
-msgid "Style"
-msgstr ""
-
-#: admin/src/screens/editor/CardStep.js:79
 msgid "Product card style"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:85
+#: admin/src/screens/editor/CardStep.js:81
 msgid "Modern"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:86
+#: admin/src/screens/editor/CardStep.js:82
 msgid "A compact row"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:91
+#: admin/src/screens/editor/CardStep.js:87
 msgid "Classic"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:92
+#: admin/src/screens/editor/CardStep.js:88
 msgid "Opens a product panel beside the reel"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:104
-msgid "Show ratings"
-msgstr ""
-
+#: admin/src/screens/editor/CardStep.js:98
 #: admin/src/screens/editor/CardStep.js:105
-msgid "Stars from the product’s reviews."
-msgstr ""
-
-#: admin/src/screens/editor/CardStep.js:114
 msgid "Buy button"
 msgstr ""
 
+#: admin/src/screens/editor/CardStep.js:100
+msgid "What it does"
+msgstr ""
+
 #: admin/src/screens/editor/CardStep.js:116
+#: admin/src/screens/editor/LookStep.js:279
+msgid "None"
+msgstr ""
+
+#: admin/src/screens/editor/CardStep.js:120
 #: src/shared/player/ProductPanel.jsx:395
 #: src/shared/ProductCard.jsx:285
 msgid "Add to cart"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:117
-msgid "Adds the product and keeps the shopper on the page."
+#: admin/src/screens/editor/CardStep.js:124
+#: src/shared/player/ProductPanel.jsx:394
+#: src/shared/ProductCard.jsx:284
+msgid "Buy now"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:136
-msgid "Direct Checkout"
-msgstr ""
-
-#: admin/src/screens/editor/CardStep.js:137
-msgid "Adds the product and goes straight to checkout. Turns Add to cart off."
-msgstr ""
-
-#: admin/src/screens/editor/CardStep.js:158
-#: admin/src/screens/editor/CardStep.js:173
+#: admin/src/screens/editor/CardStep.js:149
+#: admin/src/screens/editor/CardStep.js:164
 msgid "Button look"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:161
+#: admin/src/screens/editor/CardStep.js:152
 msgid "A button with its text, next to the price."
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:165
+#: admin/src/screens/editor/CardStep.js:156
 msgid "A round icon button. Screen readers still hear its text."
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:181
-#: admin/src/screens/editor/LookStep.js:289
-#: admin/src/screens/editor/LookStep.js:305
-#: admin/src/screens/editor/PlayerStep.js:135
-#: admin/src/screens/editor/PlayerStep.js:151
+#: admin/src/screens/editor/CardStep.js:172
+#: admin/src/screens/editor/LayoutStep.js:98
+#: admin/src/screens/editor/LayoutStep.js:114
+#: admin/src/screens/editor/PlayerStep.js:161
+#: admin/src/screens/editor/PlayerStep.js:177
 msgid "Icon"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:185
-#: admin/src/screens/editor/LookStep.js:115
+#: admin/src/screens/editor/CardStep.js:176
+#: admin/src/screens/editor/LookStep.js:107
 msgid "Text"
 msgstr ""
 
+#: admin/src/screens/editor/CardStep.js:184
+msgid "Details"
+msgstr ""
+
+#: admin/src/screens/editor/CardStep.js:186
+msgid "Show ratings"
+msgstr ""
+
+#: admin/src/screens/editor/CardStep.js:187
+msgid "Stars from the product’s reviews."
+msgstr ""
+
 #: admin/src/screens/editor/LayoutStep.js:26
-#: admin/src/screens/editor/LayoutStep.js:106
+#: admin/src/screens/editor/LayoutStep.js:195
 msgid "Left"
 msgstr ""
 
@@ -1284,529 +1425,591 @@ msgid "Center"
 msgstr ""
 
 #: admin/src/screens/editor/LayoutStep.js:34
-#: admin/src/screens/editor/LayoutStep.js:110
+#: admin/src/screens/editor/LayoutStep.js:199
 msgid "Right"
 msgstr ""
 
-#: admin/src/screens/editor/LayoutStep.js:62
-#: admin/src/screens/editor/LayoutStep.js:65
-#: admin/src/screens/editor/LookStep.js:279
-msgid "Carousel arrows"
+#: admin/src/screens/editor/LayoutStep.js:66
+msgid "Arrows"
 msgstr ""
 
-#: admin/src/screens/editor/LayoutStep.js:73
-msgid "Outside"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:77
-msgid "Inside"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:88
-msgid "Speed"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:95
-#: admin/src/screens/editor/LayoutStep.js:98
-msgid "Direction"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:116
-msgid "Pause on hover"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:117
-msgid "Stops the marquee while a pointer is over it."
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:131
-msgid "Stack"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:133
-msgid "Depth"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:134
-msgid "How many cards show in the deck."
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:145
-msgid "Offset"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:152
-msgid "Scale"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:153
-msgid "How much smaller each card behind is."
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:170
-#: admin/src/screens/editor/LayoutStep.js:173
-msgid "Trigger"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:181
-msgid "On page load"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:185
-msgid "After a delay"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:192
-msgid "After scrolling"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:202
-msgid "Delay"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:214
-msgid "Scroll distance"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:215
-msgid "How far down the page, as a share of its height."
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:228
-#: admin/src/screens/editor/LayoutStep.js:232
-msgid "Corner"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:240
-msgid "Top left"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:244
-msgid "Top right"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:251
-msgid "Bottom left"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:258
-msgid "Bottom right"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:268
-msgid "Show on mobile"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:269
-msgid "Phones get the popup too."
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:279
-msgid "Show again"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:280
-msgid "When a visitor who closed it sees it again."
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:291
-msgid "Next page"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:295
-msgid "Next visit"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:299
-msgid "After 1 day"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:303
-msgid "After 7 days"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:307
-msgid "After 30 days"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:329
-#: admin/src/screens/editor/LookStep.js:46
-#: admin/src/screens/editor/LookStep.js:49
-#: admin/src/screens/ReelEditor.js:917
-#: admin/src/screens/ReelsLibrary.js:108
-msgid "Title"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:347
-msgid "Reset"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:353
-#: admin/src/screens/editor/PlaceStep.js:91
+#: admin/src/screens/editor/LayoutStep.js:68
+#: admin/src/screens/editor/LayoutStep.js:412
+#: admin/src/screens/editor/PlaceStep.js:92
 msgid "Position"
 msgstr ""
 
-#: admin/src/screens/editor/LayoutStep.js:354
-msgid "The title is the widget’s name, above its reels."
+#: admin/src/screens/editor/LayoutStep.js:71
+msgid "Arrow position"
 msgstr ""
 
-#: admin/src/screens/editor/LayoutStep.js:361
-msgid "Title position"
+#: admin/src/screens/editor/LayoutStep.js:79
+msgid "Outside"
 msgstr ""
 
-#: admin/src/screens/editor/LayoutStep.js:370
-#: admin/src/screens/editor/LookStep.js:70
-msgid "Hidden"
+#: admin/src/screens/editor/LayoutStep.js:83
+msgid "Inside"
 msgstr ""
 
-#: admin/src/screens/editor/LayoutStep.js:378
-#: admin/src/screens/editor/LookStep.js:186
-msgid "Size"
+#: admin/src/screens/editor/LayoutStep.js:89
+#: admin/src/screens/editor/PlayerStep.js:136
+#: admin/src/screens/editor/PlayerStep.js:152
+msgid "Colours"
 msgstr ""
 
-#: admin/src/screens/editor/LayoutStep.js:387
-#: admin/src/screens/editor/LookStep.js:195
-msgid "Colour"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:393
-msgid "Space above"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:402
-msgid "Space below"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:431
-#: admin/src/screens/editor/LayoutStep.js:434
-msgid "Shape"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:442
-msgid "Size and spacing"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:446
-msgid "Reel width"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:455
-msgid "Gap"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:464
-msgid "Space above and below"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:465
-msgid "The same on every device."
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:473
-#: admin/src/screens/editor/LayoutStep.js:481
-msgid "Alignment"
-msgstr ""
-
-#: admin/src/screens/editor/LayoutStep.js:474
-msgid "Where the reels sit when they don’t fill the width. The same on every device."
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:58
-msgid "Over video"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:66
-msgid "Below"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:77
-msgid "Reels tagged with a product show the product card instead."
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:83
-#: admin/src/screens/editor/PlayerStep.js:112
-msgid "Reel title"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:84
-msgid "On reels without a product card."
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:97
-msgid "Title colour"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:106
-msgid "Overlay"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:109
-msgid "Shade"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:124
-#: admin/src/screens/editor/LookStep.js:127
-msgid "Preview before play"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:133
-msgid "Off"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:136
-#: admin/src/screens/editor/LookStep.js:296
-#: admin/src/screens/editor/PlayerStep.js:142
-msgid "On hover"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:140
-msgid "When visible"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:145
-msgid "Plays the video silently on the reel itself."
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:152
-#: admin/src/screens/editor/LookStep.js:155
-msgid "Hover effect"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:159
-msgid "None"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:162
-msgid "Zoom in"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:166
-msgid "Zoom out"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:168
-msgid "Lift"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:175
-msgid "Play button"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:176
-msgid "A play icon in the middle of each reel."
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:203
-msgid "View count"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:204
-msgid "Shows how many times a reel was watched."
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:214
-msgid "Text and icon"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:220
-#: admin/src/screens/editor/LookStep.js:267
-#: admin/src/screens/editor/LookStep.js:283
-#: admin/src/screens/editor/LookStep.js:299
-#: admin/src/screens/editor/PlayerStep.js:129
-#: admin/src/screens/editor/PlayerStep.js:145
+#: admin/src/screens/editor/LayoutStep.js:92
+#: admin/src/screens/editor/LayoutStep.js:108
+#: admin/src/screens/editor/LookStep.js:172
+#: admin/src/screens/editor/LookStep.js:219
+#: admin/src/screens/editor/PlayerStep.js:155
+#: admin/src/screens/editor/PlayerStep.js:171
 msgid "Background"
 msgstr ""
 
-#: admin/src/screens/editor/LookStep.js:230
-msgid "Border and shadow"
+#: admin/src/screens/editor/LayoutStep.js:105
+#: admin/src/screens/editor/PlayerStep.js:168
+msgid "Colours on hover"
 msgstr ""
 
-#: admin/src/screens/editor/LookStep.js:234
-msgid "Border width"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:241
-msgid "Border colour"
-msgstr ""
-
-#: admin/src/screens/editor/LookStep.js:247
-#: admin/src/screens/editor/LookStep.js:313
-#: admin/src/screens/editor/PlayerStep.js:159
+#: admin/src/screens/editor/LayoutStep.js:122
+#: admin/src/screens/editor/LookStep.js:199
+#: admin/src/screens/editor/PlayerStep.js:185
 msgid "Corner radius"
 msgstr ""
 
-#: admin/src/screens/editor/LookStep.js:248
-msgid "Each device has its own; the rest are the same on every device."
+#: admin/src/screens/editor/LayoutStep.js:132
+msgid "Stack"
 msgstr ""
 
-#: admin/src/screens/editor/LookStep.js:260
+#: admin/src/screens/editor/LayoutStep.js:134
+msgid "Cards in the deck"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:135
+msgid "How many cards show at once."
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:143
+msgid "Offset"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:144
+msgid "How far each card behind peeks out."
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:151
+msgid "Scale"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:152
+msgid "How much smaller each card behind is."
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:177
+msgid "Speed"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:184
+#: admin/src/screens/editor/LayoutStep.js:187
+msgid "Direction"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:205
+msgid "Pause on hover"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:206
+msgid "Stops the marquee while a pointer is over it."
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:229
+#: admin/src/screens/editor/LayoutStep.js:232
+msgid "Trigger"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:240
+msgid "On page load"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:244
+msgid "After a delay"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:251
+msgid "After scrolling"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:261
+msgid "Delay"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:273
+msgid "Scroll distance"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:274
+msgid "How far down the page, as a share of its height."
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:287
+#: admin/src/screens/editor/LayoutStep.js:291
+msgid "Corner"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:299
+msgid "Top left"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:303
+msgid "Top right"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:310
+msgid "Bottom left"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:317
+msgid "Bottom right"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:327
+msgid "Show on mobile"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:328
+msgid "Phones get the popup too."
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:338
+msgid "Show again"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:339
+msgid "When a visitor who closed it sees it again."
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:350
+msgid "Next page"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:354
+msgid "Next visit"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:358
+msgid "After 1 day"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:362
+msgid "After 7 days"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:366
+msgid "After 30 days"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:388
+msgid "Heading"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:406
+msgid "Reset"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:413
+msgid "Shows the widget’s name as a heading above the reels."
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:420
+msgid "Heading position"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:429
+#: admin/src/screens/editor/LookStep.js:69
+msgid "Hidden"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:437
+#: admin/src/screens/editor/LookStep.js:138
+msgid "Size"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:446
+#: admin/src/screens/editor/LookStep.js:147
+msgid "Colour"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:452
+msgid "Space above"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:461
+msgid "Space below"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:490
+#: admin/src/screens/editor/LayoutStep.js:493
+msgid "Shape"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:501
+msgid "Size and spacing"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:505
+msgid "Reel width"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:514
+msgid "Gap"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:523
+msgid "Space above and below"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:524
+msgid "The same on every device."
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:532
+#: admin/src/screens/editor/LayoutStep.js:540
+msgid "Alignment"
+msgstr ""
+
+#: admin/src/screens/editor/LayoutStep.js:533
+msgid "Where the reels sit when they don’t fill the width. The same on every device."
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:45
+#: admin/src/screens/editor/LookStep.js:48
+msgid "Reel title"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:57
+msgid "Over video"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:65
+msgid "Below"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:76
+msgid "Reels tagged with a product show the product card instead."
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:82
+#: admin/src/screens/editor/PlayerStep.js:120
+msgid "Title on reels without a product"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:86
+msgid "Shows the reel’s own title where there is no product card."
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:97
+msgid "Shade"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:98
+msgid "Darkens the video so text stays readable."
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:117
+msgid "Title colour"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:125
+msgid "On each reel"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:127
+msgid "Play button"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:128
+msgid "A play icon in the middle of each reel."
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:155
+msgid "View count"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:156
+msgid "Shows how many times a reel was watched."
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:166
+msgid "Text and icon"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:182
+msgid "Border, corners and shadow"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:186
+msgid "Border width"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:193
+msgid "Border colour"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:200
+msgid "Set for the device shown in the preview. The other settings here apply to every device."
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:212
 msgid "Shadow"
 msgstr ""
 
-#: admin/src/screens/editor/LookStep.js:268
+#: admin/src/screens/editor/LookStep.js:220
 msgid "Behind each reel, around the video."
 msgstr ""
 
-#: admin/src/screens/editor/LookStep.js:280
-#: admin/src/screens/editor/PlayerStep.js:126
-msgid "Normal"
+#: admin/src/screens/editor/LookStep.js:230
+msgid "Motion"
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:35
+#: admin/src/screens/editor/LookStep.js:232
+#: admin/src/screens/editor/LookStep.js:240
+msgid "Preview before play"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:233
+msgid "Plays the video silently on the reel itself."
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:251
+msgid "Off"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:255
+msgid "On hover"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:259
+msgid "When visible"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:265
+#: admin/src/screens/editor/LookStep.js:273
+msgid "Hover effect"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:266
+msgid "How a reel reacts when the pointer is over it."
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:283
+msgid "Zoom in"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:287
+msgid "Zoom out"
+msgstr ""
+
+#: admin/src/screens/editor/LookStep.js:291
+msgid "Lift"
+msgstr ""
+
+#: admin/src/screens/editor/PlaceStep.js:36
 msgid "Above the product"
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:39
+#: admin/src/screens/editor/PlaceStep.js:40
 msgid "Under Add to cart"
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:43
+#: admin/src/screens/editor/PlaceStep.js:44
 msgid "Below the product, above the tabs"
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:47
+#: admin/src/screens/editor/PlaceStep.js:48
 msgid "Below the tabs"
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:51
+#: admin/src/screens/editor/PlaceStep.js:52
 msgid "At the end of the page"
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:72
+#: admin/src/screens/editor/PlaceStep.js:73
 msgid "Product pages"
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:74
+#: admin/src/screens/editor/PlaceStep.js:75
 msgid "Show on product pages"
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:77
+#: admin/src/screens/editor/PlaceStep.js:78
 msgid "Adds this widget to every product page, showing each product’s own reels."
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:81
+#: admin/src/screens/editor/PlaceStep.js:82
 msgid "Adds this widget to every product page. To show each product’s own reels, choose “Current product’s reels” in the Reels step."
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:92
+#: admin/src/screens/editor/PlaceStep.js:93
 msgid "Where it appears on the page. Applies once you save the widget."
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:143
+#: admin/src/screens/editor/PlaceStep.js:147
+msgid "This widget has no reels yet"
+msgstr ""
+
+#: admin/src/screens/editor/PlaceStep.js:156
+msgid "It won’t show on your store until you add some."
+msgstr ""
+
+#: admin/src/screens/editor/PlaceStep.js:186
 msgid "Save the widget to get its shortcode."
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:163
+#: admin/src/screens/editor/PlaceStep.js:207
 #: admin/src/screens/WidgetsList.js:278
 msgid "Shortcode"
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:169
+#: admin/src/screens/editor/PlaceStep.js:213
 msgid "Paste it into any page, post or text widget."
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:176
-#: admin/src/screens/editor/PlaceStep.js:188
+#: admin/src/screens/editor/PlaceStep.js:220
+#: admin/src/screens/editor/PlaceStep.js:232
 msgid "Block editor"
 msgstr ""
 
 #. translators: %s: the widget's name.
-#: admin/src/screens/editor/PlaceStep.js:180
+#: admin/src/screens/editor/PlaceStep.js:224
 #, js-format
 msgid "Add the ProductReels block and choose “%s”."
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:193
-#: admin/src/screens/editor/PlaceStep.js:205
+#: admin/src/screens/editor/PlaceStep.js:237
+#: admin/src/screens/editor/PlaceStep.js:249
 msgid "Elementor"
 msgstr ""
 
 #. translators: %s: the widget's name.
-#: admin/src/screens/editor/PlaceStep.js:197
+#: admin/src/screens/editor/PlaceStep.js:241
 #, js-format
 msgid "Drag the ProductReels widget onto the page and choose “%s”."
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:210
+#: admin/src/screens/editor/PlaceStep.js:254
+#: admin/src/screens/editor/PlaceStep.js:266
+msgid "WPBakery"
+msgstr ""
+
+#. translators: %s: the widget's name.
+#: admin/src/screens/editor/PlaceStep.js:258
+#, js-format
+msgid "Add the ProductReels element to a row and choose “%s”."
+msgstr ""
+
+#: admin/src/screens/editor/PlaceStep.js:271
 msgid "Single reels"
 msgstr ""
 
-#: admin/src/screens/editor/PlaceStep.js:213
+#: admin/src/screens/editor/PlaceStep.js:274
 msgid "To show one reel on its own, use <code>[productreels_reel id=\"…\"]</code> with the reel’s ID from the Reels screen."
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:22
+#: admin/src/screens/editor/PlayerStep.js:23
+msgid "Playback"
+msgstr ""
+
 #: admin/src/screens/editor/PlayerStep.js:25
-msgid "Slide direction"
-msgstr ""
-
-#: admin/src/screens/editor/PlayerStep.js:31
-msgid "Horizontal"
-msgstr ""
-
-#: admin/src/screens/editor/PlayerStep.js:35
-msgid "Vertical"
-msgstr ""
-
-#: admin/src/screens/editor/PlayerStep.js:40
-msgid "Sideways, or up and down like a feed."
-msgstr ""
-
-#: admin/src/screens/editor/PlayerStep.js:49
 msgid "Play with sound"
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:50
+#: admin/src/screens/editor/PlayerStep.js:26
 msgid "Browsers start muted until a visitor taps once."
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:58
+#: admin/src/screens/editor/PlayerStep.js:34
 msgid "Loop"
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:59
+#: admin/src/screens/editor/PlayerStep.js:35
 msgid "Replays a reel when it ends instead of moving to the next."
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:67
+#: admin/src/screens/editor/PlayerStep.js:43
 msgid "Seek bar"
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:68
+#: admin/src/screens/editor/PlayerStep.js:44
 msgid "Shows progress and lets visitors skip ahead."
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:76
+#: admin/src/screens/editor/PlayerStep.js:52
 msgid "Volume control"
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:77
+#: admin/src/screens/editor/PlayerStep.js:53
 msgid "A sound button and slider on the video."
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:86
+#: admin/src/screens/editor/PlayerStep.js:62
+msgid "Moving between reels"
+msgstr ""
+
+#: admin/src/screens/editor/PlayerStep.js:64
+#: admin/src/screens/editor/PlayerStep.js:72
+msgid "Swipe direction"
+msgstr ""
+
+#: admin/src/screens/editor/PlayerStep.js:65
+msgid "Sideways, or up and down like a social feed."
+msgstr ""
+
+#: admin/src/screens/editor/PlayerStep.js:78
+msgid "Horizontal"
+msgstr ""
+
+#: admin/src/screens/editor/PlayerStep.js:82
+msgid "Vertical"
+msgstr ""
+
 #: admin/src/screens/editor/PlayerStep.js:89
-msgid "Over the video"
+msgid "On the video"
+msgstr ""
+
+#: admin/src/screens/editor/PlayerStep.js:91
+msgid "Show"
+msgstr ""
+
+#: admin/src/screens/editor/PlayerStep.js:92
+msgid "Products shows the product card and buy button. The other two hide them in the player."
 msgstr ""
 
 #: admin/src/screens/editor/PlayerStep.js:99
+msgid "What shows on the video"
+msgstr ""
+
+#: admin/src/screens/editor/PlayerStep.js:109
 msgid "Title only"
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:101
+#: admin/src/screens/editor/PlayerStep.js:113
 msgid "Nothing"
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:105
-msgid "Products shows the product card and buttons; the other two hide them in the player."
+#: admin/src/screens/editor/PlayerStep.js:124
+msgid "Shows the reel’s own title where there is no product or button."
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:113
-msgid "On reels with no product or button to show."
+#: admin/src/screens/editor/PlayerStep.js:138
+msgid "Player background"
 msgstr ""
 
-#: admin/src/screens/editor/PlayerStep.js:125
-msgid "Navigation buttons"
+#: admin/src/screens/editor/PlayerStep.js:142
+msgid "The colour behind the video when the player is open."
+msgstr ""
+
+#: admin/src/screens/editor/PlayerStep.js:150
+msgid "Next and previous buttons"
 msgstr ""
 
 #: admin/src/screens/editor/ReelsStep.js:68
@@ -1855,7 +2058,7 @@ msgid "Moving %1$s was cancelled. It is back at position %2$d of %3$d."
 msgstr ""
 
 #: admin/src/screens/editor/ReelsStep.js:333
-#: admin/src/screens/ReelsLibrary.js:451
+#: admin/src/screens/ReelsLibrary.js:458
 msgid "Couldn’t load your reels."
 msgstr ""
 
@@ -1866,8 +2069,8 @@ msgid "No reels match “%s”."
 msgstr ""
 
 #: admin/src/screens/editor/ReelsStep.js:351
-#: admin/src/screens/ReelsLibrary.js:497
-#: admin/src/screens/WidgetsList.js:739
+#: admin/src/screens/ReelsLibrary.js:504
+#: admin/src/screens/WidgetsList.js:767
 msgid "Clear search"
 msgstr ""
 
@@ -1896,7 +2099,7 @@ msgid "Tap to add"
 msgstr ""
 
 #: admin/src/screens/editor/ReelsStep.js:463
-#: admin/src/screens/ReelsLibrary.js:627
+#: admin/src/screens/ReelsLibrary.js:634
 msgid "Search reels"
 msgstr ""
 
@@ -1904,18 +2107,26 @@ msgstr ""
 msgid "Add new reel"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:63
+#: admin/src/screens/ReelEditor.js:85
+msgid "Required"
+msgstr ""
+
+#: admin/src/screens/ReelEditor.js:90
+msgid "Optional"
+msgstr ""
+
+#: admin/src/screens/ReelEditor.js:123
 msgid "Uploaded"
 msgstr ""
 
 #. translators: %s: file name.
-#: admin/src/screens/ReelEditor.js:117
+#: admin/src/screens/ReelEditor.js:177
 #, js-format
 msgid "“%s” is not a video. Choose a video file instead."
 msgstr ""
 
 #. translators: %s: number of files.
-#: admin/src/screens/ReelEditor.js:127
+#: admin/src/screens/ReelEditor.js:187
 #, js-format
 msgid "%s file is not a video and was not added."
 msgid_plural "%s files are not videos and were not added."
@@ -1923,73 +2134,81 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: file name, 2: what went wrong.
-#: admin/src/screens/ReelEditor.js:323
+#: admin/src/screens/ReelEditor.js:393
 #, js-format
 msgid "“%1$s” did not upload. %2$s"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:615
+#: admin/src/screens/ReelEditor.js:686
+msgid "this reel"
+msgstr ""
+
+#: admin/src/screens/ReelEditor.js:692
 msgid "Add a video and a product or button to save this reel."
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:620
+#: admin/src/screens/ReelEditor.js:697
 msgid "Add a video to save this reel."
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:622
+#: admin/src/screens/ReelEditor.js:699
 msgid "Add a product or button to save this reel."
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:630
+#: admin/src/screens/ReelEditor.js:707
 msgid "Changes show up in every widget that uses this reel."
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:637
+#: admin/src/screens/ReelEditor.js:714
 msgid "Wait for the upload to finish to save this reel."
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:683
+#: admin/src/screens/ReelEditor.js:760
 msgid "The cover frame could not be saved. Upload a cover image instead."
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:698
+#: admin/src/screens/ReelEditor.js:775
 msgid "Reel saved"
 msgstr ""
 
 #. translators: %s: file size, like 8.4 MB.
-#: admin/src/screens/ReelEditor.js:744
+#: admin/src/screens/ReelEditor.js:822
 #, js-format
 msgid "Uploaded, %s"
 msgstr ""
 
 #. translators: %s: percentage uploaded, a whole number.
-#: admin/src/screens/ReelEditor.js:771
+#: admin/src/screens/ReelEditor.js:849
 #, js-format
 msgid "Uploading, %s%%"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:800
+#: admin/src/screens/ReelEditor.js:878
 msgid "Loading reel…"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:809
+#: admin/src/screens/ReelEditor.js:887
 msgid "This reel couldn't be loaded"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:838
+#: admin/src/screens/ReelEditor.js:917
 msgid "Video"
 msgstr ""
 
 #. translators: %s: number of clips.
-#: admin/src/screens/ReelEditor.js:844
+#: admin/src/screens/ReelEditor.js:923
 #, js-format
-msgid "%s clip"
-msgid_plural "%s clips"
+msgid "%s clip."
+msgid_plural "%s clips. They play in this order; use the arrows to change it."
 msgstr[0] ""
 msgstr[1] ""
 
+#: admin/src/screens/ReelEditor.js:931
+msgid "Upload a vertical video, or paste a YouTube Shorts, Vimeo or video link."
+msgstr ""
+
 #. translators: %s: number of videos.
-#: admin/src/screens/ReelEditor.js:866
+#: admin/src/screens/ReelEditor.js:948
 #, js-format
 msgid "%s video is in a format browsers can’t play, so shoppers won’t see it. Convert it to MP4 (H.264), which plays everywhere."
 msgid_plural "%s videos are in a format browsers can’t play, so shoppers won’t see them. Convert them to MP4 (H.264), which plays everywhere."
@@ -1997,162 +2216,174 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of videos.
-#: admin/src/screens/ReelEditor.js:880
+#: admin/src/screens/ReelEditor.js:962
 #, js-format
 msgid "%s video may not play in every browser, such as on iPhones. MP4 (H.264) plays everywhere."
 msgid_plural "%s videos may not play in every browser, such as on iPhones. MP4 (H.264) plays everywhere."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/src/screens/ReelEditor.js:909
+#: admin/src/screens/ReelEditor.js:991
 msgid "Add another video"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:918
-msgid "Untitled reel"
-msgstr ""
-
-#: admin/src/screens/ReelEditor.js:919
-msgid "Shown on the thumbnail when the reel has no product or button."
-msgstr ""
-
-#: admin/src/screens/ReelEditor.js:934
-#: admin/src/screens/ReelsLibrary.js:105
-msgid "Cover"
-msgstr ""
-
-#: admin/src/screens/ReelEditor.js:964
+#: admin/src/screens/ReelEditor.js:1013
 #: src/shared/player/ProductPanel.jsx:572
 msgid "Shop this reel"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:967
-msgid "Shown over the video"
+#: admin/src/screens/ReelEditor.js:1015
+msgid "Tag products or add a button. They show over the video so shoppers can buy."
+msgstr ""
+
+#: admin/src/screens/ReelEditor.js:1044
+msgid "Title and cover"
+msgstr ""
+
+#: admin/src/screens/ReelEditor.js:1045
+msgid "How the reel looks before it plays. Leave them as they are if you like."
+msgstr ""
+
+#: admin/src/screens/ReelEditor.js:1052
+#: admin/src/screens/ReelsLibrary.js:109
+msgid "Title"
+msgstr ""
+
+#: admin/src/screens/ReelEditor.js:1053
+msgid "Untitled reel"
+msgstr ""
+
+#: admin/src/screens/ReelEditor.js:1054
+msgid "Shown on the thumbnail when the reel has no product or button."
+msgstr ""
+
+#: admin/src/screens/ReelEditor.js:1062
+#: admin/src/screens/ReelsLibrary.js:106
+msgid "Cover"
 msgstr ""
 
 #. translators: %s: number of products.
-#: admin/src/screens/ReelEditor.js:993
+#: admin/src/screens/ReelEditor.js:1091
 #, js-format
 msgid "Tag %s product"
 msgid_plural "Tag %s products"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/src/screens/ReelEditor.js:998
+#: admin/src/screens/ReelEditor.js:1096
 msgid "Remove product tags"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1009
+#: admin/src/screens/ReelEditor.js:1107
 msgid "Edit reel"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1011
+#: admin/src/screens/ReelEditor.js:1109
 msgid "One vertical video and the products it sells."
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1032
+#: admin/src/screens/ReelEditor.js:1130
 msgid "Save reel"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1053
+#: admin/src/screens/ReelEditor.js:1151
 msgid "How it looks when it opens"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1068
+#: admin/src/screens/ReelEditor.js:1166
 msgid "Their cards appear over the video in the player."
 msgstr ""
 
 #. translators: %s: number of products.
-#: admin/src/screens/ReelEditor.js:1077
+#: admin/src/screens/ReelEditor.js:1175
 #, js-format
 msgid "%s selected"
 msgid_plural "%s selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/src/screens/ReelEditor.js:1126
+#: admin/src/screens/ReelEditor.js:1229
 msgid "Edit button"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1129
+#: admin/src/screens/ReelEditor.js:1232
 msgid "Shown over the video. Opens any link and counts its clicks."
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1145
+#: admin/src/screens/ReelEditor.js:1248
 msgid "Save button"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1146
+#: admin/src/screens/ReelEditor.js:1249
 msgid "Add button"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1173
+#: admin/src/screens/ReelEditor.js:1276
 msgid "Discard changes to this reel?"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1177
+#: admin/src/screens/ReelEditor.js:1280
 #: admin/src/screens/Settings.js:827
 msgid "Discard"
 msgstr ""
 
-#: admin/src/screens/ReelEditor.js:1185
+#: admin/src/screens/ReelEditor.js:1288
 msgid "What you changed since opening it will not be saved."
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:45
+#: admin/src/screens/ReelsLibrary.js:46
 msgid "All"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:46
-msgid "Tagged products"
-msgstr ""
-
 #: admin/src/screens/ReelsLibrary.js:47
-msgid "With a button"
+msgid "With products"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:52
-msgid "No reels have tagged products"
+#: admin/src/screens/ReelsLibrary.js:48
+msgid "With buttons"
 msgstr ""
 
 #: admin/src/screens/ReelsLibrary.js:53
-msgid "No reels have a button"
+msgid "No reels have tagged products"
 msgstr ""
 
 #: admin/src/screens/ReelsLibrary.js:54
-#: admin/src/screens/WidgetsList.js:119
-msgid "Every reel is in a widget"
+msgid "No reels have a button"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:97
+#: admin/src/screens/ReelsLibrary.js:55
+msgid "Every reel is used in a widget"
+msgstr ""
+
+#: admin/src/screens/ReelsLibrary.js:98
 msgid "Select every reel shown"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:113
-#: admin/src/screens/Statistics.js:404
+#: admin/src/screens/ReelsLibrary.js:114
+#: admin/src/screens/Statistics.js:406
 msgid "Buttons"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:119
-#: admin/src/screens/Statistics.js:196
-#: admin/src/screens/Statistics.js:257
+#: admin/src/screens/ReelsLibrary.js:120
+#: admin/src/screens/Statistics.js:198
+#: admin/src/screens/Statistics.js:259
 #: admin/src/screens/stats/TrendChart.js:98
 #: admin/src/screens/WidgetsList.js:138
 #: admin/src/screens/WidgetsList.js:281
 msgid "Views"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:123
+#: admin/src/screens/ReelsLibrary.js:124
 #: admin/src/screens/WidgetsList.js:308
 msgid "Actions"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:366
+#: admin/src/screens/ReelsLibrary.js:373
 msgid "Reel deleted"
 msgstr ""
 
 #. translators: %s: number of reels deleted.
-#: admin/src/screens/ReelsLibrary.js:390
+#: admin/src/screens/ReelsLibrary.js:397
 #, js-format
 msgid "%s reel deleted"
 msgid_plural "%s reels deleted"
@@ -2160,103 +2391,103 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of reels that could not be deleted.
-#: admin/src/screens/ReelsLibrary.js:406
+#: admin/src/screens/ReelsLibrary.js:413
 #, js-format
 msgid "Couldn’t delete %s reel. It’s still selected."
 msgid_plural "Couldn’t delete %s reels. They’re still selected."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/src/screens/ReelsLibrary.js:466
+#: admin/src/screens/ReelsLibrary.js:473
 msgid "Loading reels…"
 msgstr ""
 
 #. translators: %s: the search term.
-#: admin/src/screens/ReelsLibrary.js:476
+#: admin/src/screens/ReelsLibrary.js:483
 #, js-format
 msgid "No reels match “%s”"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:481
+#: admin/src/screens/ReelsLibrary.js:488
 msgid "Check the spelling, or try another title."
 msgstr ""
 
 #. translators: %s: the filter that is on, e.g. "With a button".
-#: admin/src/screens/ReelsLibrary.js:487
+#: admin/src/screens/ReelsLibrary.js:494
 #, js-format
 msgid "Check the spelling, or try another title. The “%s” filter is on."
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:501
-#: admin/src/screens/ReelsLibrary.js:521
+#: admin/src/screens/ReelsLibrary.js:508
+#: admin/src/screens/ReelsLibrary.js:528
 msgid "Show all reels"
 msgstr ""
 
 #. translators: %s: the filter that is on, e.g. "With a button".
-#: admin/src/screens/ReelsLibrary.js:516
+#: admin/src/screens/ReelsLibrary.js:523
 #, js-format
 msgid "The “%s” filter is on."
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:530
+#: admin/src/screens/ReelsLibrary.js:537
 msgid "No reels yet"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:531
+#: admin/src/screens/ReelsLibrary.js:538
 msgid "A reel is one vertical video and the products you sell from it."
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:611
-msgid "Each reel is one vertical video and the products it sells. Use it in as many widgets as you like."
+#: admin/src/screens/ReelsLibrary.js:618
+msgid "A reel is one vertical video and the products it sells. Add reels here, then show them on your site by adding them to a widget."
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:644
+#: admin/src/screens/ReelsLibrary.js:651
 msgid "Show reels"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:655
+#: admin/src/screens/ReelsLibrary.js:662
 msgid "View"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:666
+#: admin/src/screens/ReelsLibrary.js:673
 msgid "List"
 msgstr ""
 
 #. translators: %s: number of selected reels.
-#: admin/src/screens/ReelsLibrary.js:680
+#: admin/src/screens/ReelsLibrary.js:687
 #, js-format
 msgid "%s reel selected"
 msgid_plural "%s reels selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/src/screens/ReelsLibrary.js:694
+#: admin/src/screens/ReelsLibrary.js:701
 msgid "Clear"
 msgstr ""
 
-#: admin/src/screens/ReelsLibrary.js:702
+#: admin/src/screens/ReelsLibrary.js:709
 msgid "Delete selected"
 msgstr ""
 
 #. translators: %s: number of reels.
-#: admin/src/screens/ReelsLibrary.js:736
+#: admin/src/screens/ReelsLibrary.js:743
 #, js-format
 msgid "Delete %s reel?"
 msgid_plural "Delete %s reels?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/src/screens/ReelsLibrary.js:754
-#: admin/src/screens/ReelsLibrary.js:775
+#: admin/src/screens/ReelsLibrary.js:761
+#: admin/src/screens/ReelsLibrary.js:782
 msgid "It’ll be removed from every widget it’s in. This can’t be undone."
 msgid_plural "They’ll be removed from every widget they’re in. This can’t be undone."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: a reel title or widget name.
-#: admin/src/screens/ReelsLibrary.js:767
-#: admin/src/screens/WidgetEditor.js:691
-#: admin/src/screens/WidgetsList.js:833
+#: admin/src/screens/ReelsLibrary.js:774
+#: admin/src/screens/WidgetEditor.js:826
+#: admin/src/screens/WidgetsList.js:862
 #, js-format
 msgid "Delete “%s”?"
 msgstr ""
@@ -2360,7 +2591,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/src/screens/Settings.js:576
-#: admin/src/screens/WidgetEditor.js:404
+#: admin/src/screens/WidgetEditor.js:459
 msgid "Changes discarded"
 msgstr ""
 
@@ -2475,171 +2706,168 @@ msgstr ""
 msgid "Once you save, deleting ProductReels from Plugins removes every reel, widget and statistic for good. Videos and images in your Media Library stay."
 msgstr ""
 
-#: admin/src/screens/Statistics.js:49
+#: admin/src/screens/Statistics.js:51
 msgid "All time"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:50
+#: admin/src/screens/Statistics.js:52
 msgid "90 days"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:51
+#: admin/src/screens/Statistics.js:53
 msgid "30 days"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:52
+#: admin/src/screens/Statistics.js:54
 msgid "7 days"
 msgstr ""
 
 #. translators: %s: widget name.
-#: admin/src/screens/Statistics.js:66
+#: admin/src/screens/Statistics.js:68
 #, js-format
 msgid "%s, all time."
 msgstr ""
 
 #. translators: 1: widget name; 2: number of days.
-#: admin/src/screens/Statistics.js:71
+#: admin/src/screens/Statistics.js:73
 #, js-format
 msgid "%1$s, last %2$s days."
 msgstr ""
 
-#: admin/src/screens/Statistics.js:153
+#: admin/src/screens/Statistics.js:155
 msgid "Sorted by title"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:154
+#: admin/src/screens/Statistics.js:156
 msgid "Sorted by views"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:155
+#: admin/src/screens/Statistics.js:157
 msgid "Sorted by clicks"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:156
+#: admin/src/screens/Statistics.js:158
 msgid "Sorted by click rate"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:157
+#: admin/src/screens/Statistics.js:159
 msgid "Sorted by orders"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:158
+#: admin/src/screens/Statistics.js:160
 msgid "Sorted by revenue"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:168
-#: admin/src/screens/Statistics.js:280
+#: admin/src/screens/Statistics.js:170
+#: admin/src/screens/Statistics.js:282
 #: admin/src/screens/stats/TrendChart.js:114
 msgid "Orders"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:173
+#: admin/src/screens/Statistics.js:175
 msgid "Paid, with a product added from a reel"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:179
-#: admin/src/screens/Statistics.js:287
+#: admin/src/screens/Statistics.js:181
+#: admin/src/screens/Statistics.js:289
 #: admin/src/screens/stats/TrendChart.js:120
 msgid "Revenue"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:184
+#: admin/src/screens/Statistics.js:186
 msgid "Those products’ order lines, before tax"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:199
+#: admin/src/screens/Statistics.js:201
 #: admin/src/screens/WidgetsList.js:141
 msgid "Counted after one second of playback"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:205
-#: admin/src/screens/Statistics.js:264
-#: admin/src/screens/Statistics.js:425
+#: admin/src/screens/Statistics.js:207
+#: admin/src/screens/Statistics.js:266
+#: admin/src/screens/Statistics.js:427
 #: admin/src/screens/stats/TrendChart.js:104
 #: admin/src/screens/WidgetsList.js:147
 #: admin/src/screens/WidgetsList.js:288
 msgid "Clicks"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:208
+#: admin/src/screens/Statistics.js:210
 #: admin/src/screens/WidgetsList.js:150
 msgid "Buttons and product cards"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:211
-#: admin/src/screens/Statistics.js:271
+#: admin/src/screens/Statistics.js:213
+#: admin/src/screens/Statistics.js:273
 #: admin/src/screens/WidgetsList.js:153
 #: admin/src/screens/WidgetsList.js:295
 msgid "Click rate"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:216
+#: admin/src/screens/Statistics.js:218
 #: admin/src/screens/WidgetsList.js:158
 msgid "Clicks per view"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:251
-msgid "Reel"
-msgstr ""
-
 #. translators: %s: reel title.
-#: admin/src/screens/Statistics.js:365
+#: admin/src/screens/Statistics.js:367
 #, js-format
 msgid "Product card in %s"
 msgstr ""
 
 #. translators: %s: reel title.
-#: admin/src/screens/Statistics.js:370
+#: admin/src/screens/Statistics.js:372
 #, js-format
 msgid "In %s"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:384
+#: admin/src/screens/Statistics.js:386
 msgid "Buttons and product cards across this widget’s reels"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:388
+#: admin/src/screens/Statistics.js:390
 msgid "Custom buttons across this widget’s reels"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:391
+#: admin/src/screens/Statistics.js:393
 msgid "All time: button clicks aren’t counted by day"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:457
+#: admin/src/screens/Statistics.js:459
 msgid "No campaign"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:501
+#: admin/src/screens/Statistics.js:503
 msgid "Loading statistics…"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:581
+#: admin/src/screens/Statistics.js:589
+#: admin/src/screens/WidgetEditor.js:688
 msgid "This widget no longer exists."
 msgstr ""
 
-#: admin/src/screens/Statistics.js:582
+#: admin/src/screens/Statistics.js:590
 msgid "Couldn’t load the statistics."
 msgstr ""
 
-#: admin/src/screens/Statistics.js:619
+#: admin/src/screens/Statistics.js:622
 msgid "No stats yet"
 msgstr ""
 
-#: admin/src/screens/Statistics.js:620
+#: admin/src/screens/Statistics.js:623
 msgid "Place the widget on a page. Numbers appear once visitors watch and tap."
 msgstr ""
 
-#: admin/src/screens/Statistics.js:672
+#: admin/src/screens/Statistics.js:675
 msgid "No button or product card has been clicked yet."
 msgstr ""
 
-#: admin/src/screens/Statistics.js:713
+#: admin/src/screens/Statistics.js:716
 msgid "Date range"
 msgstr ""
 
 #. translators: %s: a date.
-#: admin/src/screens/Statistics.js:722
+#: admin/src/screens/Statistics.js:725
 #, js-format
 msgid "Daily numbers start on %s, when this update was installed."
 msgstr ""
@@ -2669,94 +2897,116 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:68
-msgid "Drag to set the order they appear in."
+#: admin/src/screens/WidgetEditor.js:80
+msgid "Choose which videos this widget shows. Drag them to set the order."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:75
-msgid "How reels sit on the page."
+#: admin/src/screens/WidgetEditor.js:87
+msgid "Pick a layout, then set the size, spacing and heading."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:79
-msgid "What visitors see before they press play."
+#: admin/src/screens/WidgetEditor.js:94
+msgid "Style each reel as it sits on the page, before anyone presses play."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:86
-msgid "What opens when a shopper taps a reel."
+#: admin/src/screens/WidgetEditor.js:101
+msgid "The full-screen player that opens when a shopper taps a reel."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:93
-msgid "How tagged products appear."
+#: admin/src/screens/WidgetEditor.js:108
+msgid "How tagged products and their buy button appear."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:97
-msgid "Video loading, and a class for your own CSS."
+#: admin/src/screens/WidgetEditor.js:115
+msgid "Optional. Video loading, and a class for your own CSS."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:104
-msgid "Put this widget on a page."
+#: admin/src/screens/WidgetEditor.js:122
+msgid "Add this widget to a page with a shortcode, the block editor, Elementor or WPBakery."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:333
-#: admin/src/screens/WidgetEditor.js:343
+#: admin/src/screens/WidgetEditor.js:360
+msgid "Widget saved. Add reels so it shows on your store."
+msgstr ""
+
+#: admin/src/screens/WidgetEditor.js:368
+#: admin/src/screens/WidgetEditor.js:391
 msgid "Widget saved"
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:415
-#: admin/src/screens/WidgetsList.js:652
+#: admin/src/screens/WidgetEditor.js:470
+#: admin/src/screens/WidgetsList.js:680
 msgid "Widget deleted"
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:430
-#: admin/src/screens/WidgetsList.js:636
+#: admin/src/screens/WidgetEditor.js:485
+#: admin/src/screens/WidgetsList.js:664
 msgid "Widget duplicated"
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:469
-#: admin/src/screens/WidgetsList.js:409
+#: admin/src/screens/WidgetEditor.js:524
+#: admin/src/screens/WidgetsList.js:437
 msgid "Duplicate"
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:471
+#: admin/src/screens/WidgetEditor.js:526
 msgid "Save first"
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:479
-#: admin/src/screens/WidgetEditor.js:694
-#: admin/src/screens/WidgetsList.js:428
-#: admin/src/screens/WidgetsList.js:836
+#: admin/src/screens/WidgetEditor.js:534
+#: admin/src/screens/WidgetEditor.js:829
+#: admin/src/screens/WidgetsList.js:456
+#: admin/src/screens/WidgetsList.js:865
 msgid "Delete widget"
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:551
+#: admin/src/screens/WidgetEditor.js:616
 msgid "Add reels to see your widget"
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:554
+#: admin/src/screens/WidgetEditor.js:619
 msgid "On product pages this widget shows each product’s reels. Pick reels in the Reels step to preview its look, and to show where a product has none."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:558
+#: admin/src/screens/WidgetEditor.js:623
 msgid "Pick reels from your library in the Reels step."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:664
+#: admin/src/screens/WidgetEditor.js:662
+msgid "Last step"
+msgstr ""
+
+#. translators: 1: this step's number, 2: how many setting steps.
+#: admin/src/screens/WidgetEditor.js:665
+#, js-format
+msgid "Step %1$d of %2$d"
+msgstr ""
+
+#: admin/src/screens/WidgetEditor.js:692
+msgid "Couldn’t open this widget."
+msgstr ""
+
+#: admin/src/screens/WidgetEditor.js:799
 msgid "Discard changes?"
 msgstr ""
 
 #. translators: %s: the widget's name.
-#: admin/src/screens/WidgetEditor.js:674
+#: admin/src/screens/WidgetEditor.js:809
 #, js-format
 msgid "Your changes to %s since the last save will be lost."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:680
+#: admin/src/screens/WidgetEditor.js:815
 msgid "The widget goes back to the layout and shape you chose when you created it."
 msgstr ""
 
-#: admin/src/screens/WidgetEditor.js:699
-#: admin/src/screens/WidgetsList.js:841
+#: admin/src/screens/WidgetEditor.js:834
+#: admin/src/screens/WidgetsList.js:870
 msgid "Pages that use its shortcode or block will show nothing. Its reels stay in your library."
+msgstr ""
+
+#: admin/src/screens/WidgetsList.js:119
+msgid "Every reel is in a widget"
 msgstr ""
 
 #. translators: %s: number of reels that are not in any widget.
@@ -2795,35 +3045,63 @@ msgstr ""
 msgid "Created"
 msgstr ""
 
-#: admin/src/screens/WidgetsList.js:562
+#. translators: 1: number of views, 2: widget name.
+#: admin/src/screens/WidgetsList.js:363
+#, js-format
+msgid "%1$s views. Statistics for %2$s"
+msgstr ""
+
+#: admin/src/screens/WidgetsList.js:590
 msgid "You’re all set"
 msgstr ""
 
-#: admin/src/screens/WidgetsList.js:687
+#: admin/src/screens/WidgetsList.js:715
 msgid "Couldn’t load your widgets."
 msgstr ""
 
-#: admin/src/screens/WidgetsList.js:720
+#: admin/src/screens/WidgetsList.js:748
 msgid "Loading widgets…"
 msgstr ""
 
 #. translators: %s: the search term.
-#: admin/src/screens/WidgetsList.js:730
+#: admin/src/screens/WidgetsList.js:758
 #, js-format
 msgid "No widgets match “%s”"
 msgstr ""
 
-#: admin/src/screens/WidgetsList.js:733
+#: admin/src/screens/WidgetsList.js:761
 msgid "Try another name, or clear the search to see every widget."
 msgstr ""
 
-#: admin/src/screens/WidgetsList.js:751
+#: admin/src/screens/WidgetsList.js:779
 msgid "Styled sets of reels you can place on any page."
 msgstr ""
 
-#: admin/src/screens/WidgetsList.js:770
+#: admin/src/screens/WidgetsList.js:798
 #: block/src/index.js:187
 msgid "Search widgets"
+msgstr ""
+
+#. translators: 1: file name, 2: upload limit, e.g. "64 MB".
+#: admin/src/upload-limit.js:46
+#, js-format
+msgid "“%1$s” is larger than the %2$s upload limit."
+msgstr ""
+
+#. translators: 1: number of files, 2: upload limit, e.g. "64 MB".
+#: admin/src/upload-limit.js:57
+#, js-format
+msgid "%1$s video is larger than the %2$s upload limit and was not added."
+msgid_plural "%1$s videos are larger than the %2$s upload limit and were not added."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/src/upload-limit.js:77
+msgid "This video is larger than your server accepts. Ask your host to raise the upload limit, or upload a smaller file."
+msgstr ""
+
+#: admin/src/upload-limit.js:85
+msgid "The upload failed. Please try again."
 msgstr ""
 
 #: block/src/index.js:85
@@ -2897,12 +3175,12 @@ msgid "Tap for sound"
 msgstr ""
 
 #: src/shared/player/PlayerNav.jsx:27
-#: src/shared/templates/Stacked.jsx:282
+#: src/shared/templates/Stacked.jsx:313
 msgid "Previous reel"
 msgstr ""
 
 #: src/shared/player/PlayerNav.jsx:28
-#: src/shared/templates/Stacked.jsx:294
+#: src/shared/templates/Stacked.jsx:325
 msgid "Next reel"
 msgstr ""
 
@@ -2954,11 +3232,6 @@ msgstr ""
 #: src/shared/player/ProductPanel.jsx:385
 #: src/shared/ProductCard.jsx:312
 msgid "Select options"
-msgstr ""
-
-#: src/shared/player/ProductPanel.jsx:394
-#: src/shared/ProductCard.jsx:284
-msgid "Buy now"
 msgstr ""
 
 #: src/shared/player/ProductPanel.jsx:409
@@ -3043,10 +3316,6 @@ msgstr ""
 #: src/shared/Thumbnail.jsx:265
 #, js-format
 msgid "Play reel: %s"
-msgstr ""
-
-#: src/shared/Thumbnail.jsx:266
-msgid "Untitled"
 msgstr ""
 
 #: block/block.json

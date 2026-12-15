@@ -115,6 +115,12 @@
 .productreels-embed .prs-tile:is(:hover, :focus, :active) {
 	display: flex;
 	flex-direction: column;
+
+	/* Themes centre every button's content (Woodmart); centred, the footage
+	   has no width of its own and the whole tile collapses to nothing. */
+	align-items: stretch;
+	justify-content: flex-start;
+	gap: 0;
 	width: var(--prs-tile-w);
 	max-width: 100%;
 	height: auto;
@@ -365,6 +371,16 @@
 	width: var(--prs-tile-w);
 }
 
+/* Where two reels miss fitting side by side by a little (a small phone, a
+   narrow column), they shrink to fit rather than leave one lone column with
+   empty sides. By a quarter at most: past that the huge factor switches the
+   limit off and the owner's width stands. */
+.productreels-embed .prs-grid .prs-tile:not(:only-child) {
+	--prs-two-up: calc((100% - var(--prs-gap)) / 2);
+
+	width: min(var(--prs-tile-w), var(--prs-two-up) + max(0px, var(--prs-tile-w) * 0.75 - var(--prs-two-up)) * 9999);
+}
+
 /* ------------------------------------------------------- Carousel, marquee */
 
 .productreels-embed .prs-carousel {
@@ -445,7 +461,9 @@
 }
 
 .productreels-embed .prs-carousel--inside .prs-arrow:disabled {
-	opacity: 0;
+
+	/* Over themes that dim every disabled button with !important. */
+	opacity: 0 !important;
 	pointer-events: none;
 }
 
@@ -516,7 +534,7 @@
    sideways. */
 .productreels-embed .prs-deck {
 	container-type: inline-size;
-	width: calc(var(--prs-tile-w) + 2 * var(--prs-fan, 0px));
+	width: calc(var(--prs-tile-w) * (1 + 2 * var(--prs-fan-over, 0)) + 2 * var(--prs-fan, 0px));
 	max-width: 100%;
 	height: auto;
 	padding-block: 8px 12px;
@@ -529,7 +547,7 @@
 	width: var(--prs-tile-w);
 	margin-inline-start: calc(var(--prs-tile-w) / -2);
 	transform-origin: 50% 90%;
-	--prs-step: min(var(--prs-offset, 0px), max(0px, (100cqi - var(--prs-tile-w)) / (2 * var(--prs-fan-steps, 1))));
+	--prs-step: min(var(--prs-offset, 0px), max(0px, (100cqi - var(--prs-tile-w) * (1 + 2 * var(--prs-fan-over, 0))) / (2 * var(--prs-fan-steps, 1))));
 	translate: calc(var(--prs-card-out, 0) * var(--prs-step)) 0;
 	rotate: var(--prs-card-r, 0deg);
 	scale: var(--prs-card-s, 1);
@@ -787,9 +805,9 @@
 	pointer-events: none;
 }
 
-/* ----------------------------------------------- Elementor, nothing chosen */
+/* -------------------------------------------- Page builder, nothing chosen */
 
-/* Printed only in Elementor's editor before a widget is chosen. */
+/* Printed only in the Elementor and WPBakery editors before a widget is chosen. */
 .prs.prs-builder-hint {
 	display: flex;
 	flex-direction: column;

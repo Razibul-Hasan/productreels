@@ -1434,3 +1434,13 @@ body.wr-player-open {
 	inset-block-end: calc(var(--prs-bar-h) + 12px);
 	max-width: calc(100% - 24px);
 }
+
+/* A phone held sideways: the reel is so narrow that the product card cut its
+   price short ("$36.0"). The thumbnail gives way; the footage shows the
+   product anyway. */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 783px) {
+
+	.wr-portal-root .prs-card:not(.prs-card--classic) .prs-card__thumb {
+		display: none;
+	}
+}

@@ -1,0 +1,32 @@
+/**
+ * ProductReels – Woodmart theme compatibility.
+ *
+ * Loaded only when Woodmart (or a child theme of it) is active, and only on
+ * pages that print a reel. See includes/compat/class-productreels-theme-compat.php.
+ *
+ * Woodmart's button rules need nothing here: the plugin's own stylesheet
+ * handles them.
+ */
+
+/* "After the product" prints outside Woodmart's container, so the reels ran
+   to both edges of the screen. Keep them in line with the page. */
+.prs-product-page--after-product {
+	box-sizing: border-box;
+	max-width: var(--wd-container-w, 1222px);
+	margin-inline: auto;
+	padding-inline: 15px;
+}
+
+.container .prs-product-page--after-product {
+	max-width: none;
+	padding-inline: 0;
+}
+
+/* Woodmart's bottom toolbar on phones and tablets: the popup sat over its
+   Cart and My account links. Lift it clear of the bar. */
+@media (max-width: 1024px) {
+
+	.sticky-toolbar-on .productreels-embed :is(.prs-popup--bottom-right, .prs-popup--bottom-left):not(.prs-popup--inline) {
+		inset-block-end: calc(55px + 24px);
+	}
+}

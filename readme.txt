@@ -4,7 +4,7 @@ Tags: shoppable reels, reels, woocommerce, shoppable video, product video
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.7
+Stable tag: 1.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,7 +32,7 @@ Display **WooCommerce reels** on product pages, homepages and landing pages as a
 
 [youtube https://www.youtube.com/watch?v=LrdGQSYt1Zw]
 
-**100% free:** No Pro plan, license key or locked features. Build shoppable video reels with Elementor, Gutenberg or a shortcode. Non-WooCommerce WordPress sites can also use video reels and custom links.
+**100% free:** No Pro plan, license key or locked features. Build shoppable video reels with Elementor, WPBakery, Gutenberg or a shortcode. Non-WooCommerce WordPress sites can also use video reels and custom links.
 
 = Shoppable Reels Features =
 
@@ -46,7 +46,7 @@ Display **WooCommerce reels** on product pages, homepages and landing pages as a
 * **Video sources:** WordPress Media Library, MP4, WebM, YouTube Shorts and Vimeo.
 * **Visual reel builder:** Customize appearance, spacing, overlays, product cards and responsive previews.
 * **Reels analytics:** Track views, clicks, click rate, eligible paid orders and attributed revenue.
-* **Easy embedding:** Reusable widgets, Elementor widget, Gutenberg block and shortcodes.
+* **Easy embedding:** Reusable widgets, Elementor widget, WPBakery elements, Gutenberg block and shortcodes.
 * **Lightweight loading:** Lazy-loaded videos, conditional assets and accessible player controls.
 
 = Create WooCommerce Video Reels in 4 Steps =
@@ -54,7 +54,7 @@ Display **WooCommerce reels** on product pages, homepages and landing pages as a
 1. Go to **ProductReels → Reels**, add your product video and tag WooCommerce products or a custom link.
 2. Open **ProductReels → Widgets**, choose a reel layout and select videos.
 3. Customize your shoppable reels using the live desktop, tablet and mobile preview.
-4. Publish through Gutenberg, Elementor, a shortcode or automatic product-page placement.
+4. Publish through Gutenberg, Elementor, WPBakery, a shortcode or automatic product-page placement.
 
 Shortcode: `[productreels id="1"]`
 
@@ -94,7 +94,7 @@ Credits: Inter (SIL OFL 1.1), Lucide (ISC) and dnd-kit (MIT).
 2. Install and activate it.
 3. Add videos under **ProductReels → Reels** and tag products if you use WooCommerce.
 4. Create a widget, choose a layout and customize the preview.
-5. Add your shoppable reels via Gutenberg, Elementor, shortcode or automatic product-page placement.
+5. Add your shoppable reels via Gutenberg, Elementor, WPBakery, shortcode or automatic product-page placement.
 
 Manual installation: Upload the plugin to `/wp-content/plugins/productreels/` and activate it.
 
@@ -124,9 +124,9 @@ No direct import is available. You can upload videos you own as MP4 files, or us
 
 Yes. Reports include eligible paid orders and revenue linked to add-to-cart actions from reels, along with views and clicks.
 
-= Does ProductReels work with Elementor and Gutenberg? =
+= Does ProductReels work with Elementor, WPBakery and Gutenberg? =
 
-Yes. Both builders are supported, along with shortcodes.
+Yes. All three builders are supported, along with shortcodes.
 
 = Is the reels player mobile-friendly? =
 
@@ -150,6 +150,16 @@ Data is preserved by default. Enable **Delete all data on uninstall** under **Pr
 == Changelog ==
 
 wp-rankings verification string: [https://wp-rankings.com/plugins/productreels](https://wp-rankings.com/plugins/productreels)
+= 1.1.8 =
+* WPBakery Page Builder: added ProductReels and ProductReels: single reel elements, with a widget or reel picker, live preview in the frontend editor and Design Options.
+* Fixed reels being invisible in the Woodmart theme, and in any theme that centres button content.
+* Fixed a hidden carousel arrow showing at the end of the row in themes that dim disabled buttons.
+* Mobile: the stacked layout no longer runs past the edges of its column, and the grid keeps two reels per row on small phones.
+* Woodmart: the popup no longer covers the bottom toolbar on phones, and "after product" reels line up with the page.
+* Theme compatibility stylesheets are now included in the plugin download.
+* Shortcodes accept an `el_class` attribute for your own CSS class.
+* Phones held sideways: the product price in the player is no longer cut short.
+
 = 1.1.7 =
 * Widget editor: steps regrouped into clear sections, with "Step X of Y" and back/next buttons; arrow settings now live together in Layout, and the product card's buy button is a single choice (None, Add to cart or Buy now).
 * Reel editor: Video and Shop this reel are numbered and marked Required or Done; title and cover are optional. Unsaved changes now warn before you leave.
@@ -194,6 +204,9 @@ wp-rankings verification string: [https://wp-rankings.com/plugins/productreels](
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.8 =
+Adds WPBakery elements, fixes invisible reels in the Woodmart theme, and improves mobile layouts. No data changes.
 
 = 1.1.7 =
 Clearer widget and reel editors, safer uploads and an unsaved-changes warning in the reel editor. No data changes.

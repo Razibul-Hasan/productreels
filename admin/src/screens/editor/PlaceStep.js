@@ -1,8 +1,8 @@
 /**
  * Place it: put this widget on a page.
  *
- * The shortcode, then how to add the widget with the block editor and with
- * Elementor (small pictures of their ProductReels placeholders, drawn with
+ * The shortcode, then how to add the widget with the block editor, Elementor
+ * and WPBakery (small pictures of their ProductReels placeholders, drawn with
  * the same pr-builder pieces, not images), then the single-reel shortcode.
  * Before the first save there is nothing to place yet, so the step says so.
  *
@@ -111,7 +111,7 @@ const ProductPagesSection = ( { styles, set } ) => {
  * says the same thing.
  *
  * @param {Object} props         Props.
- * @param {string} props.builder "Block editor" or "Elementor".
+ * @param {string} props.builder "Block editor", "Elementor" or "WPBakery".
  * @param {string} props.name    The widget's name.
  * @return {Object} The picture.
  */
@@ -247,6 +247,23 @@ export const PlaceStep = ( {
 				</p>
 				<BuilderArt
 					builder={ __( 'Elementor', 'productreels' ) }
+					name={ label }
+				/>
+			</PanelSection>
+
+			<PanelSection title={ __( 'WPBakery', 'productreels' ) }>
+				<p className="pr-t-body">
+					{ sprintf(
+						/* translators: %s: the widget's name. */
+						__(
+							'Add the ProductReels element to a row and choose “%s”.',
+							'productreels'
+						),
+						label
+					) }
+				</p>
+				<BuilderArt
+					builder={ __( 'WPBakery', 'productreels' ) }
 					name={ label }
 				/>
 			</PanelSection>

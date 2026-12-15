@@ -33,6 +33,31 @@ const TILT_MAX = 7;
 /* The fan: degrees each step out from the front card turns. */
 const FAN_TILT = 5;
 
+/**
+ * How far past the front card's edge a fanned card's corner swings, before
+ * any sideways step: a tilted card is wider than an upright one. Cards turn
+ * about a point 90% down (`transform-origin` in embed.scss).
+ *
+ * @param {number} steps  Steps out to the furthest card.
+ * @param {number} scale  Scale per step.
+ * @param {number} aspect Card height over width.
+ * @return {number} The overhang, as a share of the card's width.
+ */
+const fanOverhang = ( steps, scale, aspect ) => {
+	let most = 0;
+
+	for ( let out = 1; out <= steps; out++ ) {
+		const angle = ( out * FAN_TILT * Math.PI ) / 180;
+		const reach =
+			Math.pow( scale, out ) *
+			( 0.5 * Math.cos( angle ) + 0.9 * aspect * Math.sin( angle ) );
+
+		most = Math.max( most, reach - 0.5 );
+	}
+
+	return Number( most.toFixed( 4 ) );
+};
+
 export const Stacked = ( { reels, styles, onOpen } ) => {
 	const [ front, setFront ] = useState( 0 );
 	const [ arrival, setArrival ] = useState( null );
@@ -189,13 +214,18 @@ export const Stacked = ( { reels, styles, onOpen } ) => {
 
 	const count = ( ( front % total ) + total ) % total;
 	const steps = Math.ceil( ( visible - 1 ) / 2 );
+	const overhang = fanOverhang(
+		steps,
+		scale,
+		styles.shape === 'circle' ? 1 : 16 / 9
+	);
 
 	return (
 		<div
 			className={ `prs-stack wr-stacked${ reduced ? ' is-static' : '' }` }
 		>
 			{ /* The deck is as wide as the front card plus the fan on each
-			     side, so the outermost cards never hang over the content
+			     side, tilt included, so the outermost cards never hang over the content
 			     beside the widget. Where that is wider than the space there
 			     is, the fan closes up to fit (embed.scss). */ }
 			<div
@@ -205,6 +235,7 @@ export const Stacked = ( { reels, styles, onOpen } ) => {
 					'--prs-fan': `${ steps * offset }px`,
 					'--prs-offset': `${ offset }px`,
 					'--prs-fan-steps': Math.max( 1, steps ),
+					'--prs-fan-over': overhang,
 				} }
 				onPointerDown={ onPointerDown }
 				onPointerMove={ onPointerMove }

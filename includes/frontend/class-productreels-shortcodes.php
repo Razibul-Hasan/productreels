@@ -23,7 +23,7 @@ if ( ! defined( 'WPINC' ) ) {
  * flags the request, and that flag is what gets the public bundle enqueued:
  * a page with no reels loads no ProductReels assets at all.
  *
- * The block and the Elementor widget both render through widget_markup(),
+ * The block and the page builder elements all render through widget_markup(),
  * so every way of placing a widget produces exactly the same HTML.
  *
  * @since      1.0.0
@@ -51,6 +51,9 @@ class Productreels_Shortcodes {
 	 * reels a "current product" widget shows, for a page that is not that
 	 * product's own (a landing page, say).
 	 *
+	 * Since 1.1.8 `el_class` adds a class of the site's own, and `css` is what
+	 * WPBakery's Design Options save.
+	 *
 	 * @since  1.0.0
 	 * @param  array|string $atts Shortcode attributes.
 	 * @return string The mount node, or nothing.
@@ -58,16 +61,25 @@ class Productreels_Shortcodes {
 	public function widget( $atts ) {
 		$atts = shortcode_atts(
 			array(
-				'id'      => 0,
-				'product' => 0,
+				'id'       => 0,
+				'product'  => 0,
+				'el_class' => '',
+				'css'      => '',
 			),
 			$atts,
 			'productreels'
 		);
 
+		if ( absint( $atts['id'] ) < 1 && Productreels_WPBakery::is_editing() ) {
+			return self::builder_hint( __( 'Choose a widget in the element’s settings.', 'productreels' ) );
+		}
+
 		$product_id = absint( $atts['product'] );
 
-		return self::widget_markup( absint( $atts['id'] ), $product_id > 0 ? $product_id : null );
+		return self::wrap(
+			self::widget_markup( absint( $atts['id'] ), $product_id > 0 ? $product_id : null ),
+			$atts
+		);
 	}
 
 	/**
@@ -78,9 +90,66 @@ class Productreels_Shortcodes {
 	 * @return string The mount node, or nothing.
 	 */
 	public function reel( $atts ) {
-		$atts = shortcode_atts( array( 'id' => 0 ), $atts, 'productreels_reel' );
+		$atts = shortcode_atts(
+			array(
+				'id'       => 0,
+				'el_class' => '',
+				'css'      => '',
+			),
+			$atts,
+			'productreels_reel'
+		);
 
-		return self::reel_markup( absint( $atts['id'] ) );
+		if ( absint( $atts['id'] ) < 1 && Productreels_WPBakery::is_editing() ) {
+			return self::builder_hint( __( 'Choose a reel in the element’s settings.', 'productreels' ) );
+		}
+
+		return self::wrap( self::reel_markup( absint( $atts['id'] ) ), $atts );
+	}
+
+	/**
+	 * Put the markup in a box carrying the page's own classes, if it has any.
+	 *
+	 * A plain shortcode prints exactly the mount node it always has. WPBakery
+	 * saves Design Options as a whole CSS rule under a generated class and
+	 * prints that rule itself; only the class name is wanted here.
+	 *
+	 * @since  1.1.8
+	 * @access private
+	 * @param  string $markup The mount node, a notice, or nothing.
+	 * @param  array  $atts   Shortcode attributes with `el_class` and `css`.
+	 * @return string The markup, boxed when there is a class to carry.
+	 */
+	private static function wrap( $markup, $atts ) {
+		$classes = array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $atts['el_class'], -1, PREG_SPLIT_NO_EMPTY ) );
+
+		if ( preg_match( '/\.(vc_custom_\d+)/', (string) $atts['css'], $match ) ) {
+			$classes[] = $match[1];
+		}
+
+		$classes = array_filter( $classes );
+
+		if ( '' === $markup || empty( $classes ) ) {
+			return $markup;
+		}
+
+		return sprintf( '<div class="productreels-box %1$s">%2$s</div>', esc_attr( implode( ' ', $classes ) ), $markup );
+	}
+
+	/**
+	 * What an element with nothing chosen shows inside a page builder.
+	 *
+	 * @since  1.1.8
+	 * @access private
+	 * @param  string $message What to do next.
+	 * @return string The hint.
+	 */
+	private static function builder_hint( $message ) {
+		return sprintf(
+			'<div class="prs prs-builder-hint"><strong>%1$s</strong><span>%2$s</span></div>',
+			esc_html__( 'ProductReels', 'productreels' ),
+			esc_html( $message )
+		);
 	}
 
 	/**

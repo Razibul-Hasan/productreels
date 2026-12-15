@@ -1,0 +1,9 @@
+/**
+ * The ProductReels icon on WPBakery elements: in the Add Element window, and
+ * on the element in the backend editor. An inline SVG, so no image request.
+ */
+
+.vc_element-icon.productreels-wpbakery-icon {
+	background: #4f46e5 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3' y='4' width='8' height='16' rx='2' fill='none' stroke='white' stroke-width='1.6' opacity='.6'/><rect x='9' y='2' width='12' height='20' rx='2.5' fill='%234f46e5' stroke='white' stroke-width='1.6'/><path d='M13.5 8.5v7l5.5-3.5-5.5-3.5Z' fill='white'/></svg>") center / 72% no-repeat;
+	border-radius: 4px;
+}

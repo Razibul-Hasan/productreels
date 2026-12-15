@@ -122,7 +122,7 @@ export const StepGuide = ( {
 		{
 			title: __( 'Place it on a page', 'productreels' ),
 			desc: __(
-				'Paste the shortcode, or add the ProductReels block in the editor or Elementor. This step ticks off once a widget is on a page.',
+				'Paste the shortcode, or add ProductReels in the block editor, Elementor or WPBakery. This step ticks off once a widget is on a page.',
 				'productreels'
 			),
 			cta: __( 'Copy shortcode', 'productreels' ),
