@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T07:23:16+00:00\n"
+"POT-Creation-Date: 2026-12-15T16:18:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: productreels\n"
@@ -462,7 +462,7 @@ msgstr ""
 #: admin/src/components/pr/Data.js:123
 #: admin/src/components/pr/ShopLinks.js:47
 #: block/src/index.js:186
-#: src/shared/player/ProductPanel.jsx:380
+#: src/shared/player/ProductPanel.jsx:383
 msgid "Loading…"
 msgstr ""
 
@@ -570,8 +570,8 @@ msgid "This isn't a full web link. It should look like https://yourstore.com/sal
 msgstr ""
 
 #: admin/src/components/pr/LinkForm.js:25
-#: admin/src/screens/editor/CardStep.js:131
-#: admin/src/screens/editor/CardStep.js:140
+#: admin/src/screens/editor/CardStep.js:150
+#: admin/src/screens/editor/CardStep.js:160
 #: admin/src/screens/Statistics.js:414
 msgid "Button text"
 msgstr ""
@@ -709,9 +709,9 @@ msgid "SKU %s"
 msgstr ""
 
 #: admin/src/components/pr/ProductPicker.js:257
-#: src/shared/player/ProductPanel.jsx:366
-#: src/shared/player/ProductPanel.jsx:372
-#: src/shared/ProductCard.jsx:294
+#: src/shared/player/ProductPanel.jsx:369
+#: src/shared/player/ProductPanel.jsx:375
+#: src/shared/ProductCard.jsx:325
 msgid "Out of stock"
 msgstr ""
 
@@ -1320,77 +1320,89 @@ msgid "The card shows the product without a buy button."
 msgstr ""
 
 #: admin/src/screens/editor/CardStep.js:56
-msgid "Adds the product to the cart and keeps the shopper watching."
+msgid "Adds the product to the shopper’s cart."
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:60
+#: admin/src/screens/editor/CardStep.js:57
 msgid "Adds the product and goes straight to checkout."
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:71
+#: admin/src/screens/editor/CardStep.js:68
 msgid "Card style"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:75
+#: admin/src/screens/editor/CardStep.js:72
 msgid "Product card style"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:81
+#: admin/src/screens/editor/CardStep.js:78
 msgid "Modern"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:82
+#: admin/src/screens/editor/CardStep.js:79
 msgid "A compact row"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:87
+#: admin/src/screens/editor/CardStep.js:84
 msgid "Classic"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:88
+#: admin/src/screens/editor/CardStep.js:85
 msgid "Opens a product panel beside the reel"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:98
-#: admin/src/screens/editor/CardStep.js:105
+#: admin/src/screens/editor/CardStep.js:95
+#: admin/src/screens/editor/CardStep.js:102
 msgid "Buy button"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:100
+#: admin/src/screens/editor/CardStep.js:97
 msgid "What it does"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:116
+#: admin/src/screens/editor/CardStep.js:113
 #: admin/src/screens/editor/LookStep.js:279
 msgid "None"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:120
-#: src/shared/player/ProductPanel.jsx:395
-#: src/shared/ProductCard.jsx:285
+#: admin/src/screens/editor/CardStep.js:117
+#: src/shared/player/ProductPanel.jsx:398
+#: src/shared/ProductCard.jsx:306
 msgid "Add to cart"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:124
-#: src/shared/player/ProductPanel.jsx:394
-#: src/shared/ProductCard.jsx:284
+#: admin/src/screens/editor/CardStep.js:121
+#: src/shared/player/ProductPanel.jsx:397
+#: src/shared/ProductCard.jsx:305
 msgid "Buy now"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:149
-#: admin/src/screens/editor/CardStep.js:164
+#: admin/src/screens/editor/CardStep.js:129
+msgid "Go to cart page after adding"
+msgstr ""
+
+#: admin/src/screens/editor/CardStep.js:135
+msgid "On: the cart page opens right after the product is added."
+msgstr ""
+
+#: admin/src/screens/editor/CardStep.js:139
+msgid "Off: shoppers keep watching and get a “View cart” link."
+msgstr ""
+
+#: admin/src/screens/editor/CardStep.js:169
+#: admin/src/screens/editor/CardStep.js:184
 msgid "Button look"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:152
+#: admin/src/screens/editor/CardStep.js:172
 msgid "A button with its text, next to the price."
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:156
+#: admin/src/screens/editor/CardStep.js:176
 msgid "A round icon button. Screen readers still hear its text."
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:172
+#: admin/src/screens/editor/CardStep.js:192
 #: admin/src/screens/editor/LayoutStep.js:98
 #: admin/src/screens/editor/LayoutStep.js:114
 #: admin/src/screens/editor/PlayerStep.js:161
@@ -1398,20 +1410,20 @@ msgstr ""
 msgid "Icon"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:176
+#: admin/src/screens/editor/CardStep.js:196
 #: admin/src/screens/editor/LookStep.js:107
 msgid "Text"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:184
+#: admin/src/screens/editor/CardStep.js:204
 msgid "Details"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:186
+#: admin/src/screens/editor/CardStep.js:206
 msgid "Show ratings"
 msgstr ""
 
-#: admin/src/screens/editor/CardStep.js:187
+#: admin/src/screens/editor/CardStep.js:207
 msgid "Stars from the product’s reviews."
 msgstr ""
 
@@ -2228,7 +2240,7 @@ msgid "Add another video"
 msgstr ""
 
 #: admin/src/screens/ReelEditor.js:1013
-#: src/shared/player/ProductPanel.jsx:572
+#: src/shared/player/ProductPanel.jsx:575
 msgid "Shop this reel"
 msgstr ""
 
@@ -3142,6 +3154,25 @@ msgstr ""
 msgid "No reels have been added to this widget yet."
 msgstr ""
 
+#: src/shared/after-add.js:24
+msgid "Added! Opening your cart…"
+msgstr ""
+
+#: src/shared/after-add.js:33
+msgid "Added to cart. On your site, the cart page opens now."
+msgstr ""
+
+#: src/shared/after-add.js:44
+msgid "Product added to cart!"
+msgstr ""
+
+#: src/shared/after-add.js:48
+#: src/shared/player/ProductPanel.jsx:356
+#: src/shared/player/ProductPanel.jsx:539
+#: src/shared/ProductCard.jsx:334
+msgid "View cart"
+msgstr ""
+
 #: src/shared/player/LinkStack.jsx:57
 msgid "Show products"
 msgstr ""
@@ -3151,26 +3182,26 @@ msgid "Hide products"
 msgstr ""
 
 #. translators: %s: reel title.
-#: src/shared/player/Player.jsx:720
+#: src/shared/player/Player.jsx:713
 #, js-format
 msgid "Reel player: %s"
 msgstr ""
 
-#: src/shared/player/Player.jsx:723
+#: src/shared/player/Player.jsx:716
 msgid "Reel player"
 msgstr ""
 
 #. translators: 1: the reel's position, 2: how many reels there are.
-#: src/shared/player/Player.jsx:732
+#: src/shared/player/Player.jsx:725
 #, js-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: src/shared/player/Player.jsx:744
+#: src/shared/player/Player.jsx:737
 msgid "Close player"
 msgstr ""
 
-#: src/shared/player/Player.jsx:884
+#: src/shared/player/Player.jsx:877
 msgid "Tap for sound"
 msgstr ""
 
@@ -3193,70 +3224,60 @@ msgid "Play"
 msgstr ""
 
 #. translators: 1: picture number, 2: how many pictures there are.
-#: src/shared/player/ProductPanel.jsx:197
+#: src/shared/player/ProductPanel.jsx:198
 #, js-format
 msgid "Show picture %1$d of %2$d"
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:320
-#: src/shared/ProductCard.jsx:234
-msgid "Product added to cart!"
-msgstr ""
-
 #. translators: %s: the error message from WooCommerce.
-#: src/shared/player/ProductPanel.jsx:329
-#: src/shared/ProductCard.jsx:199
+#: src/shared/player/ProductPanel.jsx:332
+#: src/shared/ProductCard.jsx:221
 #, js-format
 msgid "Failed to add to cart: %s"
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:332
-#: src/shared/ProductCard.jsx:202
+#: src/shared/player/ProductPanel.jsx:335
+#: src/shared/ProductCard.jsx:224
 msgid "Failed to add to cart. Please try again."
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:348
+#: src/shared/player/ProductPanel.jsx:351
+#: src/shared/ProductCard.jsx:320
 msgid "View product"
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:353
-#: src/shared/player/ProductPanel.jsx:536
-#: src/shared/ProductCard.jsx:303
-msgid "View cart"
-msgstr ""
-
-#: src/shared/player/ProductPanel.jsx:361
+#: src/shared/player/ProductPanel.jsx:364
 msgid "Unavailable"
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:385
-#: src/shared/ProductCard.jsx:312
+#: src/shared/player/ProductPanel.jsx:388
+#: src/shared/ProductCard.jsx:343
 msgid "Select options"
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:409
-#: src/shared/ProductCard.jsx:375
-#: src/shared/ProductCard.jsx:429
+#: src/shared/player/ProductPanel.jsx:412
+#: src/shared/ProductCard.jsx:406
+#: src/shared/ProductCard.jsx:460
 msgid "Adding…"
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:524
+#: src/shared/player/ProductPanel.jsx:527
 msgid "View full details"
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:767
+#: src/shared/player/ProductPanel.jsx:770
 msgid "Product details"
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:776
+#: src/shared/player/ProductPanel.jsx:779
 msgid "Back to products"
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:791
+#: src/shared/player/ProductPanel.jsx:794
 msgid "Close product details"
 msgstr ""
 
-#: src/shared/player/ProductPanel.jsx:792
+#: src/shared/player/ProductPanel.jsx:795
 msgid "Hide product details"
 msgstr ""
 
@@ -3284,23 +3305,23 @@ msgid "Volume"
 msgstr ""
 
 #. translators: %s: average rating, e.g. 4.5.
-#: src/shared/ProductCard.jsx:60
+#: src/shared/ProductCard.jsx:80
 #, js-format
 msgid "Rated %s out of 5"
 msgstr ""
 
 #. translators: 1: a button's text, e.g. "Add to cart"; 2: product name.
-#: src/shared/ProductCard.jsx:329
+#: src/shared/ProductCard.jsx:360
 #, js-format
 msgctxt "button text: product name"
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: src/shared/ProductCard.jsx:344
+#: src/shared/ProductCard.jsx:375
 msgid "Shop now"
 msgstr ""
 
-#: src/shared/storeApi.js:35
+#: src/shared/storeApi.js:100
 msgid "WooCommerce is not available."
 msgstr ""
 
