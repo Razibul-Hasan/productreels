@@ -1,40 +1,56 @@
 /**
  * Reels: the library.
  *
- * A grid of covers (or a list), narrowed by filter chips whose counts come
- * from the server and follow the search. Covers only: video plays in Preview,
- * which opens the real storefront player. Selecting cards raises the bulk
- * bar; deleting a reel removes it from every widget it's in.
+ * Covers (or a table on a big screen), narrowed by filters whose counts come
+ * from the server and follow the search. Selecting reels raises the dark bar;
+ * deleting a reel removes it from every widget it's in.
  */
 
-import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
-import { __, _n, sprintf } from '@wordpress/i18n';
-import { Player } from '@shared/player/Player';
-import { boot, reels as reelsApi } from '../api';
 import {
-	Button,
-	Checkbox,
-	ConfirmDialog,
-	EmptyState,
-	FilterChips,
-	FloatingBar,
-	Menu,
-	Notice,
-	PageHeader,
-	ReelCard,
-	ReelCover,
-	SearchField,
-	Segmented,
-	Skeleton,
-	reelLinkCounts,
-	reelMenuItems,
-	useToasts,
-	widgetsLabel,
-} from '../components/pr';
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
+import {
+	check,
+	grid,
+	link,
+	listView,
+	pencil,
+	play,
+	plus,
+	search as searchIcon,
+	trash,
+	video,
+} from '@wordpress/icons';
+import { reels as reelsApi } from '../api';
 import { formatNumber } from '../format';
 import { useDebounced } from '../hooks/use-debounced';
-import { editorServices } from '../preview-services';
+import { DarkBar } from '../ui/bottom';
+import { Confirm } from '../ui/confirm';
+import { copyText } from '../ui/copy-text';
+import { OnDark, Say, Title, Tone, Waiting } from '../ui/kit';
+import { Nothing } from '../ui/states';
+import { useToasts } from '../ui/toasts';
+import {
+	Button,
+	Flex,
+	FlexBlock,
+	FlexItem,
+	SearchControl,
+	SegmentIcon,
+	Segments,
+	Text,
+	VStack,
+	useViewportMatch,
+} from '../ui/wp';
 import { ReelEditor } from './ReelEditor';
+import { Cards, useColumns } from './reels/Cards';
+import { Table } from './reels/Table';
+import { Watch } from './reels/Watch';
 
 /** How many reels one page of the library holds (as in 1.0.0). */
 const PAGE_SIZE = 60;
@@ -73,155 +89,45 @@ const saveView = ( view ) => {
 	}
 };
 
-const ReelTable = ( {
-	items,
-	selected,
-	onSelect,
-	onSelectAll,
-	onOpen,
-	onPreview,
-	onDelete,
-} ) => {
-	const wrap = useRef( null );
-	const shown = items.filter( ( reel ) => selected.includes( reel.id ) );
-	const all = items.length > 0 && shown.length === items.length;
+/**
+ * What deleting does, for the reels that are about to go.
+ *
+ * @param {Object[]} reels The reels.
+ * @return {string} The text.
+ */
+const deleteText = ( reels ) => {
+	const uploaded = reels.filter(
+		( reel ) => reel.file?.source === 'native'
+	).length;
+	const parts = [
+		_n(
+			'It’ll be removed from every widget it’s in.',
+			'They’ll be removed from every widget they’re in.',
+			reels.length,
+			'productreels'
+		),
+	];
 
-	return (
-		<div ref={ wrap } className="pr-tablewrap pr-reeltable">
-			<table className="pr-table">
-				<thead>
-					<tr className="pr-t-label">
-						<th scope="col" className="pr-reeltable__check">
-							<Checkbox
-								checked={ all }
-								onChange={ onSelectAll }
-								aria-label={ __(
-									'Select every reel shown',
-									'productreels'
-								) }
-							/>
-						</th>
-						<th scope="col">
-							<span className="pr-sr">
-								{ __( 'Cover', 'productreels' ) }
-							</span>
-						</th>
-						<th scope="col">{ __( 'Title', 'productreels' ) }</th>
-						<th scope="col" className="num">
-							{ __( 'Products', 'productreels' ) }
-						</th>
-						<th scope="col" className="num">
-							{ __( 'Buttons', 'productreels' ) }
-						</th>
-						<th scope="col" className="num">
-							{ __( 'Widgets', 'productreels' ) }
-						</th>
-						<th scope="col" className="num">
-							{ __( 'Views', 'productreels' ) }
-						</th>
-						<th scope="col">
-							<span className="pr-sr">
-								{ __( 'Actions', 'productreels' ) }
-							</span>
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					{ items.map( ( reel ) => {
-						const { products, buttons } = reelLinkCounts( reel );
+	if ( uploaded > 0 ) {
+		parts.push(
+			_n(
+				'The uploaded video stays in your Media Library.',
+				'Uploaded videos stay in your Media Library.',
+				reels.length,
+				'productreels'
+			)
+		);
+	}
 
-						return (
-							<tr
-								key={ reel.id }
-								data-selected={
-									selected.includes( reel.id )
-										? 'true'
-										: undefined
-								}
-							>
-								<td className="pr-reeltable__check">
-									<Checkbox
-										checked={ selected.includes( reel.id ) }
-										onChange={ ( checked ) =>
-											onSelect( reel.id, checked )
-										}
-										aria-label={ sprintf(
-											/* translators: %s: reel title. */
-											__( 'Select %s', 'productreels' ),
-											reel.title
-										) }
-									/>
-								</td>
-								<td>
-									<span className="pr-reelrow__thumb">
-										<ReelCover reel={ reel } />
-									</span>
-								</td>
-								<td>
-									<button
-										type="button"
-										className="pr-reeltable__title pr-t-body-strong"
-										onClick={ () => onOpen( reel ) }
-									>
-										{ reel.title }
-									</button>
-								</td>
-								<td className="num pr-t-body">
-									{ formatNumber( products ) }
-								</td>
-								<td className="num pr-t-body">
-									{ formatNumber( buttons ) }
-								</td>
-								<td className="num pr-t-body">
-									{ reel.widget_count > 0 ? (
-										formatNumber( reel.widget_count )
-									) : (
-										<span className="pr-reelcard__unused pr-t-small">
-											{ widgetsLabel( 0 ) }
-										</span>
-									) }
-								</td>
-								<td className="num pr-t-body">
-									{ formatNumber( reel.view_count ) }
-								</td>
-								<td>
-									<div className="pr-rowactions">
-										<Menu
-											label={ sprintf(
-												/* translators: %s: a reel title or widget name. */
-												__(
-													'More actions for %s',
-													'productreels'
-												),
-												reel.title
-											) }
-											items={ reelMenuItems( {
-												// The menu has just given focus back to its trigger.
-												onPreview: () =>
-													onPreview(
-														reel,
-														wrap.current
-															?.ownerDocument
-															.activeElement
-													),
-												onOpen: () => onOpen( reel ),
-												onDelete: () =>
-													onDelete( reel ),
-											} ) }
-										/>
-									</div>
-								</td>
-							</tr>
-						);
-					} ) }
-				</tbody>
-			</table>
-		</div>
-	);
+	parts.push( __( 'This can’t be undone.', 'productreels' ) );
+
+	return parts.join( ' ' );
 };
 
 export const ReelsLibrary = () => {
 	const toasts = useToasts();
+	const wide = useViewportMatch( 'large' );
+	const columns = useColumns();
 	const [ search, setSearch ] = useState( '' );
 	const [ filter, setFilter ] = useState( 'all' );
 	const [ view, setView ] = useState( readView );
@@ -233,15 +139,16 @@ export const ReelsLibrary = () => {
 	const [ error, setError ] = useState( '' );
 	const [ selected, setSelected ] = useState( [] );
 	const [ editing, setEditing ] = useState( null );
-	const [ previewing, setPreviewing ] = useState( null );
-	const [ confirming, setConfirming ] = useState( null );
-	const [ deleting, setDeleting ] = useState( false );
+	const [ watching, setWatching ] = useState( null );
+	// The reels about to be deleted, once asked.
+	const [ leaving, setLeaving ] = useState( null );
 	const [ page, setPage ] = useState( 1 );
 	const [ pages, setPages ] = useState( 1 );
 	const [ loadingMore, setLoadingMore ] = useState( false );
 	const latest = useRef( 0 );
 
 	const term = useDebounced( search, 300 );
+	const list = view === 'list' && wide;
 
 	const fetchPage = useCallback(
 		( number ) =>
@@ -268,14 +175,14 @@ export const ReelsLibrary = () => {
 
 	/**
 	 * Start over from the first page: a new search or filter, or after a change.
-	 * `quiet` keeps the cards on screen until the new page arrives, so the card
+	 * `quiet` keeps the reels on screen until the new page arrives, so the one
 	 * that opened the reel editor is still there to take focus back.
 	 */
 	const load = useCallback(
 		async ( { quiet = false } = {} ) => {
 			const request = ++latest.current;
 
-			if ( quiet !== true ) {
+			if ( ! quiet ) {
 				setLoading( true );
 			}
 
@@ -349,141 +256,205 @@ export const ReelsLibrary = () => {
 		}
 	};
 
-	const select = ( id, checked ) =>
+	const select = ( id, on ) =>
 		setSelected( ( current ) =>
-			checked
+			on
 				? [ ...current.filter( ( entry ) => entry !== id ), id ]
 				: current.filter( ( entry ) => entry !== id )
 		);
-
-	const selectAll = ( checked ) =>
-		setSelected( checked ? items.map( ( reel ) => reel.id ) : [] );
 
 	const changeView = ( next ) => {
 		setView( next );
 		saveView( next );
 	};
 
-	const removeOne = async () => {
-		setDeleting( true );
+	/** The dialog waits for this, and shows what went wrong if it fails. */
+	const remove = async () => {
+		if ( ! leaving.bulk ) {
+			await reelsApi.remove( leaving.reels[ 0 ].id );
+			toasts.success( __( 'Reel deleted', 'productreels' ) );
+			load( { quiet: true } );
 
-		try {
-			await reelsApi.remove( confirming.reel.id );
-			setConfirming( null );
-			toasts.success( __( 'Reel deleted', 'productreels' ), {
-				icon: 'trash',
-			} );
-			await load();
-		} catch ( requestError ) {
-			toasts.error( requestError.message );
-		} finally {
-			setDeleting( false );
+			return;
 		}
+
+		const result = await reelsApi.bulkRemove(
+			leaving.reels.map( ( reel ) => reel.id )
+		);
+		const failed = result.failed || [];
+
+		setSelected( failed );
+
+		if ( result.deleted > 0 ) {
+			toasts.success(
+				sprintf(
+					/* translators: %s: number of reels deleted. */
+					_n(
+						'%s reel deleted',
+						'%s reels deleted',
+						result.deleted,
+						'productreels'
+					),
+					formatNumber( result.deleted )
+				)
+			);
+		}
+
+		if ( failed.length > 0 ) {
+			toasts.error(
+				sprintf(
+					/* translators: %s: number of reels that could not be deleted. */
+					_n(
+						'Couldn’t delete %s reel. It’s still selected.',
+						'Couldn’t delete %s reels. They’re still selected.',
+						failed.length,
+						'productreels'
+					),
+					formatNumber( failed.length )
+				)
+			);
+		}
+
+		load( { quiet: true } );
 	};
 
-	const removeMany = async () => {
-		setDeleting( true );
+	const open = useCallback( ( reel ) => setEditing( reel.id ), [] );
+	const stopWatching = useCallback( () => setWatching( null ), [] );
 
-		try {
-			const result = await reelsApi.bulkRemove( selected );
-
-			setConfirming( null );
-			setSelected( result.failed || [] );
-
-			if ( result.deleted > 0 ) {
-				toasts.success(
-					sprintf(
-						/* translators: %s: number of reels deleted. */
-						_n(
-							'%s reel deleted',
-							'%s reels deleted',
-							result.deleted,
-							'productreels'
-						),
-						formatNumber( result.deleted )
-					),
-					{ icon: 'trash' }
-				);
+	const { menuFor, actions, watch } = useMemo( () => {
+		// Watch one reel, with every file and link it has.
+		const watchReel = async ( reel ) => {
+			try {
+				setWatching( await reelsApi.get( reel.id ) );
+			} catch ( requestError ) {
+				toasts.error( requestError.message );
 			}
+		};
 
-			if ( result.failed?.length > 0 ) {
+		const copy = async ( reel ) => {
+			if ( await copyText( `[productreels_reel id="${ reel.id }"]` ) ) {
+				toasts.success( __( 'Reel shortcode copied', 'productreels' ) );
+			} else {
 				toasts.error(
 					sprintf(
-						/* translators: %s: number of reels that could not be deleted. */
-						_n(
-							'Couldn’t delete %s reel. It’s still selected.',
-							'Couldn’t delete %s reels. They’re still selected.',
-							result.failed.length,
-							'productreels'
-						),
-						formatNumber( result.failed.length )
+						/* translators: %s: a shortcode, e.g. [productreels id="12"]. */
+						__( 'Couldn’t copy. Here it is: %s', 'productreels' ),
+						`[productreels_reel id="${ reel.id }"]`
 					)
 				);
 			}
+		};
 
-			await load();
-		} catch ( requestError ) {
-			toasts.error( requestError.message );
-		} finally {
-			setDeleting( false );
-		}
-	};
+		const all = [
+			{
+				id: 'preview',
+				label: __( 'Preview', 'productreels' ),
+				icon: play,
+				run: watchReel,
+			},
+			{
+				id: 'edit',
+				label: __( 'Edit', 'productreels' ),
+				icon: pencil,
+				isPrimary: true,
+				run: open,
+			},
+			{
+				id: 'copy',
+				label: __( 'Copy reel shortcode', 'productreels' ),
+				icon: link,
+				run: copy,
+			},
+			{
+				id: 'delete',
+				label: __( 'Delete reel', 'productreels' ),
+				labelFor: ( reels ) =>
+					_n(
+						'Delete reel',
+						'Delete reels',
+						reels.length,
+						'productreels'
+					),
+				icon: trash,
+				isDestructive: true,
+				// Lets the table select more than one, with a bar of its own.
+				supportsBulk: true,
+				run: ( ...reels ) =>
+					setLeaving( { reels, bulk: reels.length > 1 } ),
+			},
+		];
 
-	/**
-	 * Open the real player on one reel, with every file and link it has.
-	 *
-	 * @param {Object}      reel The reel as listed.
-	 * @param {HTMLElement} from The control that opened it, for focus return.
-	 */
-	const preview = async ( reel, from ) => {
-		try {
-			const full = await reelsApi.get( reel.id );
-
-			setPreviewing( { reel: full, from } );
-		} catch ( requestError ) {
-			toasts.error( requestError.message );
-		}
-	};
+		return {
+			// The same things to do, for the covers' menu and for the table.
+			watch: watchReel,
+			menuFor: ( reel ) =>
+				all.flatMap( ( { id, label, icon, run } ) => [
+					...( id === 'delete' ? [ '-' ] : [] ),
+					{ label, icon, onClick: () => run( reel ) },
+				] ),
+			actions: all.map( ( { run, labelFor, ...action } ) => ( {
+				...action,
+				label: labelFor || action.label,
+				callback: ( reels ) => run( ...reels ),
+			} ) ),
+		};
+	}, [ toasts, open ] );
 
 	const clearSearch = () => setSearch( '' );
 	const showAll = () => setFilter( 'all' );
 	const hasLibrary = libraryTotal === null || libraryTotal > 0;
 
+	const add = (
+		<Button onClick={ () => setEditing( 0 ) }>
+			<Button.Icon icon={ plus } />
+			{ __( 'Add reel', 'productreels' ) }
+		</Button>
+	);
+	const showAllButton = (
+		<Button variant="outline" tone="neutral" onClick={ showAll }>
+			{ __( 'Show all reels', 'productreels' ) }
+		</Button>
+	);
+
 	let body;
 
 	if ( error ) {
 		body = (
-			<Notice
-				tone="danger"
+			<Say
+				intent="error"
 				title={ __( 'Couldn’t load your reels.', 'productreels' ) }
 				actions={
-					<Button size="sm" onClick={ load }>
+					<Button
+						size="compact"
+						variant="outline"
+						onClick={ () => load() }
+					>
 						{ __( 'Try again', 'productreels' ) }
 					</Button>
 				}
 			>
 				{ error }
-			</Notice>
+			</Say>
 		);
 	} else if ( loading ) {
 		body = (
-			<Skeleton
-				variant={ view === 'list' ? 'rows' : 'cards' }
-				count={ 8 }
+			<Waiting
+				columns={ list ? 1 : columns }
+				rows={ list ? 'repeat(6, 64px)' : 'repeat(2, 270px)' }
+				n={ list ? 6 : columns * 2 }
 				label={ __( 'Loading reels…', 'productreels' ) }
 			/>
 		);
 	} else if ( items.length === 0 && term !== '' ) {
 		body = (
-			<EmptyState
-				panel
-				icon="search"
+			<Nothing
+				icon={ searchIcon }
 				title={ sprintf(
 					/* translators: %s: the search term. */
 					__( 'No reels match “%s”', 'productreels' ),
 					term
 				) }
-				description={
+				text={
 					filter === 'all'
 						? __(
 								'Check the spelling, or try another title.',
@@ -498,190 +469,182 @@ export const ReelsLibrary = () => {
 								FILTERS[ filter ]
 							)
 				}
-				actions={
-					<>
-						<Button icon="x" onClick={ clearSearch }>
-							{ __( 'Clear search', 'productreels' ) }
-						</Button>
-						{ filter !== 'all' && (
-							<Button onClick={ showAll }>
-								{ __( 'Show all reels', 'productreels' ) }
-							</Button>
-						) }
-					</>
-				}
-			/>
+			>
+				<Button
+					variant="outline"
+					tone="neutral"
+					onClick={ clearSearch }
+				>
+					{ __( 'Clear search', 'productreels' ) }
+				</Button>
+				{ filter !== 'all' && showAllButton }
+			</Nothing>
 		);
 	} else if ( items.length === 0 && filter !== 'all' && hasLibrary ) {
 		body = (
-			<EmptyState
-				panel
-				icon={ filter === 'unused' ? 'success' : 'film' }
+			<Nothing
+				icon={ filter === 'unused' ? check : video }
 				title={ EMPTY_FILTER_TITLES[ filter ] }
-				description={ sprintf(
+				text={ sprintf(
 					/* translators: %s: the filter that is on, e.g. "With a button". */
 					__( 'The “%s” filter is on.', 'productreels' ),
 					FILTERS[ filter ]
 				) }
-				actions={
-					<Button onClick={ showAll }>
-						{ __( 'Show all reels', 'productreels' ) }
-					</Button>
-				}
-			/>
+			>
+				{ showAllButton }
+			</Nothing>
 		);
 	} else if ( items.length === 0 ) {
 		body = (
-			<EmptyState
-				panel
+			<Nothing
+				icon={ video }
 				title={ __( 'No reels yet', 'productreels' ) }
-				description={ __(
-					'A reel is one vertical video and the products you sell from it.',
+				text={ __(
+					'Add a vertical video and tag the products it sells. It takes about a minute.',
 					'productreels'
 				) }
-				actions={
-					<Button
-						variant="primary"
-						icon="plus"
-						onClick={ () => setEditing( { id: 0 } ) }
-					>
-						{ __( 'Add reel', 'productreels' ) }
-					</Button>
-				}
-			/>
+			>
+				{ add }
+			</Nothing>
 		);
 	} else {
 		body = (
 			<>
-				{ view === 'list' ? (
-					<ReelTable
-						items={ items }
+				{ list ? (
+					<Table
+						reels={ items }
+						whole={ page >= pages }
 						selected={ selected }
-						onSelect={ select }
-						onSelectAll={ selectAll }
-						onOpen={ setEditing }
-						onPreview={ preview }
-						onDelete={ ( reel ) => setConfirming( { reel } ) }
+						onChange={ setSelected }
+						onOpen={ open }
+						actions={ actions }
 					/>
 				) : (
-					<div
-						className="pr-reelgrid"
-						data-selecting={
-							selected.length > 0 ? 'true' : undefined
-						}
-					>
-						{ items.map( ( reel ) => (
-							<ReelCard
-								key={ reel.id }
-								reel={ reel }
-								selected={ selected.includes( reel.id ) }
-								onSelect={ ( checked ) =>
-									select( reel.id, checked )
-								}
-								onOpen={ () => setEditing( reel ) }
-								onPreview={ ( from ) => preview( reel, from ) }
-								onDelete={ () => setConfirming( { reel } ) }
-							/>
-						) ) }
-					</div>
+					<Cards
+						reels={ items }
+						selected={ selected }
+						onSelect={ select }
+						onOpen={ open }
+						onWatch={ watch }
+						menuFor={ menuFor }
+					/>
 				) }
 
 				{ total > PAGE_SIZE && (
-					<div className="pr-loadmore">
-						{ page < pages && (
-							<Button busy={ loadingMore } onClick={ loadMore }>
-								{ __( 'Load more', 'productreels' ) }
-							</Button>
-						) }
-						<span
-							className="pr-loadmore__text pr-t-small"
-							aria-live="polite"
-						>
+					<VStack spacing={ 3 } alignment="center">
+						<Text variant="muted" role="status">
 							{ sprintf(
 								/* translators: 1: how many are shown, 2: how many there are in all. */
 								__( 'Showing %1$s of %2$s', 'productreels' ),
 								formatNumber( items.length ),
 								formatNumber( total )
 							) }
-						</span>
-					</div>
+						</Text>
+						{ page < pages && (
+							<Button
+								variant="outline"
+								tone="neutral"
+								loading={ loadingMore }
+								onClick={ loadMore }
+							>
+								{ __( 'Load more', 'productreels' ) }
+							</Button>
+						) }
+					</VStack>
 				) }
 			</>
 		);
 	}
 
+	const chosen = items.filter( ( reel ) => selected.includes( reel.id ) );
+
 	return (
-		<>
-			<PageHeader
+		<VStack spacing={ 6 }>
+			<Title
 				title={ __( 'Reels', 'productreels' ) }
-				count={ libraryTotal || null }
-				description={ __(
+				count={ libraryTotal ? formatNumber( libraryTotal ) : null }
+				text={ __(
 					'A reel is one vertical video and the products it sells. Add reels here, then show them on your site by adding them to a widget.',
 					'productreels'
 				) }
-				actions={
-					<>
-						<SearchField
-							value={ search }
-							onChange={ ( event ) =>
-								setSearch( event.target.value )
-							}
-							onKeyDown={ ( event ) => {
-								if ( event.key === 'Escape' && search !== '' ) {
-									setSearch( '' );
-								}
-							} }
+				find={
+					hasLibrary && (
+						<SearchControl
+							label={ __( 'Search reels', 'productreels' ) }
 							placeholder={ __( 'Search reels', 'productreels' ) }
-							width={ 240 }
+							value={ search }
+							onChange={ setSearch }
 						/>
-						<Button
-							variant="primary"
-							icon="plus"
-							onClick={ () => setEditing( { id: 0 } ) }
-						>
-							{ __( 'Add reel', 'productreels' ) }
-						</Button>
-					</>
+					)
 				}
-			/>
+			>
+				{ add }
+			</Title>
 
 			{ hasLibrary && ! error && (
-				<div className="pr-libbar">
-					<FilterChips
-						label={ __( 'Show reels', 'productreels' ) }
-						value={ filter }
-						onChange={ setFilter }
-						items={ Object.keys( FILTERS ).map( ( id ) => ( {
-							id,
-							label: FILTERS[ id ],
-							count: counts ? counts[ id ] : null,
-						} ) ) }
-					/>
-					<Segmented
-						iconOnly
-						label={ __( 'View', 'productreels' ) }
-						value={ view }
-						onChange={ changeView }
-						options={ [
-							{
-								value: 'grid',
-								label: __( 'Grid', 'productreels' ),
-								icon: 'grid',
-							},
-							{
-								value: 'list',
-								label: __( 'List', 'productreels' ),
-								icon: 'list',
-							},
-						] }
-					/>
-				</div>
+				<Flex gap={ 3 } align="flex-start">
+					<FlexBlock>
+						<Tone pill>
+							<Flex
+								justify="flex-start"
+								gap={ 2 }
+								wrap
+								role="group"
+								aria-label={ __(
+									'Show reels',
+									'productreels'
+								) }
+							>
+								{ Object.keys( FILTERS ).map( ( id ) => (
+									<Button
+										key={ id }
+										size="compact"
+										tone="neutral"
+										variant={
+											filter === id ? 'solid' : 'outline'
+										}
+										aria-pressed={ filter === id }
+										onClick={ () => setFilter( id ) }
+									>
+										{ counts
+											? `${ FILTERS[ id ] }  ${ formatNumber(
+													counts[ id ]
+												) }`
+											: FILTERS[ id ] }
+									</Button>
+								) ) }
+							</Flex>
+						</Tone>
+					</FlexBlock>
+					{ wide && (
+						<FlexItem>
+							<Segments
+								__next40pxDefaultSize
+								label={ __( 'View', 'productreels' ) }
+								hideLabelFromVision
+								value={ view }
+								onChange={ changeView }
+							>
+								<SegmentIcon
+									value="grid"
+									icon={ grid }
+									label={ __( 'Grid', 'productreels' ) }
+								/>
+								<SegmentIcon
+									value="list"
+									icon={ listView }
+									label={ __( 'List', 'productreels' ) }
+								/>
+							</Segments>
+						</FlexItem>
+					) }
+				</Flex>
 			) }
 
 			{ body }
 
-			{ selected.length > 0 && (
-				<FloatingBar
+			{ selected.length > 0 && ! list && (
+				<DarkBar
 					text={ sprintf(
 						/* translators: %s: number of selected reels. */
 						_n(
@@ -692,99 +655,84 @@ export const ReelsLibrary = () => {
 						),
 						formatNumber( selected.length )
 					) }
-				>
-					<Button
-						variant="on-ink"
-						size="sm"
-						onClick={ () => setSelected( [] ) }
-					>
-						{ __( 'Clear', 'productreels' ) }
-					</Button>
-					<Button
-						variant="danger"
-						size="sm"
-						icon="trash"
-						onClick={ () => setConfirming( { bulk: true } ) }
-					>
-						{ __( 'Delete selected', 'productreels' ) }
-					</Button>
-				</FloatingBar>
-			) }
-
-			{ editing && (
-				<ReelEditor
-					reelId={ editing.id }
-					onClose={ () => setEditing( null ) }
-					onSaved={ async () => {
-						setEditing( null );
-						await load( { quiet: true } );
-					} }
-				/>
-			) }
-
-			{ previewing && (
-				<Player
-					widget={ {
-						id: 0,
-						name: previewing.reel.title,
-						reels: [ previewing.reel ],
-					} }
-					styles={ boot.defaults }
-					services={ editorServices }
-					returnFocusTo={ previewing.from }
-					onClose={ () => setPreviewing( null ) }
-				/>
-			) }
-
-			{ confirming?.bulk && (
-				<ConfirmDialog
-					title={ sprintf(
-						/* translators: %s: number of reels. */
+					short={ sprintf(
+						/* translators: %s: number of selected products or reels. */
 						_n(
-							'Delete %s reel?',
-							'Delete %s reels?',
+							'%s selected',
+							'%s selected',
 							selected.length,
 							'productreels'
 						),
 						formatNumber( selected.length )
 					) }
+				>
+					<Button
+						size="compact"
+						variant="minimal"
+						tone="neutral"
+						onClick={ () => setSelected( [] ) }
+					>
+						{ __( 'Clear', 'productreels' ) }
+					</Button>
+					<OnDark
+						red
+						onClick={ () =>
+							setLeaving( { reels: chosen, bulk: true } )
+						}
+					>
+						<Button.Icon icon={ trash } />
+						{ __( 'Delete selected', 'productreels' ) }
+					</OnDark>
+				</DarkBar>
+			) }
+
+			{ editing !== null && (
+				<ReelEditor
+					reelId={ editing }
+					onClose={ () => setEditing( null ) }
+					onSaved={ () => {
+						setEditing( null );
+						load( { quiet: true } );
+					} }
+				/>
+			) }
+
+			{ watching && <Watch reel={ watching } onClose={ stopWatching } /> }
+
+			{ leaving && (
+				<Confirm
+					danger
+					title={
+						leaving.bulk
+							? sprintf(
+									/* translators: %s: number of reels. */
+									_n(
+										'Delete %s reel?',
+										'Delete %s reels?',
+										leaving.reels.length,
+										'productreels'
+									),
+									formatNumber( leaving.reels.length )
+								)
+							: sprintf(
+									/* translators: %s: a reel title or widget name. */
+									__( 'Delete “%s”?', 'productreels' ),
+									leaving.reels[ 0 ].title ||
+										__( 'Untitled reel', 'productreels' )
+								)
+					}
 					confirm={ _n(
 						'Delete reel',
 						'Delete reels',
-						selected.length,
+						leaving.reels.length,
 						'productreels'
 					) }
-					busy={ deleting }
-					onConfirm={ removeMany }
-					onClose={ () => setConfirming( null ) }
+					onConfirm={ remove }
+					onClose={ () => setLeaving( null ) }
 				>
-					{ _n(
-						'It’ll be removed from every widget it’s in. This can’t be undone.',
-						'They’ll be removed from every widget they’re in. This can’t be undone.',
-						selected.length,
-						'productreels'
-					) }
-				</ConfirmDialog>
+					{ deleteText( leaving.reels ) }
+				</Confirm>
 			) }
-
-			{ confirming?.reel && (
-				<ConfirmDialog
-					title={ sprintf(
-						/* translators: %s: a reel title or widget name. */
-						__( 'Delete “%s”?', 'productreels' ),
-						confirming.reel.title
-					) }
-					confirm={ __( 'Delete reel', 'productreels' ) }
-					busy={ deleting }
-					onConfirm={ removeOne }
-					onClose={ () => setConfirming( null ) }
-				>
-					{ __(
-						'It’ll be removed from every widget it’s in. This can’t be undone.',
-						'productreels'
-					) }
-				</ConfirmDialog>
-			) }
-		</>
+		</VStack>
 	);
 };

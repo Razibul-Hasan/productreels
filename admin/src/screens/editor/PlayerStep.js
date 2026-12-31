@@ -1,193 +1,141 @@
 /**
  * Player step: what opens when a shopper taps a reel.
- *
- * Playback first (sound, loop, seek bar, volume), then how shoppers move
- * between reels, what shows on the video, and the colours. Two 1.0.0
- * settings the design doesn't draw stay here: what shows over the video in
- * the player (`playerAppearance`, with `showPlayerFallbackTitle`) and the
- * navigation buttons' corner radius (`previewBtnBorderRadius`).
  */
 
 import { __ } from '@wordpress/i18n';
-import {
-	Field,
-	PanelSection,
-	RangeField,
-	Segmented,
-	Toggle,
-} from '../../components/pr';
-import { StyleColor } from './fields';
+import { Text } from '../../ui/wp';
+import { Group, Groups, Pair } from './fields';
 
-export const PlayerStep = ( { styles, set } ) => (
-	<>
-		<PanelSection title={ __( 'Playback', 'productreels' ) }>
-			<Toggle
-				label={ __( 'Play with sound', 'productreels' ) }
-				description={ __(
-					'Browsers start muted until a visitor taps once.',
-					'productreels'
-				) }
-				checked={ !! styles.playWithSound }
-				onChange={ ( value ) => set( 'playWithSound', value ) }
-			/>
-			<Toggle
-				label={ __( 'Loop', 'productreels' ) }
-				description={ __(
-					'Replays a reel when it ends instead of moving to the next.',
-					'productreels'
-				) }
-				checked={ !! styles.loop }
-				onChange={ ( value ) => set( 'loop', value ) }
-			/>
-			<Toggle
-				label={ __( 'Seek bar', 'productreels' ) }
-				description={ __(
-					'Shows progress and lets visitors skip ahead.',
-					'productreels'
-				) }
-				checked={ !! styles.showSeekbar }
-				onChange={ ( value ) => set( 'showSeekbar', value ) }
-			/>
-			<Toggle
-				label={ __( 'Volume control', 'productreels' ) }
-				description={ __(
-					'A sound button and slider on the video.',
-					'productreels'
-				) }
-				checked={ !! styles.showVolumeControl }
-				onChange={ ( value ) => set( 'showVolumeControl', value ) }
-			/>
-		</PanelSection>
+const SHOWN_HELP = {
+	overlay: __( 'Your product cards and buttons.', 'productreels' ),
+	title: __( 'Shoppers can’t buy from the video.', 'productreels' ),
+	none: __( 'Just the video. Shoppers can’t buy from it.', 'productreels' ),
+};
 
-		<PanelSection title={ __( 'Moving between reels', 'productreels' ) }>
-			<Field
-				label={ __( 'Swipe direction', 'productreels' ) }
-				help={ __(
-					'Sideways, or up and down like a social feed.',
-					'productreels'
-				) }
-			>
-				<Segmented
-					block
-					label={ __( 'Swipe direction', 'productreels' ) }
-					value={ styles.slideDirection }
-					onChange={ ( value ) => set( 'slideDirection', value ) }
-					options={ [
-						{
-							value: 'horizontal',
-							label: __( 'Horizontal', 'productreels' ),
-						},
-						{
-							value: 'vertical',
-							label: __( 'Vertical', 'productreels' ),
-						},
-					] }
-				/>
-			</Field>
-		</PanelSection>
+export const PlayerStep = ( { styles, fields } ) => {
+	const { toggle, range, pick, colour } = fields;
 
-		<PanelSection title={ __( 'On the video', 'productreels' ) }>
-			<Field
-				label={ __( 'Show', 'productreels' ) }
-				help={ __(
-					'Products shows the product card and buy button. The other two hide them in the player.',
-					'productreels'
-				) }
-			>
-				<Segmented
-					block
-					label={ __( 'What shows on the video', 'productreels' ) }
-					value={ styles.playerAppearance }
-					onChange={ ( value ) => set( 'playerAppearance', value ) }
-					options={ [
-						{
-							value: 'overlay',
-							label: __( 'Products', 'productreels' ),
-						},
-						{
-							value: 'title',
-							label: __( 'Title only', 'productreels' ),
-						},
-						{
-							value: 'none',
-							label: __( 'Nothing', 'productreels' ),
-						},
-					] }
-				/>
-			</Field>
-			{ styles.playerAppearance === 'overlay' && (
-				<Toggle
-					label={ __(
-						'Title on reels without a product',
+	return (
+		<Groups id="player" first="playback">
+			<Group id="playback" title={ __( 'Playback', 'productreels' ) }>
+				{ toggle(
+					'playWithSound',
+					__( 'Play with sound', 'productreels' ),
+					__(
+						'Browsers can keep it silent until a shopper taps once.',
 						'productreels'
-					) }
-					description={ __(
-						'Shows the reel’s own title where there is no product or button.',
+					)
+				) }
+				{ toggle(
+					'loop',
+					__( 'Loop', 'productreels' ),
+					styles.loop
+						? __(
+								'The same reel starts over when it ends.',
+								'productreels'
+							)
+						: __(
+								'The next reel starts when this one ends.',
+								'productreels'
+							)
+				) }
+				{ toggle(
+					'showSeekbar',
+					__( 'Seek bar', 'productreels' ),
+					__( 'Shoppers can jump to any moment.', 'productreels' )
+				) }
+				{ toggle(
+					'showVolumeControl',
+					__( 'Volume control', 'productreels' ),
+					__(
+						'Shoppers can turn the sound on and off.',
 						'productreels'
-					) }
-					checked={ !! styles.showPlayerFallbackTitle }
-					onChange={ ( value ) =>
-						set( 'showPlayerFallbackTitle', value )
+					)
+				) }
+			</Group>
+
+			<Group
+				open
+				id="swipe"
+				title={ __( 'Moving between reels', 'productreels' ) }
+			>
+				{ pick(
+					'slideDirection',
+					__( 'Swipe direction', 'productreels' ),
+					[
+						[ 'horizontal', __( 'Horizontal', 'productreels' ) ],
+						[ 'vertical', __( 'Vertical', 'productreels' ) ],
+					],
+					{
+						help:
+							styles.slideDirection === 'vertical'
+								? __(
+										'Up and down, like TikTok.',
+										'productreels'
+									)
+								: __(
+										'Side to side, like turning a page.',
+										'productreels'
+									),
 					}
-				/>
-			) }
-		</PanelSection>
-
-		<PanelSection title={ __( 'Colours', 'productreels' ) }>
-			<StyleColor
-				label={ __( 'Player background', 'productreels' ) }
-				path="playerBgColor"
-				styles={ styles }
-				set={ set }
-				help={ __(
-					'The colour behind the video when the player is open.',
-					'productreels'
 				) }
-			/>
-		</PanelSection>
+			</Group>
 
-		<PanelSection
-			title={ __( 'Next and previous buttons', 'productreels' ) }
-		>
-			<Field label={ __( 'Colours', 'productreels' ) }>
-				<div className="pr-fieldgrid">
-					<StyleColor
-						label={ __( 'Background', 'productreels' ) }
-						path="previewBtnBgColor"
-						styles={ styles }
-						set={ set }
-					/>
-					<StyleColor
-						label={ __( 'Icon', 'productreels' ) }
-						path="previewBtnIconColor"
-						styles={ styles }
-						set={ set }
-					/>
-				</div>
-			</Field>
-			<Field label={ __( 'Colours on hover', 'productreels' ) }>
-				<div className="pr-fieldgrid">
-					<StyleColor
-						label={ __( 'Background', 'productreels' ) }
-						path="previewBtnHoverBgColor"
-						styles={ styles }
-						set={ set }
-					/>
-					<StyleColor
-						label={ __( 'Icon', 'productreels' ) }
-						path="previewBtnHoverIconColor"
-						styles={ styles }
-						set={ set }
-					/>
-				</div>
-			</Field>
-			<RangeField
-				label={ __( 'Corner radius', 'productreels' ) }
-				min={ 0 }
-				max={ 100 }
-				value={ styles.previewBtnBorderRadius }
-				onChange={ ( value ) => set( 'previewBtnBorderRadius', value ) }
-			/>
-		</PanelSection>
-	</>
-);
+			<Group id="video" title={ __( 'On the video', 'productreels' ) }>
+				{ pick(
+					'playerAppearance',
+					__( 'Show', 'productreels' ),
+					[
+						[ 'overlay', __( 'Products', 'productreels' ) ],
+						[ 'title', __( 'Title only', 'productreels' ) ],
+						[ 'none', __( 'Nothing', 'productreels' ) ],
+					],
+					{ help: SHOWN_HELP[ styles.playerAppearance ] }
+				) }
+				{ styles.playerAppearance === 'overlay' &&
+					toggle(
+						'showPlayerFallbackTitle',
+						__( 'Title on reels without a product', 'productreels' )
+					) }
+			</Group>
+
+			<Group
+				id="colours"
+				title={ __( 'Colours and buttons', 'productreels' ) }
+			>
+				<Pair>
+					{ colour(
+						'playerBgColor',
+						__( 'Player background', 'productreels' )
+					) }
+				</Pair>
+				<Text weight={ 600 }>
+					{ __( 'Next and previous buttons', 'productreels' ) }
+				</Text>
+				<Pair>
+					{ colour(
+						'previewBtnBgColor',
+						__( 'Background', 'productreels' )
+					) }
+					{ colour(
+						'previewBtnIconColor',
+						__( 'Icon', 'productreels' )
+					) }
+					{ colour(
+						'previewBtnHoverBgColor',
+						__( 'Background on hover', 'productreels' )
+					) }
+					{ colour(
+						'previewBtnHoverIconColor',
+						__( 'Icon on hover', 'productreels' )
+					) }
+				</Pair>
+				{ range(
+					'previewBtnBorderRadius',
+					__( 'Corner radius', 'productreels' ),
+					{ min: 0, max: 100 }
+				) }
+			</Group>
+		</Groups>
+	);
+};

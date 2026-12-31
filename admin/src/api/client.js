@@ -110,19 +110,12 @@ export const getList = async ( path, params ) => {
 			parse: false,
 		} );
 	} catch ( error ) {
-		throw toError( error );
-	}
-
-	if ( ! response.ok ) {
-		let body = {};
-
-		try {
-			body = await response.json();
-		} catch ( error ) {
-			body = {};
-		}
-
-		throw toError( body );
+		// Asked for the raw response, a refusal is one too: read what it says.
+		throw toError(
+			typeof error?.json === 'function'
+				? await error.json().catch( () => ( {} ) )
+				: error
+		);
 	}
 
 	return {

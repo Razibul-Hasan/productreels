@@ -7,9 +7,9 @@
  * it comes back on a future visit; the timed ones keep an expiry in
  * localStorage, so they survive a closed tab until it passes.
  *
- * In the editor preview the trigger and the dismissal are bypassed — a store
- * owner styling a popup needs to see it, not wait five seconds for it and then
- * be unable to get it back.
+ * In a preview the trigger and the dismissal are bypassed — a store owner
+ * styling a popup needs to see it, not wait five seconds for it and then be
+ * unable to get it back. Closing it there plays the exit, then it returns.
  *
  * It arrives and leaves from the edge it is pinned to: the stylesheet slides
  * it in on mount, and closing plays the reverse before the bubble unmounts.
@@ -74,6 +74,7 @@ export const Popup = ( {
 	onOpen,
 	widgetId = 0,
 	alwaysOpen = false,
+	inline = false,
 } ) => {
 	const {
 		trigger,
@@ -124,6 +125,13 @@ export const Popup = ( {
 
 	const finishClosing = () => {
 		clearTimeout( fallback.current );
+
+		if ( alwaysOpen ) {
+			setClosing( false );
+
+			return;
+		}
+
 		setDismissed( true );
 		rememberDismissal( widgetId, dismissFor );
 	};
@@ -151,7 +159,7 @@ export const Popup = ( {
 				`prs-popup--${ position }`,
 				styles.shape === 'circle' ? 'prs-popup--circle' : '',
 				showOnMobile ? '' : 'prs-popup--desktop-only',
-				alwaysOpen ? 'prs-popup--inline' : '',
+				inline ? 'prs-popup--inline' : '',
 				closing ? 'is-closing' : '',
 			]
 				.filter( Boolean )

@@ -1,7 +1,6 @@
 /**
- * The icons the storefront draws: the subset of icons.js that tiles, product
- * cards and the player use. Kept apart so the public bundle carries these
- * and not the admin's whole set; icons.js spreads them back in.
+ * The icons the storefront draws: the ones tiles, product cards and the
+ * player use, and no others.
  *
  * Icons: Lucide (https://lucide.dev), lucide-static 0.441.0, ISC licence.
  * Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as

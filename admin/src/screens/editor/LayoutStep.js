@@ -1,42 +1,25 @@
 /**
- * Layout step: how reels sit on the page.
- *
- * Template and shape, then size and spacing (reel width and gap are kept per
- * device, and edit the device the stage shows), then whatever only the
- * chosen layout has, then the widget title. Every control writes the key
- * 1.0.0 wrote, in 1.0.0's units, and the sliders keep 1.0.0's ranges; a
- * stored value outside a range shows as it is.
+ * Layout step: the layout and shape, what only that layout has, then sizes,
+ * arrows and the heading above the reels.
  */
 
 import { __ } from '@wordpress/i18n';
-import { boot } from '../../api';
 import {
-	Button,
-	Field,
-	PanelSection,
-	RangeField,
-	Segmented,
-	TemplatePicker,
-	Toggle,
-} from '../../components/pr';
-import { SHAPES } from '../CreateWidget';
-import { DeviceNote, RESPONSIVE, SelectField, StyleColor } from './fields';
+	cornerBottomLeft,
+	cornerBottomRight,
+	cornerTopLeft,
+	cornerTopRight,
+	undo,
+} from '@wordpress/icons';
+import { boot } from '../../api';
+import { Pick, Scale } from '../../ui/kit';
+import { Layouts } from '../../ui/pictures';
+import { Button, Flex, SegmentIcon, Text } from '../../ui/wp';
+import { deviceIcon } from '../../ui/stage';
+import { shapes } from '../CreateWidget';
+import { Group, Groups, Pair, RESPONSIVE, Section, read } from './fields';
 
-const ALIGNMENTS = [
-	{ value: 'left', label: __( 'Left', 'productreels' ), icon: 'align-left' },
-	{
-		value: 'center',
-		label: __( 'Center', 'productreels' ),
-		icon: 'align-center',
-	},
-	{
-		value: 'right',
-		label: __( 'Right', 'productreels' ),
-		icon: 'align-right',
-	},
-];
-
-const TITLE_KEYS = [
+const HEADING = [
 	'alignment',
 	'fontSize',
 	'color',
@@ -44,511 +27,363 @@ const TITLE_KEYS = [
 	'spacingBottom',
 ];
 
-/* The title defaults (default_styles()), in case the bootstrap lacks them. */
-const TITLE_FALLBACK = {
-	alignment: 'hidden',
-	fontSize: 17,
-	color: '#141629',
-	spacingTop: 0,
-	spacingBottom: 16,
-};
+const headingDefaults = () => boot.defaults?.widgetTitle || {};
 
-/**
- * Every arrow setting in one place: where the arrows sit (carousel only),
- * their colours and their corners. Carousel and stacked both draw them.
- *
- * @param {Object}   props        Props.
- * @param {Object}   props.styles The widget styles.
- * @param {Function} props.set    Style setter.
- * @return {Object} The section.
- */
-const ArrowsSection = ( { styles, set } ) => (
-	<PanelSection title={ __( 'Arrows', 'productreels' ) }>
-		{ styles.template === 'carousel' && (
-			<Field label={ __( 'Position', 'productreels' ) }>
-				<Segmented
-					block
-					label={ __( 'Arrow position', 'productreels' ) }
-					value={ styles.carouselBtnPosition }
-					onChange={ ( value ) =>
-						set( 'carouselBtnPosition', value )
-					}
-					options={ [
-						{
-							value: 'outside',
-							label: __( 'Outside', 'productreels' ),
-						},
-						{
-							value: 'inside',
-							label: __( 'Inside', 'productreels' ),
-						},
-					] }
-				/>
-			</Field>
-		) }
-		<Field label={ __( 'Colours', 'productreels' ) }>
-			<div className="pr-fieldgrid">
-				<StyleColor
-					label={ __( 'Background', 'productreels' ) }
-					path="carouselBtnBgColor"
-					styles={ styles }
-					set={ set }
-				/>
-				<StyleColor
-					label={ __( 'Icon', 'productreels' ) }
-					path="carouselBtnIconColor"
-					styles={ styles }
-					set={ set }
-				/>
-			</div>
-		</Field>
-		<Field label={ __( 'Colours on hover', 'productreels' ) }>
-			<div className="pr-fieldgrid">
-				<StyleColor
-					label={ __( 'Background', 'productreels' ) }
-					path="carouselBtnHoverBgColor"
-					styles={ styles }
-					set={ set }
-				/>
-				<StyleColor
-					label={ __( 'Icon', 'productreels' ) }
-					path="carouselBtnHoverIconColor"
-					styles={ styles }
-					set={ set }
-				/>
-			</div>
-		</Field>
-		<RangeField
-			label={ __( 'Corner radius', 'productreels' ) }
-			min={ 0 }
-			max={ 100 }
-			value={ styles.carouselBtnBorderRadius }
-			onChange={ ( value ) => set( 'carouselBtnBorderRadius', value ) }
-		/>
-	</PanelSection>
-);
+// What only one layout has.
+const Own = ( { styles, fields, set } ) => {
+	const { toggle, range, pick, select } = fields;
 
-const StackSection = ( { stacked, set } ) => (
-	<PanelSection title={ __( 'Stack', 'productreels' ) }>
-		<RangeField
-			label={ __( 'Cards in the deck', 'productreels' ) }
-			help={ __( 'How many cards show at once.', 'productreels' ) }
-			min={ 2 }
-			max={ 5 }
-			unit=""
-			value={ stacked.depth }
-			onChange={ ( value ) => set( 'stacked.depth', value ) }
-		/>
-		<RangeField
-			label={ __( 'Offset', 'productreels' ) }
-			help={ __( 'How far each card behind peeks out.', 'productreels' ) }
-			min={ 0 }
-			max={ 80 }
-			value={ stacked.offset }
-			onChange={ ( value ) => set( 'stacked.offset', value ) }
-		/>
-		<RangeField
-			label={ __( 'Scale', 'productreels' ) }
-			help={ __(
-				'How much smaller each card behind is.',
-				'productreels'
-			) }
-			min={ 0.5 }
-			max={ 1 }
-			step={ 0.01 }
-			unit=""
-			value={ stacked.scale }
-			onChange={ ( value ) => set( 'stacked.scale', value ) }
-		/>
-	</PanelSection>
-);
-
-const LayoutOptions = ( { styles, set } ) => {
-	const { marquee, stacked, popup } = styles;
-
-	switch ( styles.template ) {
-		case 'carousel':
-			return <ArrowsSection styles={ styles } set={ set } />;
-
-		case 'marquee':
-			return (
-				<PanelSection title={ __( 'Marquee', 'productreels' ) }>
-					<RangeField
-						label={ __( 'Speed', 'productreels' ) }
-						min={ 5 }
-						max={ 200 }
-						unit="px/s"
-						value={ marquee.speed }
-						onChange={ ( value ) => set( 'marquee.speed', value ) }
-					/>
-					<Field label={ __( 'Direction', 'productreels' ) }>
-						<Segmented
-							block
-							label={ __( 'Direction', 'productreels' ) }
-							value={ marquee.direction }
-							onChange={ ( value ) =>
-								set( 'marquee.direction', value )
-							}
-							options={ [
-								{
-									value: 'left',
-									label: __( 'Left', 'productreels' ),
-								},
-								{
-									value: 'right',
-									label: __( 'Right', 'productreels' ),
-								},
-							] }
-						/>
-					</Field>
-					<Toggle
-						label={ __( 'Pause on hover', 'productreels' ) }
-						description={ __(
-							'Stops the marquee while a pointer is over it.',
-							'productreels'
-						) }
-						checked={ !! marquee.pauseOnHover }
-						onChange={ ( value ) =>
-							set( 'marquee.pauseOnHover', value )
-						}
-					/>
-				</PanelSection>
-			);
-
-		case 'stacked':
-			return (
-				<>
-					<StackSection stacked={ stacked } set={ set } />
-					<ArrowsSection styles={ styles } set={ set } />
-				</>
-			);
-
-		case 'popup':
-			return (
-				<PanelSection title={ __( 'Popup', 'productreels' ) }>
-					<Field label={ __( 'Trigger', 'productreels' ) }>
-						<Segmented
-							block
-							label={ __( 'Trigger', 'productreels' ) }
-							value={ popup.trigger }
-							onChange={ ( value ) =>
-								set( 'popup.trigger', value )
-							}
-							options={ [
-								{
-									value: 'load',
-									label: __( 'On page load', 'productreels' ),
-								},
-								{
-									value: 'delay',
-									label: __(
-										'After a delay',
-										'productreels'
-									),
-								},
-								{
-									value: 'scroll',
-									label: __(
-										'After scrolling',
-										'productreels'
-									),
-								},
-							] }
-						/>
-					</Field>
-					{ popup.trigger === 'delay' && (
-						<RangeField
-							label={ __( 'Delay', 'productreels' ) }
-							min={ 0 }
-							max={ 60 }
-							unit="s"
-							value={ popup.delaySeconds }
-							onChange={ ( value ) =>
-								set( 'popup.delaySeconds', value )
-							}
-						/>
-					) }
-					{ popup.trigger === 'scroll' && (
-						<RangeField
-							label={ __( 'Scroll distance', 'productreels' ) }
-							help={ __(
-								'How far down the page, as a share of its height.',
-								'productreels'
-							) }
-							min={ 0 }
-							max={ 100 }
-							unit="%"
-							value={ popup.scrollPercent }
-							onChange={ ( value ) =>
-								set( 'popup.scrollPercent', value )
-							}
-						/>
-					) }
-					<Field label={ __( 'Corner', 'productreels' ) }>
-						<div className="pr-corners">
-							<Segmented
-								block
-								label={ __( 'Corner', 'productreels' ) }
-								value={ popup.position }
-								onChange={ ( value ) =>
-									set( 'popup.position', value )
-								}
-								options={ [
-									{
-										value: 'top-left',
-										label: __( 'Top left', 'productreels' ),
-									},
-									{
-										value: 'top-right',
-										label: __(
-											'Top right',
-											'productreels'
-										),
-									},
-									{
-										value: 'bottom-left',
-										label: __(
-											'Bottom left',
-											'productreels'
-										),
-									},
-									{
-										value: 'bottom-right',
-										label: __(
-											'Bottom right',
-											'productreels'
-										),
-									},
-								] }
-							/>
-						</div>
-					</Field>
-					<Toggle
-						label={ __( 'Show on mobile', 'productreels' ) }
-						description={ __(
-							'Phones get the popup too.',
-							'productreels'
-						) }
-						checked={ !! popup.showOnMobile }
-						onChange={ ( value ) =>
-							set( 'popup.showOnMobile', value )
-						}
-					/>
-					<SelectField
-						label={ __( 'Show again', 'productreels' ) }
-						help={ __(
-							'When a visitor who closed it sees it again.',
-							'productreels'
-						) }
-						value={ popup.dismissFor || 'session' }
-						onChange={ ( value ) =>
-							set( 'popup.dismissFor', value )
-						}
-						options={ [
-							{
-								value: 'page',
-								label: __( 'Next page', 'productreels' ),
-							},
-							{
-								value: 'session',
-								label: __( 'Next visit', 'productreels' ),
-							},
-							{
-								value: 'day',
-								label: __( 'After 1 day', 'productreels' ),
-							},
-							{
-								value: 'week',
-								label: __( 'After 7 days', 'productreels' ),
-							},
-							{
-								value: 'month',
-								label: __( 'After 30 days', 'productreels' ),
-							},
-						] }
-					/>
-				</PanelSection>
-			);
-
-		default:
-			return null;
-	}
-};
-
-const TitleSection = ( { styles, set } ) => {
-	const title = styles.widgetTitle;
-	const defaults = { ...TITLE_FALLBACK, ...boot.defaults?.widgetTitle };
-	const hidden = title.alignment === 'hidden';
-	const isDefault = TITLE_KEYS.every(
-		( key ) => title[ key ] === defaults[ key ]
-	);
-
-	return (
-		<PanelSection
-			title={ __( 'Heading', 'productreels' ) }
-			aside={
-				! isDefault && (
-					<Button
-						variant="ghost"
-						size="sm"
-						icon="undo"
-						onClick={ () =>
-							set(
-								Object.fromEntries(
-									TITLE_KEYS.map( ( key ) => [
-										`widgetTitle.${ key }`,
-										defaults[ key ],
-									] )
-								)
-							)
-						}
-					>
-						{ __( 'Reset', 'productreels' ) }
-					</Button>
-				)
-			}
-		>
-			<Field
-				label={ __( 'Position', 'productreels' ) }
-				help={ __(
-					'Shows the widget’s name as a heading above the reels.',
-					'productreels'
+	if ( styles.template === 'marquee' ) {
+		return (
+			<Group id="marquee" title={ __( 'Marquee', 'productreels' ) }>
+				{ range( 'marquee.speed', __( 'Speed', 'productreels' ), {
+					min: 5,
+					max: 200,
+					help: __(
+						'How far the row moves each second.',
+						'productreels'
+					),
+				} ) }
+				{ pick(
+					'marquee.direction',
+					__( 'Direction', 'productreels' ),
+					[
+						[ 'left', __( 'Left', 'productreels' ) ],
+						[ 'right', __( 'Right', 'productreels' ) ],
+					]
 				) }
-			>
-				<Segmented
-					block
-					label={ __( 'Heading position', 'productreels' ) }
-					value={ title.alignment }
-					onChange={ ( value ) =>
-						set( 'widgetTitle.alignment', value )
+				{ toggle(
+					'marquee.pauseOnHover',
+					__( 'Pause on hover', 'productreels' ),
+					__(
+						'Stops when the mouse is over it, so shoppers can catch the reel they want.',
+						'productreels'
+					)
+				) }
+			</Group>
+		);
+	}
+
+	if ( styles.template === 'stacked' ) {
+		return (
+			<Group id="stacked" title={ __( 'Stack', 'productreels' ) }>
+				{ range(
+					'stacked.depth',
+					__( 'Cards in the deck', 'productreels' ),
+					{
+						min: 2,
+						max: 5,
+						unit: '',
+						help: __(
+							'How many cards show at once.',
+							'productreels'
+						),
 					}
-					options={ [
-						...ALIGNMENTS,
+				) }
+				{ range( 'stacked.offset', __( 'Offset', 'productreels' ), {
+					min: 0,
+					max: 80,
+					help: __(
+						'How far each card behind peeks out.',
+						'productreels'
+					),
+				} ) }
+				{ range( 'stacked.scale', __( 'Scale', 'productreels' ), {
+					min: 0.5,
+					max: 1,
+					step: 0.01,
+					unit: '',
+					help: __(
+						'Size of the cards behind. 1 is the same size as the front card.',
+						'productreels'
+					),
+				} ) }
+			</Group>
+		);
+	}
+
+	if ( styles.template === 'popup' ) {
+		const { trigger } = styles.popup;
+
+		return (
+			<Group id="popup" title={ __( 'Popup', 'productreels' ) }>
+				{ select(
+					'popup.trigger',
+					__( 'When it shows', 'productreels' ),
+					[
+						[ 'load', __( 'On page load', 'productreels' ) ],
+						[
+							'delay',
+							__( 'After a few seconds', 'productreels' ),
+						],
+						[
+							'scroll',
+							__( 'After some scrolling', 'productreels' ),
+						],
+					]
+				) }
+				{ trigger === 'delay' &&
+					range(
+						'popup.delaySeconds',
+						__( 'Delay', 'productreels' ),
 						{
-							value: 'hidden',
-							label: __( 'Hidden', 'productreels' ),
-						},
-					] }
-				/>
-			</Field>
-			{ ! hidden && (
-				<>
-					<RangeField
-						label={ __( 'Size', 'productreels' ) }
-						min={ 8 }
-						max={ 96 }
-						value={ title.fontSize }
-						onChange={ ( value ) =>
-							set( 'widgetTitle.fontSize', value )
+							min: 0,
+							max: 60,
+							unit: __( 'sec', 'productreels' ),
 						}
-					/>
-					<StyleColor
-						label={ __( 'Colour', 'productreels' ) }
-						path="widgetTitle.color"
-						styles={ styles }
-						set={ set }
-					/>
-					<RangeField
-						label={ __( 'Space above', 'productreels' ) }
-						min={ 0 }
-						max={ 160 }
-						value={ title.spacingTop }
-						onChange={ ( value ) =>
-							set( 'widgetTitle.spacingTop', value )
+					) }
+				{ trigger === 'scroll' &&
+					range(
+						'popup.scrollPercent',
+						__( 'Scroll distance', 'productreels' ),
+						{
+							min: 0,
+							max: 100,
+							unit: '%',
+							help: __(
+								'How far down the page a shopper goes first.',
+								'productreels'
+							),
 						}
+					) }
+				<Pick
+					label={ __( 'Corner', 'productreels' ) }
+					value={ styles.popup.position }
+					onChange={ ( value ) => set( 'popup.position', value ) }
+				>
+					<SegmentIcon
+						value="top-left"
+						icon={ cornerTopLeft }
+						label={ __( 'Top left', 'productreels' ) }
 					/>
-					<RangeField
-						label={ __( 'Space below', 'productreels' ) }
-						min={ 0 }
-						max={ 160 }
-						value={ title.spacingBottom }
-						onChange={ ( value ) =>
-							set( 'widgetTitle.spacingBottom', value )
-						}
+					<SegmentIcon
+						value="top-right"
+						icon={ cornerTopRight }
+						label={ __( 'Top right', 'productreels' ) }
 					/>
-				</>
-			) }
-		</PanelSection>
-	);
+					<SegmentIcon
+						value="bottom-left"
+						icon={ cornerBottomLeft }
+						label={ __( 'Bottom left', 'productreels' ) }
+					/>
+					<SegmentIcon
+						value="bottom-right"
+						icon={ cornerBottomRight }
+						label={ __( 'Bottom right', 'productreels' ) }
+					/>
+				</Pick>
+				{ select(
+					'popup.dismissFor',
+					__( 'Show again', 'productreels' ),
+					[
+						[ 'page', __( 'Next page', 'productreels' ) ],
+						[ 'session', __( 'Next visit', 'productreels' ) ],
+						[ 'day', __( 'After 1 day', 'productreels' ) ],
+						[ 'week', __( 'After 7 days', 'productreels' ) ],
+						[ 'month', __( 'After 30 days', 'productreels' ) ],
+					],
+					__( 'After a shopper closes it.', 'productreels' )
+				) }
+				{ toggle(
+					'popup.showOnMobile',
+					__( 'Show on phones', 'productreels' )
+				) }
+			</Group>
+		);
+	}
+
+	return null;
 };
 
-export const LayoutStep = ( { styles, set, device } ) => {
-	// Marquee runs edge to edge and popup is pinned to a corner; neither has
-	// anything to align (as in 1.0.0).
-	const alignable =
-		styles.template !== 'marquee' && styles.template !== 'popup';
+export const LayoutStep = ( { styles, set, fields, device } ) => {
+	const { range, pick, colour } = fields;
+	const { template } = styles;
+	const title = styles.widgetTitle;
+	const start = headingDefaults();
+	const changed = HEADING.some( ( key ) => title[ key ] !== start[ key ] );
+	const sides = [
+		[ 'left', __( 'Left', 'productreels' ) ],
+		[ 'center', __( 'Centre', 'productreels' ) ],
+		[ 'right', __( 'Right', 'productreels' ) ],
+	];
+	const perScreen = ( kind, label, min, max ) => (
+		<Scale
+			label={ label }
+			value={ read( styles, RESPONSIVE[ kind ][ device ] ) }
+			min={ min }
+			max={ max }
+			onChange={ ( value ) => set( RESPONSIVE[ kind ][ device ], value ) }
+		/>
+	);
 
 	return (
 		<>
-			<PanelSection>
-				<TemplatePicker
-					value={ styles.template }
-					onChange={ ( value ) => set( 'template', value ) }
+			<Section>
+				<Layouts
+					value={ template }
+					onChange={ ( id ) => set( 'template', id ) }
 				/>
-			</PanelSection>
+				{ pick( 'shape', __( 'Shape', 'productreels' ), shapes(), {
+					inline: true,
+				} ) }
+			</Section>
 
-			<PanelSection title={ __( 'Shape', 'productreels' ) }>
-				<Segmented
-					block
-					label={ __( 'Shape', 'productreels' ) }
-					value={ styles.shape }
-					onChange={ ( value ) => set( 'shape', value ) }
-					options={ SHAPES }
-				/>
-			</PanelSection>
+			<Groups id="layout">
+				<Own styles={ styles } fields={ fields } set={ set } />
 
-			<PanelSection
-				title={ __( 'Size and spacing', 'productreels' ) }
-				aside={ <DeviceNote device={ device } /> }
-			>
-				<RangeField
-					label={ __( 'Reel width', 'productreels' ) }
-					min={ 80 }
-					max={ 400 }
-					value={ styles[ RESPONSIVE.size[ device ] ] }
-					onChange={ ( value ) =>
-						set( RESPONSIVE.size[ device ], value )
-					}
-				/>
-				<RangeField
-					label={ __( 'Gap', 'productreels' ) }
-					min={ 0 }
-					max={ 64 }
-					value={ styles[ RESPONSIVE.gap[ device ] ] }
-					onChange={ ( value ) =>
-						set( RESPONSIVE.gap[ device ], value )
-					}
-				/>
-				<RangeField
-					label={ __( 'Space above and below', 'productreels' ) }
-					help={ __( 'The same on every device.', 'productreels' ) }
-					min={ 0 }
-					max={ 120 }
-					value={ styles.topBottomSpacing }
-					onChange={ ( value ) => set( 'topBottomSpacing', value ) }
-				/>
-				{ alignable && (
-					<Field
-						label={ __( 'Alignment', 'productreels' ) }
-						help={ __(
-							'Where the reels sit when they don’t fill the width. The same on every device.',
+				<Group
+					id="size"
+					title={ __( 'Size and spacing', 'productreels' ) }
+					icon={ deviceIcon( device ) }
+				>
+					{ perScreen(
+						'size',
+						__( 'Reel width', 'productreels' ),
+						80,
+						400
+					) }
+					{ template !== 'popup' &&
+						template !== 'stacked' &&
+						perScreen( 'gap', __( 'Gap', 'productreels' ), 0, 64 ) }
+					<Text variant="muted" lineHeight="1.45">
+						{ __(
+							'Each device keeps its own size. Change the device above the preview.',
 							'productreels'
 						) }
-					>
-						<Segmented
-							block
-							label={ __( 'Alignment', 'productreels' ) }
-							value={ styles.alignment }
-							onChange={ ( value ) => set( 'alignment', value ) }
-							options={ ALIGNMENTS }
-						/>
-					</Field>
+					</Text>
+					{ range(
+						'topBottomSpacing',
+						__( 'Space above and below', 'productreels' ),
+						{
+							min: 0,
+							max: 120,
+							help: __(
+								'The same on every device.',
+								'productreels'
+							),
+						}
+					) }
+					{ template !== 'marquee' &&
+						template !== 'popup' &&
+						pick(
+							'alignment',
+							__( 'Alignment', 'productreels' ),
+							sides,
+							{
+								help: __(
+									'Where the reels sit when they don’t fill the width.',
+									'productreels'
+								),
+							}
+						) }
+				</Group>
+
+				{ ( template === 'carousel' || template === 'stacked' ) && (
+					<Group id="arrows" title={ __( 'Arrows', 'productreels' ) }>
+						{ template === 'carousel' &&
+							pick(
+								'carouselBtnPosition',
+								__( 'Position', 'productreels' ),
+								[
+									[
+										'outside',
+										__( 'Outside', 'productreels' ),
+									],
+									[
+										'inside',
+										__( 'Inside', 'productreels' ),
+									],
+								]
+							) }
+						<Pair>
+							{ colour(
+								'carouselBtnBgColor',
+								__( 'Background', 'productreels' )
+							) }
+							{ colour(
+								'carouselBtnIconColor',
+								__( 'Icon', 'productreels' )
+							) }
+							{ colour(
+								'carouselBtnHoverBgColor',
+								__( 'Background on hover', 'productreels' )
+							) }
+							{ colour(
+								'carouselBtnHoverIconColor',
+								__( 'Icon on hover', 'productreels' )
+							) }
+						</Pair>
+						{ range(
+							'carouselBtnBorderRadius',
+							__( 'Corner radius', 'productreels' ),
+							{ min: 0, max: 100 }
+						) }
+					</Group>
 				) }
-			</PanelSection>
 
-			<LayoutOptions styles={ styles } set={ set } />
-
-			<TitleSection styles={ styles } set={ set } />
+				<Group id="heading" title={ __( 'Heading', 'productreels' ) }>
+					{ pick(
+						'widgetTitle.alignment',
+						__( 'Position', 'productreels' ),
+						[
+							...sides,
+							[ 'hidden', __( 'Hidden', 'productreels' ) ],
+						],
+						{
+							help: __(
+								'Shows the widget’s name above the reels.',
+								'productreels'
+							),
+						}
+					) }
+					{ title.alignment !== 'hidden' && (
+						<>
+							{ range(
+								'widgetTitle.fontSize',
+								__( 'Size', 'productreels' ),
+								{ min: 8, max: 96 }
+							) }
+							<Pair>
+								{ colour(
+									'widgetTitle.color',
+									__( 'Colour', 'productreels' )
+								) }
+							</Pair>
+							{ range(
+								'widgetTitle.spacingTop',
+								__( 'Space above', 'productreels' ),
+								{ min: 0, max: 160 }
+							) }
+							{ range(
+								'widgetTitle.spacingBottom',
+								__( 'Space below', 'productreels' ),
+								{ min: 0, max: 160 }
+							) }
+						</>
+					) }
+					{ changed && (
+						<Flex justify="flex-start">
+							<Button
+								variant="minimal"
+								size="small"
+								onClick={ () =>
+									set(
+										Object.fromEntries(
+											HEADING.map( ( key ) => [
+												`widgetTitle.${ key }`,
+												start[ key ],
+											] )
+										)
+									)
+								}
+							>
+								<Button.Icon icon={ undo } />
+								{ __( 'Reset', 'productreels' ) }
+							</Button>
+						</Flex>
+					) }
+				</Group>
+			</Groups>
 		</>
 	);
 };

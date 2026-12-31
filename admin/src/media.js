@@ -181,8 +181,9 @@ export const libraryFile = ( item ) => ( {
  * @param {Function} onPicked Receives `{ items, rejected }`: the chosen video
  *                            attachments (each `{ file, size }`) and the
  *                            names of anything else that was chosen.
+ * @param {Function} onClose  Called when the frame closes, chosen or not.
  */
-export const openVideoFrame = ( onPicked ) => {
+export const openVideoFrame = ( onPicked, onClose = () => {} ) => {
 	const frame = window.wp.media( {
 		title: __( 'Choose videos', 'productreels' ),
 		library: { type: 'video' },
@@ -207,6 +208,9 @@ export const openVideoFrame = ( onPicked ) => {
 		} );
 	} );
 
+	// WordPress starts on its upload tab; the dialog has an upload of its own.
+	frame.on( 'open', () => frame.content.mode( 'browse' ) );
+	frame.on( 'close', onClose );
 	frame.open();
 };
 
@@ -214,8 +218,9 @@ export const openVideoFrame = ( onPicked ) => {
  * Open the media frame for one image, used as the cover.
  *
  * @param {Function} onPicked Receives the image URL.
+ * @param {Function} onClose  Called when the frame closes, chosen or not.
  */
-export const openImageFrame = ( onPicked ) => {
+export const openImageFrame = ( onPicked, onClose = () => {} ) => {
 	const frame = window.wp.media( {
 		title: __( 'Choose a cover image', 'productreels' ),
 		library: { type: 'image' },
@@ -227,6 +232,7 @@ export const openImageFrame = ( onPicked ) => {
 		onPicked( frame.state().get( 'selection' ).first().toJSON().url );
 	} );
 
+	frame.on( 'close', onClose );
 	frame.open();
 };
 

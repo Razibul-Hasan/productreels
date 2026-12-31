@@ -1,38 +1,32 @@
 /**
- * Advanced step: lazy loading and a class for the merchant's own CSS.
+ * Advanced step: when videos load, and a class for a developer's own CSS.
  */
 
 import { __ } from '@wordpress/i18n';
-import { PanelSection, TextField, Toggle } from '../../components/pr';
+import { Section } from './fields';
 
-export const AdvancedStep = ( { styles, set } ) => (
+export const AdvancedStep = ( { fields } ) => (
 	<>
-		<PanelSection title={ __( 'Loading', 'productreels' ) }>
-			<Toggle
-				label={ __( 'Lazy load videos', 'productreels' ) }
-				description={ __(
-					'Loads each video only when it scrolls into view. Keeps pages fast.',
+		<Section title={ __( 'Loading', 'productreels' ) }>
+			{ fields.toggle(
+				'lazyLoad',
+				__( 'Lazy load videos', 'productreels' ),
+				__(
+					'Loads a video only when it’s needed, so your pages stay fast. We suggest leaving this on.',
 					'productreels'
-				) }
-				checked={ !! styles.lazyLoad }
-				onChange={ ( value ) => set( 'lazyLoad', value ) }
-			/>
-		</PanelSection>
-		<PanelSection title={ __( 'Custom CSS', 'productreels' ) }>
-			<TextField
-				label={ __( 'CSS class', 'productreels' ) }
-				help={ __(
-					'Added to the widget’s wrapper, for your own CSS. Separate several with spaces.',
+				)
+			) }
+		</Section>
+		<Section title={ __( 'Custom CSS', 'productreels' ) }>
+			{ fields.text( 'customClass', __( 'CSS class', 'productreels' ), {
+				help: __(
+					'Only for developers. Put a space between two classes.',
 					'productreels'
-				) }
-				placeholder="my-reels"
-				spellCheck={ false }
-				autoComplete="off"
-				value={ styles.customClass || '' }
-				onChange={ ( event ) =>
-					set( 'customClass', event.target.value )
-				}
-			/>
-		</PanelSection>
+				),
+				placeholder: 'my-reels',
+				spellCheck: false,
+				autoComplete: 'off',
+			} ) }
+		</Section>
 	</>
 );

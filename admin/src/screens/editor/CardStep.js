@@ -1,45 +1,18 @@
 /**
- * Product card step: how tagged products appear, on the reel and in the
- * player.
+ * Product card step: how a tagged product looks, and how shoppers buy it.
  *
- * Add to cart and Direct Checkout are one buy button or the other, as in
- * 1.0.0, so they are one choice here: None, Add to cart or Buy now. It still
- * writes 1.0.0's two keys (`showAddToCart`, `directCheckout`), never both on.
- * A stored widget with both on reads as Buy now, which is what the storefront
- * shows for it.
- *
- * On a modern card the buy button is a round icon or a pill with its text;
- * a classic card always shows the text, so the choice is offered for modern
- * cards only.
+ * Add to cart and Buy now are one button or the other, so they are one
+ * choice here. It still writes the two keys the storefront reads, never both
+ * on; a stored widget with both on reads as Buy now, which is what the
+ * storefront shows for it.
  */
 
 import { __ } from '@wordpress/i18n';
-import {
-	Field,
-	OptionCards,
-	PanelSection,
-	Segmented,
-	TextField,
-	Toggle,
-} from '../../components/pr';
+import { boot } from '../../api';
+import { Pick } from '../../ui/kit';
+import { Diagram, TallChoice } from '../../ui/pictures';
+import { Group, Groups, Pair } from './fields';
 
-const CardArt = ( { kind } ) => (
-	<span className={ `pr-cardart pr-cardart--${ kind }` }>
-		<span className="pr-cardart__img" />
-		<span className="pr-cardart__lines">
-			<span />
-			<span />
-		</span>
-		<span className="pr-cardart__btn" />
-	</span>
-);
-
-/**
- * Which buy button the stored keys describe.
- *
- * @param {Object} styles The widget styles.
- * @return {string} none, cart or checkout.
- */
 const buyMode = ( styles ) => {
 	if ( styles.directCheckout ) {
 		return 'checkout';
@@ -48,170 +21,135 @@ const buyMode = ( styles ) => {
 	return styles.showAddToCart ? 'cart' : 'none';
 };
 
-const BUY_HELP = {
-	none: __(
-		'The card shows the product without a buy button.',
-		'productreels'
-	),
-	cart: __( 'Adds the product to the shopper’s cart.', 'productreels' ),
-	checkout: __(
-		'Adds the product and goes straight to checkout.',
-		'productreels'
-	),
+const buyHelp = ( mode, classic ) => {
+	if ( mode === 'cart' ) {
+		return __(
+			'Adds the product to the shopper’s cart. They keep watching.',
+			'productreels'
+		);
+	}
+
+	if ( mode === 'checkout' ) {
+		return __( 'Goes straight to the checkout.', 'productreels' );
+	}
+
+	return classic
+		? __(
+				'Shoppers tap the card to see the product beside the video.',
+				'productreels'
+			)
+		: __(
+				'Shoppers tap the card to open the product’s page.',
+				'productreels'
+			);
 };
 
-export const CardStep = ( { styles, set } ) => {
+export const CardStep = ( { styles, set, fields } ) => {
+	const { toggle, pick, text } = fields;
 	const mode = buyMode( styles );
+	const classic = styles.productCardStyle === 'classic';
+	const words = mode === 'cart' ? 'addToCartText' : 'directCheckoutText';
+	const cards = [
+		[
+			'modern',
+			__( 'Modern', 'productreels' ),
+			__( 'A compact row on the video', 'productreels' ),
+		],
+		[
+			'classic',
+			__( 'Classic', 'productreels' ),
+			__( 'Opens the product beside the video', 'productreels' ),
+		],
+	];
 
 	return (
-		<>
-			<PanelSection title={ __( 'Card style', 'productreels' ) }>
-				<OptionCards
-					variant="tile"
-					className="pr-cardstyles"
-					label={ __( 'Product card style', 'productreels' ) }
-					value={ styles.productCardStyle }
-					onChange={ ( value ) => set( 'productCardStyle', value ) }
+		<Groups id="card" first="card">
+			<Group id="card" title={ __( 'Card style', 'productreels' ) }>
+				<Pair>
+					{ cards.map( ( [ id, title, line ] ) => {
+						const on = ( id === 'classic' ) === classic;
+
+						return (
+							<TallChoice
+								key={ id }
+								on={ on }
+								art={ <Diagram kind={ id } on={ on } tick /> }
+								title={ title }
+								text={ line }
+								onClick={ () => set( 'productCardStyle', id ) }
+							/>
+						);
+					} ) }
+				</Pair>
+			</Group>
+
+			<Group id="buy" title={ __( 'Buy button', 'productreels' ) }>
+				<Pick
+					label={ __( 'What it does', 'productreels' ) }
+					help={ buyHelp( mode, classic ) }
+					value={ mode }
+					onChange={ ( value ) =>
+						set( {
+							showAddToCart: value === 'cart',
+							directCheckout: value === 'checkout',
+						} )
+					}
 					options={ [
-						{
-							value: 'modern',
-							label: __( 'Modern', 'productreels' ),
-							desc: __( 'A compact row', 'productreels' ),
-							art: <CardArt kind="modern" />,
-						},
-						{
-							value: 'classic',
-							label: __( 'Classic', 'productreels' ),
-							desc: __(
-								'Opens a product panel beside the reel',
-								'productreels'
-							),
-							art: <CardArt kind="classic" />,
-						},
+						[ 'none', __( 'None', 'productreels' ) ],
+						[ 'cart', __( 'Add to cart', 'productreels' ) ],
+						[ 'checkout', __( 'Buy now', 'productreels' ) ],
 					] }
 				/>
-			</PanelSection>
-
-			<PanelSection title={ __( 'Buy button', 'productreels' ) }>
-				<Field
-					label={ __( 'What it does', 'productreels' ) }
-					help={ BUY_HELP[ mode ] }
-				>
-					<Segmented
-						block
-						label={ __( 'Buy button', 'productreels' ) }
-						value={ mode }
-						onChange={ ( value ) =>
-							set( {
-								showAddToCart: value === 'cart',
-								directCheckout: value === 'checkout',
-							} )
-						}
-						options={ [
-							{
-								value: 'none',
-								label: __( 'None', 'productreels' ),
-							},
-							{
-								value: 'cart',
-								label: __( 'Add to cart', 'productreels' ),
-							},
-							{
-								value: 'checkout',
-								label: __( 'Buy now', 'productreels' ),
-							},
-						] }
-					/>
-				</Field>
-				{ mode === 'cart' && (
-					<>
-						<Toggle
-							label={ __(
-								'Go to cart page after adding',
-								'productreels'
-							) }
-							description={
-								styles.cartRedirect
-									? __(
-											'On: the cart page opens right after the product is added.',
-											'productreels'
-										)
-									: __(
-											'Off: shoppers keep watching and get a “View cart” link.',
-											'productreels'
-										)
-							}
-							checked={ !! styles.cartRedirect }
-							onChange={ ( value ) =>
-								set( 'cartRedirect', value )
-							}
-						/>
-						<TextField
-							label={ __( 'Button text', 'productreels' ) }
-							value={ styles.addToCartText }
-							onChange={ ( event ) =>
-								set( 'addToCartText', event.target.value )
-							}
-						/>
-					</>
-				) }
-				{ mode === 'checkout' && (
-					<TextField
-						label={ __( 'Button text', 'productreels' ) }
-						value={ styles.directCheckoutText }
-						onChange={ ( event ) =>
-							set( 'directCheckoutText', event.target.value )
-						}
-					/>
-				) }
-				{ styles.productCardStyle !== 'classic' && mode !== 'none' && (
-					<Field
-						label={ __( 'Button look', 'productreels' ) }
-						help={
-							styles.buyButtonDisplay === 'text'
-								? __(
-										'A button with its text, next to the price.',
-										'productreels'
-									)
-								: __(
-										'A round icon button. Screen readers still hear its text.',
-										'productreels'
-									)
-						}
-					>
-						<Segmented
-							block
-							label={ __( 'Button look', 'productreels' ) }
-							value={ styles.buyButtonDisplay || 'icon' }
-							onChange={ ( value ) =>
-								set( 'buyButtonDisplay', value )
-							}
-							options={ [
-								{
-									value: 'icon',
-									label: __( 'Icon', 'productreels' ),
-								},
-								{
-									value: 'text',
-									label: __( 'Text', 'productreels' ),
-								},
-							] }
-						/>
-					</Field>
-				) }
-			</PanelSection>
-
-			<PanelSection title={ __( 'Details', 'productreels' ) }>
-				<Toggle
-					label={ __( 'Show ratings', 'productreels' ) }
-					description={ __(
-						'Stars from the product’s reviews.',
-						'productreels'
+				{ mode === 'cart' &&
+					toggle(
+						'cartRedirect',
+						__(
+							'Go to the cart page after adding',
+							'productreels'
+						),
+						styles.cartRedirect
+							? __(
+									'The shopper leaves the video and sees the cart.',
+									'productreels'
+								)
+							: __(
+									'Off: the button turns into a “View cart” link.',
+									'productreels'
+								)
 					) }
-					checked={ !! styles.showRatings }
-					onChange={ ( value ) => set( 'showRatings', value ) }
-				/>
-			</PanelSection>
-		</>
+				{ mode !== 'none' &&
+					text( words, __( 'Button text', 'productreels' ), {
+						maxLength: 60,
+						// An empty button says nothing: the usual words come back.
+						onBlur: () => {
+							if ( ! ( styles[ words ] || '' ).trim() ) {
+								set( words, boot.defaults?.[ words ] || '' );
+							}
+						},
+					} ) }
+				{ mode !== 'none' &&
+					! classic &&
+					pick(
+						'buyButtonDisplay',
+						__( 'Button look', 'productreels' ),
+						[
+							[ 'icon', __( 'Icon', 'productreels' ) ],
+							[ 'text', __( 'Text', 'productreels' ) ],
+						],
+						{ value: styles.buyButtonDisplay || 'icon' }
+					) }
+			</Group>
+
+			<Group id="details" title={ __( 'Details', 'productreels' ) }>
+				{ toggle(
+					'showRatings',
+					__( 'Show ratings', 'productreels' ),
+					__(
+						'Products without reviews show no stars.',
+						'productreels'
+					)
+				) }
+			</Group>
+		</Groups>
 	);
 };

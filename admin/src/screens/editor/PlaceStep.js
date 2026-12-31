@@ -1,284 +1,305 @@
 /**
- * Place it: put this widget on a page.
+ * Place it: put this widget on the store.
  *
- * The shortcode, then how to add the widget with the block editor, Elementor
- * and WPBakery (small pictures of their ProductReels placeholders, drawn with
- * the same pr-builder pieces, not images), then the single-reel shortcode.
- * Before the first save there is nothing to place yet, so the step says so.
- *
- * With WooCommerce, "Product pages" comes first: show the widget on every
- * product page at a chosen spot, with no shortcode at all. It is a setting
- * like any other, so it is there before the first save too.
+ * Product pages come first: one switch, no shortcode. Then the shortcode,
+ * how to add the widget in a page builder, and one reel on its own. Before
+ * the first save there is no shortcode yet, so the step says so.
  */
 
-import { createInterpolateElement } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
-import { Icon } from '@shared/Icon';
+import { useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { boot } from '../../api';
+import { copyText } from '../../ui/copy-text';
+import { Chip, Pick, Say } from '../../ui/kit';
+import { Marker } from '../../ui/pictures';
+import { useToasts } from '../../ui/toasts';
 import {
 	Button,
-	Notice,
-	PanelSection,
-	ShortcodeChip,
-	Toggle,
-} from '../../components/pr';
-import { SelectField } from './fields';
+	Card,
+	Flex,
+	FlexBlock,
+	FlexItem,
+	Pad,
+	SelectControl,
+	Text,
+	VStack,
+} from '../../ui/wp';
+import { shortcodeOf } from '../widgets/shortcode';
+import { Group, Groups, Section } from './fields';
 
-/**
- * Where on a product page the widget can go, in page order. The values are
- * the keys of Productreels_Product_Pages::POSITIONS.
- *
- * @return {Array<{value:string,label:string}>} The options.
- */
+/** In page order. The keys of Productreels_Product_Pages::POSITIONS. */
 const positions = () => [
-	{
-		value: 'before_product',
-		label: __( 'Above the product', 'productreels' ),
-	},
-	{
-		value: 'after_cart',
-		label: __( 'Under Add to cart', 'productreels' ),
-	},
-	{
-		value: 'before_tabs',
-		label: __( 'Below the product, above the tabs', 'productreels' ),
-	},
-	{
-		value: 'after_tabs',
-		label: __( 'Below the tabs', 'productreels' ),
-	},
-	{
-		value: 'after_product',
-		label: __( 'At the end of the page', 'productreels' ),
-	},
+	[ 'before_product', __( 'Above the product', 'productreels' ) ],
+	[ 'after_cart', __( 'Under Add to cart', 'productreels' ) ],
+	[
+		'before_tabs',
+		__( 'Below the product, above the tabs', 'productreels' ),
+	],
+	[ 'after_tabs', __( 'Below the tabs', 'productreels' ) ],
+	[ 'after_product', __( 'At the end of the page', 'productreels' ) ],
 ];
 
-/**
- * "Show on product pages" and where.
- *
- * @param {Object}   props        Props.
- * @param {Object}   props.styles The widget's styles.
- * @param {Function} props.set    Style setter.
- * @return {Object|null} The section, or nothing without WooCommerce.
- */
-const ProductPagesSection = ( { styles, set } ) => {
-	if ( ! boot.hasWoo ) {
-		return null;
-	}
+const builders = () => ( {
+	block: {
+		label: __( 'Block editor', 'productreels' ),
+		steps: [
+			__( 'Open the page and press the + button.', 'productreels' ),
+			__(
+				'Search for “ProductReels” and add the block.',
+				'productreels'
+			),
+			__( 'Choose this widget from the list.', 'productreels' ),
+		],
+	},
+	elementor: {
+		label: __( 'Elementor', 'productreels' ),
+		steps: [
+			__( 'Open the page with Elementor.', 'productreels' ),
+			__(
+				'Search for “ProductReels” and drag it onto the page.',
+				'productreels'
+			),
+			__( 'Choose this widget from the list.', 'productreels' ),
+		],
+	},
+	wpbakery: {
+		label: __( 'WPBakery', 'productreels' ),
+		steps: [
+			__( 'Open the page and press Add element.', 'productreels' ),
+			__( 'Choose “ProductReels”.', 'productreels' ),
+			__(
+				'Choose this widget from the list, then save.',
+				'productreels'
+			),
+		],
+	},
+} );
 
-	const page = styles.productPage || {};
-	const fromProduct = styles.reelSource === 'product';
+// How to add the widget in one page builder, with a picture of its box.
+const Builder = ( { name } ) => {
+	const [ by, setBy ] = useState( 'block' );
+	const all = builders();
+	const { label, steps } = all[ by ];
 
 	return (
-		<PanelSection title={ __( 'Product pages', 'productreels' ) }>
-			<Toggle
-				label={ __( 'Show on product pages', 'productreels' ) }
-				description={
-					fromProduct
-						? __(
-								'Adds this widget to every product page, showing each product’s own reels.',
-								'productreels'
-							)
-						: __(
-								'Adds this widget to every product page. To show each product’s own reels, choose “Current product’s reels” in the Reels step.',
-								'productreels'
-							)
-				}
-				checked={ !! page.show }
-				onChange={ ( value ) => set( 'productPage.show', value ) }
+		<Group id="builder" title={ __( 'Page builder', 'productreels' ) }>
+			<Pick
+				quiet
+				label={ __( 'Page builder', 'productreels' ) }
+				value={ by }
+				onChange={ setBy }
+				options={ Object.entries( all ).map( ( [ id, builder ] ) => [
+					id,
+					builder.label,
+				] ) }
 			/>
-			{ page.show && (
-				<SelectField
-					label={ __( 'Position', 'productreels' ) }
-					help={ __(
-						'Where it appears on the page. Applies once you save the widget.',
-						'productreels'
-					) }
-					value={ page.position || 'before_tabs' }
-					options={ positions() }
-					onChange={ ( value ) =>
-						set( 'productPage.position', value )
-					}
-				/>
-			) }
-		</PanelSection>
+			<VStack spacing={ 3 }>
+				{ steps.map( ( line, index ) => (
+					<Flex
+						key={ line }
+						justify="flex-start"
+						align="flex-start"
+						gap={ 3 }
+					>
+						<FlexItem>
+							<Marker n={ index + 1 } />
+						</FlexItem>
+						<FlexBlock>
+							<Text lineHeight="28px">{ line }</Text>
+						</FlexBlock>
+					</Flex>
+				) ) }
+			</VStack>
+			<Card.Root aria-hidden="true" inert="">
+				<Pad size="small">
+					<VStack spacing={ 3 }>
+						<Flex justify="flex-start" gap={ 2 }>
+							<img
+								src={ boot.logoUrl }
+								alt=""
+								width="24"
+								height="24"
+							/>
+							<Text weight={ 600 }>ProductReels</Text>
+							<Text variant="muted">{ label }</Text>
+						</Flex>
+						<SelectControl
+							__next40pxDefaultSize
+							label={ __( 'Widget', 'productreels' ) }
+							hideLabelFromVision
+							value="this"
+							options={ [ { value: 'this', label: name } ] }
+							onChange={ () => {} }
+						/>
+					</VStack>
+				</Pad>
+			</Card.Root>
+		</Group>
 	);
 };
 
-/**
- * A builder's ProductReels placeholder with this widget chosen. A picture,
- * not a control: hidden from assistive technology, the sentence beside it
- * says the same thing.
- *
- * @param {Object} props         Props.
- * @param {string} props.builder "Block editor", "Elementor" or "WPBakery".
- * @param {string} props.name    The widget's name.
- * @return {Object} The picture.
- */
-const BuilderArt = ( { builder, name } ) => (
-	<div className="pr-builder pr-builder--art" aria-hidden="true">
-		<div className="pr-builder__head">
-			<span className="pr-builder__badge">
-				<Icon name="film" size={ 16 } />
-			</span>
-			<div>
-				<div className="pr-t-label">ProductReels</div>
-				<div className="pr-t-caption pr-muted">{ builder }</div>
-			</div>
-		</div>
-		<div className="pr-builder__fake pr-t-small">
-			<span>{ name }</span>
-			<Icon name="chevron-down" size={ 16 } />
-		</div>
-	</div>
-);
-
-/**
- * Said before anything else on Place it when the widget has no reels to show:
- * placed like that, it would leave an empty spot on the page.
- *
- * @param {Object}   props               Props.
- * @param {Function} props.onChooseReels Opens the Reels step.
- */
-const NoReelsNotice = ( { onChooseReels } ) => (
-	<PanelSection>
-		<Notice
-			tone="warn"
-			title={ __( 'This widget has no reels yet', 'productreels' ) }
-			actions={
-				onChooseReels && (
-					<Button size="sm" icon="film" onClick={ onChooseReels }>
-						{ __( 'Choose reels', 'productreels' ) }
-					</Button>
-				)
-			}
-		>
-			{ __(
-				'It won’t show on your store until you add some.',
-				'productreels'
-			) }
-		</Notice>
-	</PanelSection>
-);
-
 export const PlaceStep = ( {
 	id,
-	name,
+	label,
 	styles,
-	set,
+	fields,
+	firstReel,
+	noReels,
+	onChooseReels,
 	onSave,
 	saving,
-	noReels = false,
-	onChooseReels,
 } ) => {
-	const warning = noReels ? (
-		<NoReelsNotice onChooseReels={ onChooseReels } />
-	) : null;
+	const toasts = useToasts();
+	const page = styles.productPage || {};
+	const copy = ( code ) => async ( event ) => {
+		if ( await copyText( code, event.currentTarget ) ) {
+			toasts.success( __( 'Shortcode copied', 'productreels' ) );
+		} else {
+			toasts.error(
+				__(
+					'Couldn’t copy. Select the text and copy it yourself.',
+					'productreels'
+				)
+			);
+		}
+	};
+	let pageHelp = __(
+		'One switch adds this widget to every product page.',
+		'productreels'
+	);
 
-	if ( ! id ) {
-		return (
-			<>
-				{ warning }
-				<ProductPagesSection styles={ styles } set={ set } />
-				<PanelSection>
-					<div className="pr-placenote">
-						<p className="pr-t-body">
-							{ __(
-								'Save the widget to get its shortcode.',
-								'productreels'
-							) }
-						</p>
-						<Button icon="check" busy={ saving } onClick={ onSave }>
-							{ __( 'Save widget', 'productreels' ) }
-						</Button>
-					</div>
-				</PanelSection>
-			</>
-		);
+	if ( page.show ) {
+		pageHelp =
+			styles.reelSource === 'product'
+				? __(
+						'On every product page as soon as you save, with each product’s own reels.',
+						'productreels'
+					)
+				: __(
+						'On every product page as soon as you save. To show each product’s own reels, choose “Current product’s” in the Reels step.',
+						'productreels'
+					);
 	}
 
-	const label = name || __( 'Untitled widget', 'productreels' );
-
 	return (
-		<>
-			{ warning }
-			<ProductPagesSection styles={ styles } set={ set } />
-
-			<PanelSection title={ __( 'Shortcode', 'productreels' ) }>
-				<ShortcodeChip
-					code={ `[productreels id="${ id }"]` }
-					size="lg"
-				/>
-				<p className="pr-t-small pr-muted">
-					{ __(
-						'Paste it into any page, post or text widget.',
-						'productreels'
-					) }
-				</p>
-			</PanelSection>
-
-			<PanelSection title={ __( 'Block editor', 'productreels' ) }>
-				<p className="pr-t-body">
-					{ sprintf(
-						/* translators: %s: the widget's name. */
-						__(
-							'Add the ProductReels block and choose “%s”.',
+		<Groups id="place">
+			{ noReels && (
+				<Section>
+					<Say
+						intent="warning"
+						title={ __(
+							'This widget has no reels yet',
 							'productreels'
-						),
-						label
-					) }
-				</p>
-				<BuilderArt
-					builder={ __( 'Block editor', 'productreels' ) }
-					name={ label }
-				/>
-			</PanelSection>
+						) }
+						actions={
+							<Button
+								size="compact"
+								variant="outline"
+								onClick={ onChooseReels }
+							>
+								{ __( 'Choose reels', 'productreels' ) }
+							</Button>
+						}
+					>
+						{ __( 'Shoppers would see nothing.', 'productreels' ) }
+					</Say>
+				</Section>
+			) }
 
-			<PanelSection title={ __( 'Elementor', 'productreels' ) }>
-				<p className="pr-t-body">
-					{ sprintf(
-						/* translators: %s: the widget's name. */
-						__(
-							'Drag the ProductReels widget onto the page and choose “%s”.',
+			<Section title={ __( 'Product pages', 'productreels' ) }>
+				{ boot.hasWoo ? (
+					<>
+						{ fields.toggle(
+							'productPage.show',
+							__( 'Show on product pages', 'productreels' ),
+							pageHelp
+						) }
+						{ /* A popup sits in a corner, wherever it is added. */ }
+						{ page.show &&
+							styles.template !== 'popup' &&
+							fields.select(
+								'productPage.position',
+								__( 'Position', 'productreels' ),
+								positions(),
+								__(
+									'The preview shows where it goes.',
+									'productreels'
+								)
+							) }
+					</>
+				) : (
+					<Say
+						title={ __(
+							'WooCommerce is turned off',
 							'productreels'
-						),
-						label
-					) }
-				</p>
-				<BuilderArt
-					builder={ __( 'Elementor', 'productreels' ) }
-					name={ label }
-				/>
-			</PanelSection>
+						) }
+					>
+						{ __(
+							'Turn it on to show reels on your product pages.',
+							'productreels'
+						) }
+					</Say>
+				) }
+			</Section>
 
-			<PanelSection title={ __( 'WPBakery', 'productreels' ) }>
-				<p className="pr-t-body">
-					{ sprintf(
-						/* translators: %s: the widget's name. */
-						__(
-							'Add the ProductReels element to a row and choose “%s”.',
+			{ ! id ? (
+				<Section title={ __( 'Any other page', 'productreels' ) }>
+					<Say
+						title={ __( 'Save the widget first', 'productreels' ) }
+						actions={
+							<Button
+								size="compact"
+								loading={ saving }
+								onClick={ onSave }
+							>
+								{ __( 'Save widget', 'productreels' ) }
+							</Button>
+						}
+					>
+						{ __(
+							'Then you get its shortcode, and can add it in your page builder.',
 							'productreels'
-						),
-						label
-					) }
-				</p>
-				<BuilderArt
-					builder={ __( 'WPBakery', 'productreels' ) }
-					name={ label }
-				/>
-			</PanelSection>
+						) }
+					</Say>
+				</Section>
+			) : (
+				<>
+					<Section title={ __( 'Shortcode', 'productreels' ) }>
+						<Text variant="muted">
+							{ __(
+								'Paste it into any page, post or text widget.',
+								'productreels'
+							) }
+						</Text>
+						<Chip
+							code={ shortcodeOf( id ) }
+							onCopy={ copy( shortcodeOf( id ) ) }
+						/>
+					</Section>
 
-			<PanelSection title={ __( 'Single reels', 'productreels' ) }>
-				<p className="pr-t-body">
-					{ createInterpolateElement(
-						__(
-							'To show one reel on its own, use <code>[productreels_reel id="…"]</code> with the reel’s ID from the Reels screen.',
-							'productreels'
-						),
-						{ code: <code className="pr-t-code pr-placecode" /> }
+					<Builder name={ label } />
+
+					{ firstReel && (
+						<Group
+							id="single"
+							title={ __( 'Single reels', 'productreels' ) }
+						>
+							<Text variant="muted" lineHeight="1.45">
+								{ __(
+									'Shows one reel on its own. This is the first reel in this widget.',
+									'productreels'
+								) }
+							</Text>
+							<Chip
+								code={ `[productreels_reel id="${ firstReel }"]` }
+								onCopy={ copy(
+									`[productreels_reel id="${ firstReel }"]`
+								) }
+							/>
+						</Group>
 					) }
-				</p>
-			</PanelSection>
-		</>
+				</>
+			) }
+		</Groups>
 	);
 };

@@ -16,17 +16,14 @@ import {
 } from './hooks/use-hash-route';
 import { UnsavedContext, useLeaveWarning } from './hooks/use-unsaved-guard';
 import { mergeUnsaved } from './hooks/unsaved-registry';
-import { AppHeader, ConfirmDialog, ToastProvider } from './components/pr';
+import { Confirm } from './ui/confirm';
+import { Frame, Page } from './ui/frame';
+import { ToastProvider } from './ui/toasts';
 import { ReelsLibrary } from './screens/ReelsLibrary';
 import { Settings } from './screens/Settings';
 import { Statistics } from './screens/Statistics';
 import { WidgetEditor } from './screens/WidgetEditor';
 import { WidgetsList } from './screens/WidgetsList';
-
-const DOCS_URL = 'https://bestwebexpert.com/productreels';
-
-/** "Hire an expert" in the app bar: custom work by the plugin's authors. */
-const SERVICE_URL = 'https://bestwebexpert.com/';
 
 /**
  * Every route, in one place: the section it belongs to (app bar pill and WP
@@ -162,58 +159,47 @@ const App = () => {
 		leaveAnyway();
 	}, [ leaveAnyway ] );
 
-	const isEditor = meta.frame === 'editor';
+	const screen = <Screen route={ route } navigate={ navigate } />;
 
 	return (
-		<ToastProvider>
-			<UnsavedContext.Provider value={ context }>
-				<div
-					className={ isEditor ? 'wr-app wr-app--editor' : 'wr-app' }
-				>
-					{ isEditor ? (
-						<Screen route={ route } navigate={ navigate } />
+		<Frame>
+			<ToastProvider>
+				<UnsavedContext.Provider value={ context }>
+					{ meta.frame === 'editor' ? (
+						screen
 					) : (
-						<>
-							<AppHeader
-								current={ meta.section }
-								version={ boot.version }
-								logoUrl={ boot.logoUrl }
-								docsUrl={ DOCS_URL }
-								serviceUrl={ SERVICE_URL }
-							/>
-							<div className="pr-page">
-								<Screen route={ route } navigate={ navigate } />
-							</div>
-						</>
+						<Page section={ meta.section }>{ screen }</Page>
 					) }
-				</div>
 
-				{ pending && (
-					<ConfirmDialog
-						title={ __( 'Leave without saving?', 'productreels' ) }
-						confirm={ __( 'Leave', 'productreels' ) }
-						cancelLabel={ __( 'Keep editing', 'productreels' ) }
-						icon="alert"
-						onConfirm={ leave }
-						onClose={ stayHere }
-					>
-						{ unsaved.label
-							? sprintf(
-									/* translators: %s: what has unsaved changes, e.g. a widget's name. */
-									__(
-										'Your changes to %s will be lost.',
+					{ pending && (
+						<Confirm
+							title={ __(
+								'Leave without saving?',
+								'productreels'
+							) }
+							confirm={ __( 'Leave', 'productreels' ) }
+							cancel={ __( 'Keep editing', 'productreels' ) }
+							onConfirm={ leave }
+							onClose={ stayHere }
+						>
+							{ unsaved.label
+								? sprintf(
+										/* translators: %s: what has unsaved changes, e.g. a widget's name. */
+										__(
+											'Your changes to %s will be lost.',
+											'productreels'
+										),
+										unsaved.label
+									)
+								: __(
+										'Your changes will be lost.',
 										'productreels'
-									),
-									unsaved.label
-								)
-							: __(
-									'Your changes will be lost.',
-									'productreels'
-								) }
-					</ConfirmDialog>
-				) }
-			</UnsavedContext.Provider>
-		</ToastProvider>
+									) }
+						</Confirm>
+					) }
+				</UnsavedContext.Provider>
+			</ToastProvider>
+		</Frame>
 	);
 };
 

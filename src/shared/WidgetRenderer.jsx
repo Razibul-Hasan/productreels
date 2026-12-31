@@ -32,6 +32,7 @@ export const WidgetRenderer = ( {
 	onApproach,
 	device,
 	inEditor = false,
+	live = false,
 	className = '',
 	services,
 } ) => {
@@ -39,10 +40,14 @@ export const WidgetRenderer = ( {
 	const reels = widget.reels || [];
 	// Looked up here, once per widget, for every thumbnail that shows a card.
 	const products = useProducts( reels, services );
+	// `inEditor` is the block editor, which draws a popup inside its canvas.
+	// `live` is the admin's preview page: a real page at a real width, where
+	// everything sits as it does for a shopper. Both show a popup right away.
+	const preview = inEditor || live;
 	// The cards rise into place the first time the widget scrolls into view.
-	// Not in the editor, where every style change re-renders them and the
+	// Not in a preview, where every style change re-renders them and the
 	// entrance would replay on each; and not for a popup, which has its own.
-	const reveal = ! inEditor && styles.template !== 'popup';
+	const reveal = ! preview && styles.template !== 'popup';
 	const [ revealRef, seen ] = useInView( { rootMargin: '0px' } );
 
 	if ( reels.length === 0 ) {
@@ -91,7 +96,7 @@ export const WidgetRenderer = ( {
 					// corner change replays it, so the editor shows the new
 					// direction instead of the bubble just jumping across.
 					key={
-						inEditor && styles.template === 'popup'
+						preview && styles.template === 'popup'
 							? styles.popup.position
 							: undefined
 					}
@@ -99,7 +104,8 @@ export const WidgetRenderer = ( {
 					styles={ styles }
 					onOpen={ onOpen }
 					widgetId={ widget.id }
-					alwaysOpen={ inEditor }
+					alwaysOpen={ preview }
+					inline={ inEditor }
 				/>
 			</div>
 		</ProductsContext.Provider>

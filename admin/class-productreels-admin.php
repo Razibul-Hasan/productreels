@@ -130,7 +130,7 @@ class Productreels_Admin
 			Productreels_Rest_Controller::CAPABILITY,
 			self::PAGE,
 			array($this, 'render_app'),
-			'dashicons-format-video'
+			$this->menu_icon()
 		);
 
 		// Replaces the duplicate of the parent WordPress adds automatically.
@@ -168,6 +168,22 @@ class Productreels_Admin
 				add_action('load-' . $hook, array($this, 'redirect_to_route'));
 			}
 		}
+	}
+
+	/**
+	 * The menu icon as an SVG data URI, so WordPress tints it with the admin
+	 * colour scheme like its own icons.
+	 *
+	 * @since  1.2.0
+	 * @return string
+	 */
+	private function menu_icon()
+	{
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file shipped with the plugin, not a remote request.
+		$svg = file_get_contents(__DIR__ . '/images/menu-icon.svg');
+
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- The format add_menu_page() expects for an SVG icon.
+		return 'data:image/svg+xml;base64,' . base64_encode($svg);
 	}
 
 	/**
@@ -270,6 +286,14 @@ class Productreels_Admin
 			return;
 		}
 
+		// The screens are drawn with WordPress's own components, and the ones
+		// they need arrived in 7.1. The storefront works without them.
+		if (! wp_script_is('wp-theme', 'registered')) {
+			add_action('admin_notices', array($this, 'render_old_wordpress_notice'));
+
+			return;
+		}
+
 		$asset_file = PRODUCTREELS_PATH . 'admin/dist/productreels-admin.asset.php';
 
 		if (! file_exists($asset_file)) {
@@ -296,19 +320,12 @@ class Productreels_Admin
 			'before'
 		);
 
-		// Inter ships with the plugin and loads on ProductReels screens only:
-		// never on the storefront, other admin screens or the block editor.
-		wp_register_style(
-			'productreels-admin-fonts',
-			PRODUCTREELS_URL . 'admin/css/productreels-fonts.css',
-			array(),
-			PRODUCTREELS_VERSION
-		);
-
+		// WordPress's own component styles, plus the ones its table brings
+		// along. The plugin adds none of its own to the admin.
 		wp_enqueue_style(
 			'productreels-admin',
 			PRODUCTREELS_URL . 'admin/dist/style-productreels-admin.css',
-			array('productreels-admin-fonts'),
+			array('wp-components'),
 			$asset['version']
 		);
 
@@ -317,6 +334,57 @@ class Productreels_Admin
 
 		// The reel editor picks videos and posters out of the media library.
 		wp_enqueue_media();
+	}
+
+	/**
+	 * Print the page the live preview shows in its frame.
+	 *
+	 * The preview is a page of its own rather than a part of the admin screen:
+	 * at a phone's width the storefront's own media queries answer, so a
+	 * widget, its popup and its player look the way shoppers get them. The
+	 * admin screen hands over what to show; nothing is read or saved here.
+	 *
+	 * @since  1.2.0
+	 * @return void
+	 */
+	public function render_preview()
+	{
+		if (! current_user_can(Productreels_Rest_Controller::CAPABILITY)) {
+			wp_die(esc_html__('Sorry, you are not allowed to see this preview.', 'productreels'), '', array('response' => 403));
+		}
+
+		$asset_file = PRODUCTREELS_PATH . 'admin/dist/productreels-preview.asset.php';
+
+		if (! file_exists($asset_file) || ! file_exists(PRODUCTREELS_PATH . 'public/dist/productreels-public.asset.php')) {
+			wp_die(esc_html__('The ProductReels admin bundle is missing. Run "npm install && npm run build" in the plugin folder.', 'productreels'));
+		}
+
+		$asset  = require $asset_file;
+		$public = require PRODUCTREELS_PATH . 'public/dist/productreels-public.asset.php';
+
+		wp_register_script(
+			'productreels-preview',
+			PRODUCTREELS_URL . 'admin/dist/productreels-preview.js',
+			$asset['dependencies'],
+			$asset['version'],
+			true
+		);
+
+		wp_set_script_translations('productreels-preview', 'productreels', PRODUCTREELS_PATH . 'languages');
+
+		// The storefront's own stylesheet, on WordPress's plain page.
+		wp_register_style(
+			'productreels-preview',
+			PRODUCTREELS_URL . 'public/dist/style-productreels-public.css',
+			array('common'),
+			$public['version']
+		);
+
+		wp_style_add_data('productreels-preview', 'rtl', 'replace');
+
+		require PRODUCTREELS_PATH . 'admin/partials/productreels-preview-display.php';
+
+		exit;
 	}
 
 	/**
@@ -332,27 +400,6 @@ class Productreels_Admin
 	public function admin_footer_text($text)
 	{
 		return $this->is_productreels_screen() ? '' : $text;
-	}
-
-	/**
-	 * Mark the body on our screens so the stylesheet can reclaim the room
-	 * WordPress reserves around every screen.
-	 *
-	 * Core pads the bottom of `#wpbody-content` for the footer line this
-	 * plugin hides, and gives `.wrap` a top margin. Left alone they show as a
-	 * grey band under the app, and the page scrolls just to reveal it.
-	 *
-	 * @since  1.0.0
-	 * @param  string $classes Space-separated body classes.
-	 * @return string The classes, with ours added on a ProductReels screen.
-	 */
-	public function admin_body_class($classes)
-	{
-		if (! $this->is_productreels_screen()) {
-			return $classes;
-		}
-
-		return trim($classes . ' productreels-screen');
 	}
 
 	/**
@@ -410,6 +457,28 @@ class Productreels_Admin
 	}
 
 	/**
+	 * Say plainly that this WordPress is too old for the admin screens.
+	 *
+	 * WordPress checks "Requires at least" before it installs or updates the
+	 * plugin, but files copied over by hand or a WordPress rolled back skip
+	 * that check, and the screen would stay blank.
+	 *
+	 * @since  1.2.0
+	 * @return void
+	 */
+	public function render_old_wordpress_notice()
+	{
+		printf(
+			'<div class="notice notice-error"><p><strong>%1$s</strong></p><p>%2$s</p>%3$s</div>',
+			esc_html__('ProductReels needs WordPress 7.1 or newer', 'productreels'),
+			esc_html__('Your reels still work on your store. Update WordPress to open these screens again.', 'productreels'),
+			current_user_can('update_core')
+				? '<p><a class="button button-primary" href="' . esc_url(self_admin_url('update-core.php')) . '">' . esc_html__('Update WordPress', 'productreels') . '</a></p>'
+				: ''
+		);
+	}
+
+	/**
 	 * Whether the screen being rendered belongs to this plugin.
 	 *
 	 * @since  1.0.0
@@ -444,7 +513,10 @@ class Productreels_Admin
 				'settings'      => Productreels_Settings::all(),
 				'version'       => PRODUCTREELS_VERSION,
 				'logoUrl'       => PRODUCTREELS_URL . 'admin/images/logo.png',
+				'pluginUrl'     => esc_url_raw(PRODUCTREELS_URL),
 				'title'         => $this->title_parts,
+				'siteName'      => html_entity_decode(get_bloginfo('name'), ENT_QUOTES, 'UTF-8'),
+				'previewUrl'    => esc_url_raw(admin_url('admin-post.php?action=productreels_preview')),
 				// The reel editor's "WooCommerce is turned off" notice links here.
 				'pluginsUrl'    => current_user_can('activate_plugins') ? esc_url_raw(admin_url('plugins.php')) : '',
 				// The Widgets screen's seasonal banner, or null once it ended or was dismissed.

@@ -1,50 +1,36 @@
 /**
- * The reel sheet: add or edit one reel.
+ * The reel dialog: add or change one reel.
  *
- * A wide dialog. On the left the reel in the storefront player, compact and
- * live: every change to the form shows there at once. On the right, top to
- * bottom, the two things a reel can't save without, numbered and marked
- * Required or Done: 1. Video (where the clips come from, their order) and
- * 2. Shop this reel (tagged products and buttons, each picked in a dialog
- * over the sheet). Then, marked Optional, Title and cover (a frame from the
- * video or any image).
+ * Beside the form, the reel on a phone, in the storefront's own player: every
+ * change shows there at once. In the form, the two things a reel can't do
+ * without come first, numbered: 1. Video (where the clips come from, and their
+ * order) and 2. Shop this reel (products and buttons, each picked in a dialog
+ * of its own). Then the optional part, Title and cover.
  *
- * The saved payload is 1.0.0's: { title, thumbnail, links, files }, with the
- * same file and link shapes, through the same REST calls. A reel still needs
- * a video and a product or button; Save stays enabled and the footer says
- * what's missing, and Save moves focus to the first gap. A picked frame is
- * captured and uploaded to the media library only when the reel is saved.
+ * What is saved is what 1.0.0 saved: { title, thumbnail, links, files }, in
+ * the same shapes, through the same requests. Save stays enabled: the footer
+ * says what is missing and Save goes to it. A picked moment becomes a picture
+ * in the Media Library only when the reel is saved.
  *
- * Opened from Reels (Add reel, a card), Widgets (Add reel, top reels, the
- * first-run guide) and the widget editor. Props: `reelId` (0 or missing for
- * a new reel), `onClose`, `onSaved( reel )`.
+ * Opened from Reels, Widgets, the widget editor and Statistics. Props:
+ * `reelId` (0 for a new reel), `onClose`, `onSaved( reel )`.
  */
 
-import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { formatClock } from '@shared/format';
-import { CompactPlayer } from '@shared/player/CompactPlayer';
-import { Icon } from '@shared/Icon';
+import { check, close, plus, trash } from '@wordpress/icons';
 import { boot, products as productsApi, reels as reelsApi } from '../api';
-import {
-	Badge,
-	Button,
-	ConfirmDialog,
-	Dialog,
-	Filmstrip,
-	LinkForm,
-	Notice,
-	ProductPicker,
-	ShopLinks,
-	Skeleton,
-	SourcePicker,
-	TextField,
-	VideoList,
-	linkDraft,
-	useToasts,
-	validateLink,
-} from '../components/pr';
 import { formatNumber } from '../format';
+import { useReturnFocus } from '../hooks/use-return-focus';
+import { useUnsavedChanges } from '../hooks/use-unsaved-guard';
+import { rowForError, sortLinkResults } from '../link-results';
 import {
 	fileLabel,
 	formatSize,
@@ -57,149 +43,187 @@ import {
 	saveFrame,
 	uploadMedia,
 } from '../media';
-import { editorServices } from '../preview-services';
-import { uuid } from '../uuid';
-import { useUnsavedChanges } from '../hooks/use-unsaved-guard';
+import { Confirm } from '../ui/confirm';
+import { Input, Say, Sheet, Waiting } from '../ui/kit';
+import { ReelThumb } from '../ui/pictures';
+import { Trouble } from '../ui/states';
+import { useToasts } from '../ui/toasts';
+import {
+	Button,
+	Dialog,
+	Flex,
+	FlexBlock,
+	FlexItem,
+	Grid,
+	Line,
+	Meter,
+	Pad,
+	Text,
+	VStack,
+	useViewportMatch,
+} from '../ui/wp';
 import { splitBySize, tooBigMessage } from '../upload-limit';
-import { rowForError, sortLinkResults } from '../link-results';
-
-const TITLE_ID = 'pr-reel-title';
-
-/**
- * A section's heading, saying what the section is for and whether the reel
- * needs it: numbered with Required or Done for the two things a reel can't
- * save without, Optional for the rest. Status is always a word, never colour
- * alone.
- *
- * @param {Object}  props          Props.
- * @param {string}  props.id       The heading's id, for aria-labelledby.
- * @param {number}  props.number   The step number; none for optional parts.
- * @param {string}  props.title    The heading.
- * @param {string}  props.hint     One line under it.
- * @param {boolean} props.done     Whether a required part is filled in.
- * @param {boolean} props.optional Whether the reel can save without it.
- * @return {Object} The heading.
- */
-const SectionHead = ( { id, number, title, hint, done, optional } ) => {
-	let status = (
-		<Badge tone="outline">{ __( 'Required', 'productreels' ) }</Badge>
-	);
-
-	if ( optional ) {
-		status = (
-			<Badge tone="outline">{ __( 'Optional', 'productreels' ) }</Badge>
-		);
-	} else if ( done ) {
-		status = (
-			<Badge tone="ok" icon="check">
-				{ __( 'Done', 'productreels' ) }
-			</Badge>
-		);
-	}
-
-	return (
-		<div className="pr-sheet__sechead">
-			<div className="pr-sheet__secmain">
-				<h3 className="pr-t-heading pr-sheet__sectitle" id={ id }>
-					{ number && (
-						<span
-							className="pr-sheet__num pr-t-caption"
-							data-done={ done ? 'true' : undefined }
-							aria-hidden="true"
-						>
-							{ number }
-						</span>
-					) }
-					{ title }
-				</h3>
-				{ hint && <p className="pr-t-small">{ hint }</p> }
-			</div>
-			{ status }
-		</div>
-	);
-};
-
-const SOURCE_META = {
-	native: { icon: 'success', label: __( 'Uploaded', 'productreels' ) },
-	youtube: { icon: 'youtube', label: __( 'YouTube Shorts', 'productreels' ) },
-	vimeo: { icon: 'video', label: __( 'Vimeo', 'productreels' ) },
-	hosted: { icon: 'link', label: __( 'Video link', 'productreels' ) },
-};
+import { uuid } from '../uuid';
+import { ButtonForm } from './reel/ButtonForm';
+import { CoverPick } from './reel/CoverPick';
+import { ProductPicker } from './reel/ProductPicker';
+import { ReelPreview } from './reel/ReelPreview';
+import { ShopRows } from './reel/ShopRows';
+import { FRESH, Source } from './reel/Source';
+import { Fold, Part, Rows } from './reel/parts';
+import { shortUrl } from './reel/short-url';
 
 const isEmbed = ( file ) =>
 	file.source === 'youtube' || file.source === 'vimeo';
 
+const SOURCES = {
+	native: __( 'Uploaded', 'productreels' ),
+	youtube: __( 'YouTube Shorts', 'productreels' ),
+	vimeo: __( 'Vimeo', 'productreels' ),
+	hosted: __( 'Video link', 'productreels' ),
+};
+
 const snapshot = ( title, thumbnail, files, links ) =>
 	JSON.stringify( { title, thumbnail, files, links } );
 
-/**
- * The clip's cover in the list: its poster, else its first frame.
- *
- * @param {Object} props        Props.
- * @param {string} props.src    The video URL, for a first frame.
- * @param {string} props.poster The poster URL, if there is one.
- */
-const VideoThumb = ( { src, poster } ) => {
-	if ( poster ) {
-		return <img src={ poster } alt="" loading="lazy" />;
+const moved = ( list, from, to ) => {
+	if ( to < 0 || to >= list.length ) {
+		return list;
 	}
 
-	if ( src ) {
-		return (
-			<video
-				src={ `${ src }#t=0.1` }
-				preload="metadata"
-				muted
-				playsInline
-				tabIndex={ -1 }
-				aria-hidden="true"
-			/>
-		);
-	}
+	const next = [ ...list ];
 
-	return null;
+	next.splice( to, 0, ...next.splice( from, 1 ) );
+
+	return next;
 };
 
 /**
- * Why some files were not added.
+ * Files that aren't videos.
  *
- * @param {string[]} names The refused file names.
- * @return {string} The message, or an empty string.
+ * @param {string[]} names Their names.
+ * @return {Object[]} One problem, or none.
  */
-const refusedMessage = ( names ) => {
+const notVideos = ( names ) =>
+	names.length === 0
+		? []
+		: [
+				{
+					key: 'type',
+					title:
+						names.length === 1
+							? sprintf(
+									/* translators: %s: file name. */
+									__( '%s isn’t a video', 'productreels' ),
+									names[ 0 ]
+								)
+							: sprintf(
+									/* translators: %s: number of files. */
+									_n(
+										'%s file isn’t a video',
+										'%s files aren’t videos',
+										names.length,
+										'productreels'
+									),
+									formatNumber( names.length )
+								),
+					text: __(
+						'Choose a video file instead, like an MP4.',
+						'productreels'
+					),
+				},
+			];
+
+/**
+ * Files over the server's upload limit.
+ *
+ * @param {string[]} names Their names.
+ * @param {File[]}   all   Everything that was dropped, for their sizes.
+ * @return {Object[]} One problem, or none.
+ */
+const tooBigFiles = ( names, all ) => {
 	if ( names.length === 0 ) {
-		return '';
+		return [];
 	}
 
-	if ( names.length === 1 ) {
-		return sprintf(
-			/* translators: %s: file name. */
-			__(
-				'“%s” is not a video. Choose a video file instead.',
-				'productreels'
+	const limit = formatSize( boot.maxUploadSize );
+
+	if ( names.length > 1 ) {
+		return [
+			{
+				key: 'size',
+				title: tooBigMessage( names, limit ),
+				text: __(
+					'Make them smaller, or put them on YouTube and paste the links.',
+					'productreels'
+				),
+			},
+		];
+	}
+
+	return [
+		{
+			key: 'size',
+			title: sprintf(
+				/* translators: %s: file name. */
+				__( '%s is too big', 'productreels' ),
+				names[ 0 ]
 			),
-			names[ 0 ]
+			text: sprintf(
+				/* translators: 1: the file's size, 2: the upload limit, e.g. 64 MB. */
+				__(
+					'It is %1$s. Your server takes files up to %2$s. Make the video smaller, or put it on YouTube and paste the link.',
+					'productreels'
+				),
+				formatSize(
+					all.find( ( file ) => file.name === names[ 0 ] ).size
+				),
+				limit
+			),
+		},
+	];
+};
+
+/**
+ * What to say about a format some browsers, or none at all, can play.
+ *
+ * @param {Object} file A clip.
+ * @return {string} The warning, or an empty string.
+ */
+const formatWarning = ( file ) => {
+	const plays = isEmbed( file ) ? 'everywhere' : playsIn( file.mime_type );
+
+	if ( plays === 'none' ) {
+		return __(
+			'Browsers can’t play this type of file, so shoppers won’t see it. Save it as MP4 (H.264) and add it again.',
+			'productreels'
 		);
 	}
 
-	return sprintf(
-		/* translators: %s: number of files. */
-		_n(
-			'%s file is not a video and was not added.',
-			'%s files are not videos and were not added.',
-			names.length,
-			'productreels'
-		),
-		formatNumber( names.length )
-	);
+	return plays === 'some'
+		? __(
+				'Some browsers can’t play this type of file. Save it as MP4 (H.264) and add it again.',
+				'productreels'
+			)
+		: '';
 };
 
 export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
+	useReturnFocus();
+
 	const toasts = useToasts();
+	const wide = useViewportMatch( 'medium' );
 	const isNew = ! reelId;
-	const wooActive = !! boot.hasWoo;
 
 	const [ loading, setLoading ] = useState( ! isNew );
+	// The folded parts that are open. Kept here: the media window takes the
+	// dialog's place for a while, and what was open must still be.
+	const [ unfolded, setUnfolded ] = useState( {
+		title: false,
+		preview: false,
+	} );
+	const unfold = ( part, open ) =>
+		setUnfolded( ( now ) => ( { ...now, [ part ]: open } ) );
 	const [ loadFailed, setLoadFailed ] = useState( false );
 	const [ attempt, setAttempt ] = useState( 0 );
 	const [ title, setTitle ] = useState( '' );
@@ -211,18 +235,34 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 	const [ uploads, setUploads ] = useState( [] );
 	const [ sizes, setSizes ] = useState( {} );
 	const [ adding, setAdding ] = useState( false );
-	const [ uploadError, setUploadError ] = useState( '' );
-	const [ productCache, setProductCache ] = useState( {} );
-	const [ tagging, setTagging ] = useState( null );
+	const [ draft, setDraft ] = useState( FRESH );
+	const [ problems, setProblems ] = useState( [] );
+	const [ found, setFound ] = useState( {} );
+	const [ tagging, setTagging ] = useState( false );
 	const [ button, setButton ] = useState( null );
 	const [ discarding, setDiscarding ] = useState( false );
 	const [ saving, setSaving ] = useState( false );
+	const [ saveError, setSaveError ] = useState( '' );
+	// WordPress's media window opens below a dialog, so this one steps aside.
+	const [ away, setAway ] = useState( false );
 
 	const initial = useRef( snapshot( '', '', [], [] ) );
 	const aborts = useRef( new Map() );
-	const sourceRef = useRef( null );
-	const tagRef = useRef( null );
-	const focusAfter = useRef( null );
+	const popup = useRef( null );
+	const source = useRef( null );
+	const more = useRef( null );
+	const tags = useRef( null );
+	const library = useRef( null );
+	const image = useRef( null );
+	const back = useRef( null );
+	const focusNext = useRef( '' );
+	// Whether the source picker is on links, or still has some that were typed.
+	const linking = useRef( false );
+
+	linking.current = draft.source !== 'upload' || draft.text.trim() !== '';
+
+	const sourceTab = () =>
+		source.current?.querySelector( '[role="radio"][aria-checked="true"]' );
 
 	/* ---------------------------------------------------------- loading */
 
@@ -231,7 +271,7 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 			return undefined;
 		}
 
-		let cancelled = false;
+		let gone = false;
 
 		setLoading( true );
 		setLoadFailed( false );
@@ -239,7 +279,7 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 		reelsApi
 			.get( reelId )
 			.then( ( reel ) => {
-				if ( cancelled ) {
+				if ( gone ) {
 					return;
 				}
 
@@ -258,57 +298,47 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 					nextLinks
 				);
 				setLoading( false );
-				focusAfter.current = 'title';
 			} )
 			.catch( () => {
-				if ( ! cancelled ) {
+				if ( ! gone ) {
 					setLoadFailed( true );
 					setLoading( false );
 				}
 			} );
 
 		return () => {
-			cancelled = true;
+			gone = true;
 		};
 	}, [ reelId, isNew, attempt ] );
 
-	// The dialog focuses its first control on open; a new reel starts at its
-	// video, a loaded one at its title.
+	// Where focus goes when the control that had it is gone.
 	useEffect( () => {
-		if ( isNew ) {
-			focusAfter.current = 'source';
+		const next = focusNext.current;
+		const page = popup.current?.ownerDocument;
+		const now = page?.activeElement;
+
+		focusNext.current = '';
+
+		if ( next === 'source' ) {
+			// The tabs draw themselves a moment after the rest.
+			window.requestAnimationFrame( () => sourceTab()?.focus() );
+		} else if ( next === 'tags' ) {
+			tags.current?.focus();
+		} else if (
+			next === 'more' &&
+			// An upload that finishes in the background must not pull focus away.
+			( ! now || now === page.body || now === popup.current )
+		) {
+			more.current?.focus();
 		}
-	}, [ isNew ] );
-
-	useEffect( () => {
-		const want = focusAfter.current;
-
-		if ( ! want ) {
-			return;
-		}
-
-		focusAfter.current = null;
-
-		const { activeElement } = document;
-		let node = null;
-
-		if ( want === 'title' ) {
-			node = document.getElementById( TITLE_ID );
-		} else if ( want === 'source' ) {
-			node = sourceRef.current?.querySelector(
-				'[role="radio"][tabindex="0"]'
-			);
-		} else if ( ! activeElement || activeElement === document.body ) {
-			// Only when the control that had focus has just gone: an upload
-			// finishing in the background must not pull focus away.
-			node = document.querySelector( '.pr-reelsheet .pr-sheet__more' );
-		}
-
-		node?.focus();
 	} );
 
-	// Uploads still running when the sheet closes are cancelled.
-	useEffect( () => () => aborts.current.forEach( ( abort ) => abort() ), [] );
+	// Uploads still running when the dialog closes are cancelled.
+	useEffect( () => {
+		const running = aborts.current;
+
+		return () => running.forEach( ( abort ) => abort() );
+	}, [] );
 
 	/* ----------------------------------------------------------- videos */
 
@@ -319,120 +349,139 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 
 		setFiles( ( current ) => [ ...current, ...incoming ] );
 		setSizes( ( current ) => ( { ...current, ...bytes } ) );
-		setAdding( false );
-		// The picker closes; if focus was in it, it lands on its button.
-		focusAfter.current = 'more';
+		focusNext.current = 'more';
 	};
 
-	const chooseLibrary = () =>
-		openVideoFrame( ( { items, rejected } ) => {
-			const bytes = {};
+	const chooseVideos = () => {
+		back.current = library;
+		setAway( true );
+		openVideoFrame(
+			( { items, rejected } ) => {
+				const bytes = {};
 
-			items.forEach( ( item ) => {
-				bytes[ item.file.file_uuid ] = item.size;
+				items.forEach( ( { file, size } ) => {
+					bytes[ file.file_uuid ] = size;
+				} );
+				setProblems( notVideos( rejected ) );
+				addFiles(
+					items.map( ( { file } ) => file ),
+					bytes
+				);
+
+				if ( items.length > 0 ) {
+					setAdding( false );
+				}
+			},
+			() => setAway( false )
+		);
+	};
+
+	const chooseCover = () => {
+		back.current = image;
+		setAway( true );
+		openImageFrame(
+			( url ) => {
+				setPick( null );
+				setThumbnail( url );
+			},
+			() => setAway( false )
+		);
+	};
+
+	const upload = ( file ) => {
+		const key = uuid();
+		const preview = URL.createObjectURL( file );
+		const { promise, abort } = uploadMedia( file, ( progress ) =>
+			setUploads( ( current ) =>
+				current.map( ( entry ) =>
+					entry.key === key ? { ...entry, progress } : entry
+				)
+			)
+		);
+
+		aborts.current.set( key, abort );
+		setUploads( ( current ) => [
+			...current,
+			{ key, name: file.name, progress: 0, preview },
+		] );
+
+		promise
+			.then( ( media ) => {
+				const entry = libraryFile( media );
+
+				addFiles( [ entry ], { [ entry.file_uuid ]: file.size } );
+
+				// It may end while links are being typed: those stay.
+				if ( ! linking.current ) {
+					setAdding( false );
+				}
+			} )
+			.catch( ( error ) => {
+				if ( error.message !== 'aborted' ) {
+					setProblems( ( current ) => [
+						...current,
+						{
+							key,
+							title: sprintf(
+								/* translators: %s: file name. */
+								__( '%s didn’t upload', 'productreels' ),
+								file.name
+							),
+							text: error.message,
+						},
+					] );
+				}
+			} )
+			.finally( () => {
+				aborts.current.delete( key );
+				URL.revokeObjectURL( preview );
+				setUploads( ( current ) =>
+					current.filter( ( entry ) => entry.key !== key )
+				);
 			} );
-			setUploadError( refusedMessage( rejected ) );
-			addFiles(
-				items.map( ( item ) => item.file ),
-				bytes
-			);
-		} );
+	};
 
 	const uploadFiles = ( list ) => {
 		const all = Array.from( list || [] );
 		// Over the server's limit: refused now, rather than failing after
-		// minutes of uploading. The rest of the drop still goes up.
+		// minutes of uploading. The rest still goes up.
 		const { fits, tooBig } = splitBySize(
 			all.filter( isAllowedVideo ),
 			boot.maxUploadSize
 		);
 
-		setUploadError(
-			[
-				refusedMessage(
-					all
-						.filter( ( file ) => ! isAllowedVideo( file ) )
-						.map( ( file ) => file.name )
-				),
-				tooBigMessage( tooBig, formatSize( boot.maxUploadSize ) ),
-			]
-				.filter( Boolean )
-				.join( ' ' )
-		);
-
-		fits.forEach( ( file ) => {
-			const key = uuid();
-			const preview = URL.createObjectURL( file );
-
-			setUploads( ( current ) => [
-				...current,
-				{ key, name: file.name, progress: 0, preview },
-			] );
-
-			const { promise, abort } = uploadMedia( file, ( progress ) =>
-				setUploads( ( current ) =>
-					current.map( ( entry ) =>
-						entry.key === key ? { ...entry, progress } : entry
-					)
-				)
-			);
-
-			aborts.current.set( key, abort );
-
-			promise
-				.then( ( media ) => {
-					const entry = libraryFile( media );
-
-					addFiles( [ entry ], { [ entry.file_uuid ]: file.size } );
-				} )
-				.catch( ( error ) => {
-					if ( error.message !== 'aborted' ) {
-						toasts.error(
-							sprintf(
-								/* translators: 1: file name, 2: what went wrong. */
-								__(
-									'“%1$s” did not upload. %2$s',
-									'productreels'
-								),
-								file.name,
-								error.message
-							)
-						);
-					}
-				} )
-				.finally( () => {
-					aborts.current.delete( key );
-					URL.revokeObjectURL( preview );
-					setUploads( ( current ) =>
-						current.filter( ( entry ) => entry.key !== key )
-					);
-				} );
-		} );
+		setProblems( [
+			...notVideos(
+				all
+					.filter( ( file ) => ! isAllowedVideo( file ) )
+					.map( ( file ) => file.name )
+			),
+			...tooBigFiles( tooBig, all ),
+		] );
+		fits.forEach( upload );
 	};
 
-	// Same rules as 1.0.0: the server must recognise every link, and a
-	// YouTube or Vimeo box only takes its own provider's links. A check that
-	// never came back is reported as that, not as a wrong link.
-	const addLinks = async ( source, urls ) => {
+	// The server must recognise every link, and a YouTube or Vimeo box only
+	// takes its own links. A check that never came back is reported as that,
+	// not as a wrong link.
+	const addLinks = async ( kind, urls ) => {
 		const results = await Promise.all(
 			urls.map( async ( url ) => {
 				try {
-					const result = await reelsApi.validateUrl( url, source );
+					const result = await reelsApi.validateUrl( url, kind );
 
-					if ( source !== 'hosted' && result.source !== source ) {
-						return { refused: true };
-					}
-
-					return { ok: { url, result } };
+					return kind !== 'hosted' && result.source !== kind
+						? { refused: true }
+						: { ok: { url, result } };
 				} catch ( error ) {
 					return rowForError( error );
 				}
 			} )
 		);
-
 		const outcome = sortLinkResults( results );
 
 		if ( outcome.refused.length === 0 && ! outcome.failed ) {
+			setProblems( [] );
 			addFiles(
 				results.map( ( { ok: { url, result } } ) => ( {
 					file_uuid: uuid(),
@@ -445,52 +494,34 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 					duration: result.duration,
 				} ) )
 			);
+			setAdding( false );
+			setDraft( FRESH );
 		}
 
 		return outcome;
 	};
 
-	const moveFile = ( from, to ) =>
-		setFiles( ( current ) => {
-			if ( to < 0 || to >= current.length ) {
-				return current;
-			}
-
-			const next = [ ...current ];
-			const [ moved ] = next.splice( from, 1 );
-
-			next.splice( to, 0, moved );
-
-			return next;
-		} );
-
-	const removeRow = ( index ) => {
-		if ( index < files.length ) {
-			if ( files.length + uploads.length === 1 ) {
-				focusAfter.current = 'source';
-			}
-
-			setFiles( files.filter( ( entry, at ) => at !== index ) );
+	const removeClip = ( index ) => {
+		if ( index >= files.length ) {
+			aborts.current.get( uploads[ index - files.length ]?.key )?.();
 
 			return;
 		}
 
-		const upload = uploads[ index - files.length ];
+		if ( files.length + uploads.length === 1 ) {
+			focusNext.current = 'source';
+		}
 
-		aborts.current.get( upload?.key )?.();
+		setFiles( files.filter( ( _, at ) => at !== index ) );
 	};
 
 	/* ------------------------------------------------------------ cover */
 
-	const captureFile = files.find(
-		( file ) => file.source === 'native' || file.source === 'hosted'
-	);
-	const captureSrc = captureFile ? captureFile.url : '';
-	const provider =
-		! captureFile && files[ 0 ] && isEmbed( files[ 0 ] )
-			? files[ 0 ].source
-			: null;
-	// A picked frame belongs to the clip it came from: it stays the cover
+	const ownFile = files.find( ( file ) => ! isEmbed( file ) );
+	const ownVideo = ownFile ? ownFile.url : '';
+	const provider = ! ownFile && files[ 0 ] ? files[ 0 ].source : null;
+
+	// A picked moment belongs to the clip it came from: it stays the cover
 	// when the clips are reordered, and goes only with that clip.
 	useEffect( () => {
 		if ( pick && ! files.some( ( file ) => file.url === pick.src ) ) {
@@ -498,106 +529,90 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 		}
 	}, [ files, pick ] );
 
+	// The moment comes first and its picture a little later; until then the
+	// picture before it stays in the preview.
+	const pickFrame = useCallback(
+		( time, picture ) =>
+			setPick( ( current ) =>
+				time === null
+					? null
+					: {
+							time,
+							src: ownVideo,
+							preview: picture || current?.preview || '',
+							drawn: Boolean( picture ),
+						}
+			),
+		[ ownVideo ]
+	);
+
+	const coverUrl = pick?.preview || thumbnail;
 	let cover = { kind: 'first' };
 
-	if ( pick && pick.src === captureSrc ) {
-		cover = { kind: 'frame', time: pick.time };
+	if ( pick && pick.src === ownVideo ) {
+		cover = {
+			kind: 'frame',
+			time: pick.time,
+			picture: pick.drawn ? pick.preview : '',
+		};
 	} else if ( pick || thumbnail ) {
 		cover = { kind: 'image' };
 	}
-
-	const coverSrc = pick
-		? pick.preview
-		: thumbnail || ( files[ 0 ] && files[ 0 ].poster_url ) || '';
 
 	/* ------------------------------------------------------------ links */
 
 	const productIds = links
 		.filter( ( link ) => link.btn_type === 'product' )
 		.map( ( link ) => Number( link.product_id ) );
-	const missingIds = productIds.filter( ( id ) => ! ( id in productCache ) );
-	const missingKey = missingIds.join( ',' );
+	const missingIds = productIds
+		.filter( ( id ) => ! ( id in found ) )
+		.join( ',' );
 
 	useEffect( () => {
-		if ( ! wooActive || missingKey === '' ) {
+		if ( ! boot.hasWoo || missingIds === '' ) {
 			return undefined;
 		}
 
-		let cancelled = false;
-		const ids = missingKey.split( ',' ).map( Number );
+		let gone = false;
+		const ids = missingIds.split( ',' ).map( Number );
 
 		productsApi
 			.batch( ids )
 			.then( ( list ) => {
-				if ( cancelled ) {
+				if ( gone ) {
 					return;
 				}
 
-				const found = {};
+				const known = Object.fromEntries(
+					ids.map( ( id ) => [ id, null ] )
+				);
 
-				ids.forEach( ( id ) => {
-					found[ id ] = null;
-				} );
 				( list || [] ).forEach( ( product ) => {
-					found[ Number( product.id ) ] = product;
+					known[ Number( product.id ) ] = product;
 				} );
-				setProductCache( ( current ) => ( { ...current, ...found } ) );
+				setFound( ( current ) => ( { ...current, ...known } ) );
 			} )
 			.catch( () => {} );
 
 		return () => {
-			cancelled = true;
+			gone = true;
 		};
-	}, [ missingKey, wooActive ] );
+	}, [ missingIds ] );
 
-	const moveLink = ( from, to ) =>
-		setLinks( ( current ) => {
-			if ( to < 0 || to >= current.length ) {
-				return current;
-			}
+	const tagged = () =>
+		new Map(
+			links
+				.filter( ( link ) => link.btn_type === 'product' )
+				.map( ( link ) => {
+					const id = Number( link.product_id );
 
-			const next = [ ...current ];
-			const [ moved ] = next.splice( from, 1 );
-
-			next.splice( to, 0, moved );
-
-			return next;
-		} );
-
-	const openTagging = () => {
-		const chosen = new Map();
-
-		links
-			.filter( ( link ) => link.btn_type === 'product' )
-			.forEach( ( link ) => {
-				const id = Number( link.product_id );
-
-				chosen.set(
-					id,
-					productCache[ id ] || { id, name: link.buttonText }
-				);
-			} );
-
-		setTagging( { chosen, before: chosen.size } );
-	};
-
-	const toggleProduct = ( product ) =>
-		setTagging( ( current ) => {
-			const chosen = new Map( current.chosen );
-
-			if ( chosen.has( product.id ) ) {
-				chosen.delete( product.id );
-			} else {
-				chosen.set( product.id, product );
-			}
-
-			return { ...current, chosen };
-		} );
+					return [ id, found[ id ] || { id, name: link.buttonText } ];
+				} )
+		);
 
 	// Products still ticked keep their link (and its btn_uuid, so their clicks
 	// keep counting); unticked ones go; new ones join at the end.
-	const confirmTagging = () => {
-		const { chosen } = tagging;
+	const tagProducts = ( chosen ) => {
 		const known = {};
 
 		chosen.forEach( ( product, id ) => {
@@ -606,67 +621,40 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 			}
 		} );
 
-		setProductCache( ( current ) => ( { ...current, ...known } ) );
-		setLinks( ( current ) => {
-			const kept = current.filter(
-				( link ) =>
-					link.btn_type !== 'product' ||
-					chosen.has( Number( link.product_id ) )
-			);
-			const have = new Set(
-				kept
-					.filter( ( link ) => link.btn_type === 'product' )
-					.map( ( link ) => Number( link.product_id ) )
-			);
-			const added = Array.from( chosen.values() )
-				.filter( ( product ) => ! have.has( product.id ) )
-				.map( ( product ) => ( {
-					btn_type: 'product',
-					btn_uuid: uuid(),
-					product_id: product.id,
-					buttonText: product.name,
-				} ) );
+		const kept = links.filter(
+			( link ) =>
+				link.btn_type !== 'product' ||
+				chosen.has( Number( link.product_id ) )
+		);
+		const added = Array.from( chosen.values() )
+			.filter( ( product ) => ! productIds.includes( product.id ) )
+			.map( ( product ) => ( {
+				btn_type: 'product',
+				btn_uuid: uuid(),
+				product_id: product.id,
+				buttonText: product.name,
+			} ) );
 
-			return [ ...kept, ...added ];
-		} );
-		setTagging( null );
+		setFound( ( current ) => ( { ...current, ...known } ) );
+		setLinks( [ ...kept, ...added ] );
+		setTagging( false );
 	};
 
-	const openButton = ( link = null ) =>
-		setButton( { link, draft: linkDraft( link ), errors: {} } );
-
-	const confirmButton = () => {
-		const errors = validateLink( button.draft );
-
-		if ( Object.keys( errors ).length > 0 ) {
-			setButton( { ...button, errors } );
-			window.requestAnimationFrame( () =>
-				document
-					.querySelector( '.pr-linkdialog [aria-invalid="true"]' )
-					?.focus()
-			);
-
-			return;
-		}
-
-		const { draft, link } = button;
+	const saveButton = ( values ) => {
+		const { link } = button;
 		const next = {
 			btn_type: 'custom',
 			// An edit keeps the original key so its click history survives.
 			btn_uuid: link?.btn_uuid || uuid(),
-			buttonText: draft.buttonText.trim(),
-			buttonUrl: draft.buttonUrl.trim(),
-			openInNewTab: draft.openInNewTab,
-			campaignName: draft.campaignName.trim(),
-			customClass: draft.customClass.trim(),
+			...values,
 		};
 
-		setLinks( ( current ) =>
+		setLinks(
 			link
-				? current.map( ( entry ) =>
+				? links.map( ( entry ) =>
 						entry.btn_uuid === link.btn_uuid ? next : entry
 					)
-				: [ ...current, next ]
+				: [ ...links, next ]
 		);
 		setButton( null );
 	};
@@ -678,17 +666,20 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 		pick !== null ||
 		uploads.length > 0;
 
-	// Back, reload or a WordPress menu link would close the sheet, cancel its
-	// uploads and lose its edits: the app's leave guard covers it like it
-	// covers the widget editor.
+	// Back, reload or a WordPress menu link would close the dialog, cancel its
+	// uploads and lose its edits, so the app asks first.
 	const clearUnsaved = useUnsavedChanges(
 		dirty,
 		title.trim() || __( 'this reel', 'productreels' )
 	);
 
+	const busy = uploads.length > 0;
+	const usable = ! loading && ! loadFailed;
 	let missing = '';
 
-	if ( files.length === 0 && links.length === 0 ) {
+	if ( busy ) {
+		missing = __( 'Wait for the upload to finish.', 'productreels' );
+	} else if ( files.length === 0 && links.length === 0 ) {
 		missing = __(
 			'Add a video and a product or button to save this reel.',
 			'productreels'
@@ -697,77 +688,67 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 		missing = __( 'Add a video to save this reel.', 'productreels' );
 	} else if ( links.length === 0 ) {
 		missing = __(
-			'Add a product or button to save this reel.',
+			'Add a product or a button to save this reel.',
 			'productreels'
 		);
 	}
 
-	let note = isNew
-		? ''
-		: __(
-				'Changes show up in every widget that uses this reel.',
-				'productreels'
-			);
-	let noteTone;
+	let note = missing;
 
-	if ( uploads.length > 0 ) {
-		note = __(
-			'Wait for the upload to finish to save this reel.',
-			'productreels'
-		);
-		noteTone = 'warn';
-	} else if ( missing && ! loading && ! loadFailed ) {
-		note = missing;
-		noteTone = 'warn';
+	if ( ! usable ) {
+		note = '';
+	} else if ( ! missing ) {
+		note = isNew
+			? __( 'Everything is ready.', 'productreels' )
+			: __(
+					'Changes show up in every widget that uses this reel.',
+					'productreels'
+				);
 	}
 
-	// With no clips the source picker is always on screen.
-	const focusFirstProblem = () => {
-		if ( files.length === 0 ) {
-			sourceRef.current
-				?.querySelector( '[role="radio"][tabindex="0"]' )
-				?.focus();
-
-			return;
+	const saveCover = async () => {
+		if ( ! pick ) {
+			return thumbnail;
 		}
 
-		tagRef.current?.focus();
+		const grab = frameGrabber( pick.src );
+
+		try {
+			return await saveFrame( await grab.grab( pick.time ) );
+		} catch ( error ) {
+			throw new Error(
+				__(
+					'The cover couldn’t be saved. Upload an image instead.',
+					'productreels'
+				)
+			);
+		} finally {
+			grab.destroy();
+		}
 	};
 
 	const save = async () => {
-		if ( loading || loadFailed || uploads.length > 0 ) {
+		if ( ! usable || busy || saving ) {
 			return;
 		}
 
 		if ( missing ) {
-			focusFirstProblem();
+			// Without clips the source picker is always there.
+			( files.length === 0 ? sourceTab() : tags.current )?.focus();
 
 			return;
 		}
 
 		setSaving( true );
+		setSaveError( '' );
 
 		try {
-			let coverUrl = thumbnail;
-
-			if ( pick ) {
-				const grab = frameGrabber( pick.src );
-
-				try {
-					coverUrl = await saveFrame( await grab.grab( pick.time ) );
-				} catch ( error ) {
-					throw new Error(
-						__(
-							'The cover frame could not be saved. Upload a cover image instead.',
-							'productreels'
-						)
-					);
-				} finally {
-					grab.destroy();
-				}
-			}
-
-			const payload = { title, thumbnail: coverUrl, links, files };
+			const payload = {
+				title,
+				thumbnail: await saveCover(),
+				links,
+				files,
+			};
 			const saved = isNew
 				? await reelsApi.create( payload )
 				: await reelsApi.update( reelId, payload );
@@ -776,13 +757,14 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 			clearUnsaved();
 			onSaved( saved );
 		} catch ( error ) {
-			toasts.error( error.message );
+			setSaveError( error.message );
 			setSaving( false );
 		}
 	};
 
-	const requestClose = () => {
-		if ( saving ) {
+	const leave = () => {
+		// The dialogs on top close first, and so does WordPress's media window.
+		if ( saving || away || tagging || button || discarding ) {
 			return;
 		}
 
@@ -795,26 +777,26 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 
 	/* ----------------------------------------------------------- render */
 
-	const previewStyles = useMemo(
-		() => ( { ...( boot.defaults || {} ), playWithSound: false } ),
-		[]
-	);
-	const previewReel = useMemo(
+	const reel = useMemo(
 		() => ( {
 			id: reelId || 0,
 			title,
-			thumbnail: pick ? pick.preview : thumbnail,
+			thumbnail: coverUrl,
 			links,
 			files,
 			view_count: viewCount,
 		} ),
-		[ reelId, title, pick, thumbnail, links, files, viewCount ]
+		[ reelId, title, coverUrl, links, files, viewCount ]
 	);
 
-	const rows = [
+	const clips = [
 		...files.map( ( file ) => {
-			const meta = SOURCE_META[ file.source ] || SOURCE_META.hosted;
-			let text = meta.label;
+			const name = isEmbed( file )
+				? shortUrl( file.url )
+				: fileLabel( file );
+			const from = SOURCES[ file.source ] || SOURCES.hosted;
+			const warning = formatWarning( file );
+			let text = from;
 
 			if ( file.source === 'native' && sizes[ file.file_uuid ] ) {
 				text = sprintf(
@@ -823,473 +805,429 @@ export const ReelEditor = ( { reelId, onClose, onSaved } ) => {
 					formatSize( sizes[ file.file_uuid ] )
 				);
 			} else if ( file.duration > 0 ) {
-				text = `${ meta.label }, ${ formatClock( file.duration ) }`;
+				text = `${ from }, ${ formatClock( file.duration ) }`;
 			}
 
 			return {
 				key: file.file_uuid,
-				name: fileLabel( file ),
-				thumb: (
-					<VideoThumb
-						poster={ file.poster_url }
-						src={ isEmbed( file ) ? '' : file.url }
-					/>
-				),
-				icon: meta.icon,
-				meta: text,
+				name,
+				text,
+				picture: <ReelThumb reel={ { file } } w={ 30 } h={ 48 } />,
+				below: warning && <Say intent="warning">{ warning }</Say>,
+				remove: {
+					icon: trash,
+					label: sprintf(
+						/* translators: %s: a video, product or button. */
+						__( 'Remove: %s', 'productreels' ),
+						name
+					),
+				},
 			};
 		} ),
-		...uploads.map( ( upload ) => ( {
-			key: upload.key,
-			name: upload.name,
-			thumb: <VideoThumb src={ upload.preview } />,
-			progress: upload.progress,
-			meta: sprintf(
+		...uploads.map( ( { key, name, progress, preview } ) => ( {
+			key,
+			name,
+			fixed: true,
+			text: sprintf(
 				/* translators: %s: percentage uploaded, a whole number. */
 				__( 'Uploading, %s%%', 'productreels' ),
-				upload.progress
+				progress
 			),
+			picture: (
+				<ReelThumb
+					reel={ { file: { url: preview, source: 'native' } } }
+					w={ 30 }
+					h={ 48 }
+				/>
+			),
+			below: (
+				<Meter.Root
+					value={ progress }
+					max={ 100 }
+					aria-label={ sprintf(
+						/* translators: %s: file name. */
+						__( 'Uploading %s', 'productreels' ),
+						name
+					) }
+				>
+					<Meter.Track>
+						<Meter.Indicator tone="brand" />
+					</Meter.Track>
+				</Meter.Root>
+			),
+			remove: {
+				icon: close,
+				label: sprintf(
+					/* translators: %s: file name. */
+					__( 'Cancel upload: %s', 'productreels' ),
+					name
+				),
+			},
 		} ) ),
 	];
 
-	// Any video format may be added, so say plainly which ones shoppers may
-	// not be able to watch: some only play in some browsers, and some (AVI,
-	// WMV, FLV, MPEG) play in none until they are converted.
-	const unplayable = files.filter(
-		( file ) => ! isEmbed( file ) && playsIn( file.mime_type ) === 'none'
-	).length;
-	const risky = files.filter(
-		( file ) => ! isEmbed( file ) && playsIn( file.mime_type ) === 'some'
-	).length;
+	let videoText = __(
+		'Upload a vertical video, or paste a YouTube Shorts, Vimeo or video link.',
+		'productreels'
+	);
+	let videoStatus = 'needed';
 
-	const products = {};
-
-	productIds.forEach( ( id ) => {
-		products[ id ] = productCache[ id ];
-	} );
+	if ( clips.length > 0 ) {
+		videoText = sprintf(
+			/* translators: %s: number of clips. */
+			_n(
+				'%s clip.',
+				'%s clips. They play one after the other, like a story.',
+				clips.length,
+				'productreels'
+			),
+			formatNumber( clips.length )
+		);
+		videoStatus = busy ? 'busy' : 'done';
+	}
 
 	let form;
 
 	if ( loading ) {
 		form = (
-			<div className="pr-sheet__form">
-				<Skeleton
-					count={ 4 }
-					label={ __( 'Loading reel…', 'productreels' ) }
-				/>
-			</div>
+			<Waiting
+				columns={ 1 }
+				rows="28px 66px 28px 66px 40px"
+				n={ 5 }
+				label={ __( 'Loading reel…', 'productreels' ) }
+			/>
 		);
 	} else if ( loadFailed ) {
 		form = (
-			<div className="pr-sheet__form">
-				<Notice
-					tone="danger"
-					title={ __(
-						"This reel couldn't be loaded",
-						'productreels'
-					) }
-					actions={
-						<Button
-							size="sm"
-							onClick={ () => setAttempt( attempt + 1 ) }
-						>
-							{ __( 'Try again', 'productreels' ) }
-						</Button>
-					}
-				>
-					{ __(
-						'Check your connection, then try again.',
-						'productreels'
-					) }
-				</Notice>
-			</div>
+			<Trouble
+				bare
+				title={ __( 'Couldn’t load this reel', 'productreels' ) }
+				text={ __(
+					'Check your connection, then try again.',
+					'productreels'
+				) }
+				onRetry={ () => setAttempt( attempt + 1 ) }
+			/>
 		);
 	} else {
 		form = (
-			<div className="pr-sheet__form">
-				<section
-					className="pr-sheet__section"
-					aria-labelledby="pr-reel-video"
+			<VStack spacing={ 4 }>
+				<Part
+					n={ 1 }
+					title={ __( 'Video', 'productreels' ) }
+					text={ videoText }
+					status={ videoStatus }
 				>
-					<SectionHead
-						id="pr-reel-video"
-						number={ 1 }
-						title={ __( 'Video', 'productreels' ) }
-						done={ files.length > 0 }
-						hint={
-							files.length > 0
-								? sprintf(
-										/* translators: %s: number of clips. */
-										_n(
-											'%s clip.',
-											'%s clips. They play in this order; use the arrows to change it.',
-											files.length,
-											'productreels'
-										),
-										formatNumber( files.length )
-									)
-								: __(
-										'Upload a vertical video, or paste a YouTube Shorts, Vimeo or video link.',
-										'productreels'
-									)
-						}
-					/>
-					{ rows.length > 0 && (
-						<VideoList
-							items={ rows }
-							onMove={ moveFile }
-							onRemove={ removeRow }
+					{ clips.length > 0 && (
+						<Rows
+							label={ __( 'Clips', 'productreels' ) }
+							items={ clips }
+							onMove={ ( from, to ) =>
+								setFiles( moved( files, from, to ) )
+							}
+							onRemove={ removeClip }
 						/>
 					) }
-					{ unplayable > 0 && (
-						<Notice tone="warn">
-							{ sprintf(
-								/* translators: %s: number of videos. */
-								_n(
-									'%s video is in a format browsers can’t play, so shoppers won’t see it. Convert it to MP4 (H.264), which plays everywhere.',
-									'%s videos are in a format browsers can’t play, so shoppers won’t see them. Convert them to MP4 (H.264), which plays everywhere.',
-									unplayable,
-									'productreels'
-								),
-								formatNumber( unplayable )
-							) }
-						</Notice>
-					) }
-					{ risky > 0 && (
-						<Notice tone="warn">
-							{ sprintf(
-								/* translators: %s: number of videos. */
-								_n(
-									'%s video may not play in every browser, such as on iPhones. MP4 (H.264) plays everywhere.',
-									'%s videos may not play in every browser, such as on iPhones. MP4 (H.264) plays everywhere.',
-									risky,
-									'productreels'
-								),
-								formatNumber( risky )
-							) }
-						</Notice>
-					) }
-					{ rows.length === 0 || adding ? (
-						<SourcePicker
-							focusRef={ sourceRef }
-							onChooseLibrary={ chooseLibrary }
-							onDropFiles={ uploadFiles }
+					{ problems.map( ( problem ) => (
+						<Say
+							key={ problem.key }
+							intent="error"
+							role="alert"
+							title={ problem.title }
+							onClose={ () =>
+								setProblems(
+									problems.filter(
+										( { key } ) => key !== problem.key
+									)
+								)
+							}
+						>
+							{ problem.text }
+						</Say>
+					) ) }
+					{ clips.length === 0 || adding ? (
+						<Source
+							ref={ source }
+							draft={ draft }
+							onDraft={ setDraft }
+							limit={ formatSize( boot.maxUploadSize ) }
+							onFiles={ uploadFiles }
+							library={ library }
+							onLibrary={ chooseVideos }
 							onAddLinks={ addLinks }
-							maxUploadLabel={ formatSize( boot.maxUploadSize ) }
 						/>
 					) : (
-						<Button
-							size="sm"
-							variant="ghost"
-							icon="plus"
-							className="pr-sheet__more"
-							onClick={ () => {
-								focusAfter.current = 'source';
-								setAdding( true );
-							} }
-						>
-							{ __( 'Add another video', 'productreels' ) }
-						</Button>
+						<Flex justify="flex-start">
+							<Button
+								ref={ more }
+								variant="minimal"
+								tone="neutral"
+								size="compact"
+								onClick={ () => {
+									focusNext.current = 'source';
+									setAdding( true );
+								} }
+							>
+								<Button.Icon icon={ plus } />
+								{ __( 'Add another video', 'productreels' ) }
+							</Button>
+						</Flex>
 					) }
-					{ /* Outside the picker: a drop that uploads something
-					     swaps the picker for the list in the same render, and
-					     what was refused (not a video, too large) must still
-					     be said. The next drop or library pick replaces it. */ }
-					{ uploadError && (
-						<p className="pr-field__error pr-t-small" role="alert">
-							<Icon name="alert" size={ 15 } />
-							<span>{ uploadError }</span>
-						</p>
+				</Part>
+				<Line />
+				<Part
+					n={ 2 }
+					title={ __( 'Shop this reel', 'productreels' ) }
+					text={ __(
+						'Tag products or add a button. They show over the video so shoppers can buy.',
+						'productreels'
 					) }
-				</section>
-
-				<section
-					className="pr-sheet__section"
-					aria-labelledby="pr-reel-shop"
+					status={ links.length > 0 ? 'done' : 'needed' }
 				>
-					<SectionHead
-						id="pr-reel-shop"
-						number={ 2 }
-						title={ __( 'Shop this reel', 'productreels' ) }
-						done={ links.length > 0 }
-						hint={ __(
-							'Tag products or add a button. They show over the video so shoppers can buy.',
-							'productreels'
-						) }
-					/>
-					<ShopLinks
-						ref={ tagRef }
+					<ShopRows
+						ref={ tags }
 						links={ links }
-						products={ products }
-						wooActive={ wooActive }
-						onTag={ openTagging }
-						onAddButton={ () => openButton() }
-						onEdit={ openButton }
-						onRemove={ ( index ) =>
-							setLinks(
-								links.filter( ( entry, at ) => at !== index )
-							)
+						products={ found }
+						onTag={ () => setTagging( true ) }
+						onButton={ ( link ) => setButton( { link } ) }
+						onMove={ ( from, to ) =>
+							setLinks( moved( links, from, to ) )
 						}
-						onMove={ moveLink }
-					/>
-				</section>
+						onRemove={ ( index ) => {
+							if ( links.length === 1 ) {
+								focusNext.current = 'tags';
+							}
 
-				<section
-					className="pr-sheet__section"
-					aria-labelledby="pr-reel-details"
+							setLinks(
+								links.filter( ( _, at ) => at !== index )
+							);
+						} }
+					/>
+				</Part>
+				<Fold
+					open={ unfolded.title }
+					onOpen={ ( open ) => unfold( 'title', open ) }
+					title={ __( 'Title and cover (optional)', 'productreels' ) }
+					text={ title.trim() }
 				>
-					<SectionHead
-						id="pr-reel-details"
-						optional
-						title={ __( 'Title and cover', 'productreels' ) }
-						hint={ __(
-							'How the reel looks before it plays. Leave them as they are if you like.',
+					<Input
+						label={ __( 'Title', 'productreels' ) }
+						placeholder={ __(
+							'Glow serum in 20 seconds',
 							'productreels'
 						) }
-					/>
-					<TextField
-						id={ TITLE_ID }
-						label={ __( 'Title', 'productreels' ) }
-						placeholder={ __( 'Untitled reel', 'productreels' ) }
 						help={ __(
-							'Shown on the thumbnail when the reel has no product or button.',
+							'Shoppers see it when the reel has no product. It also helps you find the reel.',
 							'productreels'
 						) }
 						value={ title }
-						onChange={ ( event ) => setTitle( event.target.value ) }
+						onChange={ setTitle }
 					/>
-					<span className="pr-t-label" id="pr-reel-cover">
-						{ __( 'Cover', 'productreels' ) }
-					</span>
-					<Filmstrip
-						src={ captureSrc }
+					<CoverPick
+						src={ ownVideo }
 						provider={ provider }
 						cover={ cover }
-						coverSrc={ coverSrc }
-						onPick={ ( time, preview ) =>
-							setPick( { time, preview, src: captureSrc } )
+						image={
+							( cover.kind === 'image' && coverUrl ) ||
+							files[ 0 ]?.poster_url ||
+							''
 						}
-						onUploadImage={ () =>
-							openImageFrame( ( url ) => {
-								setPick( null );
-								setThumbnail( url );
-							} )
-						}
-						onUseFirstFrame={ () => {
+						onPick={ pickFrame }
+						button={ image }
+						onImage={ chooseCover }
+						onFirst={ () => {
 							setPick( null );
 							setThumbnail( '' );
 						} }
 					/>
-				</section>
-			</div>
+				</Fold>
+			</VStack>
 		);
 	}
 
-	const tagCount = tagging ? tagging.chosen.size : 0;
-	let tagLabel = sprintf(
-		/* translators: %s: number of products. */
-		_n( 'Tag %s product', 'Tag %s products', tagCount, 'productreels' ),
-		formatNumber( tagCount )
-	);
-
-	if ( tagging && tagCount === 0 && tagging.before > 0 ) {
-		tagLabel = __( 'Remove product tags', 'productreels' );
-	}
+	const preview = <ReelPreview reel={ reel } />;
 
 	return (
 		<>
-			<Dialog
-				size="wide"
-				className="pr-reelsheet"
-				title={
-					isNew
-						? __( 'Add reel', 'productreels' )
-						: __( 'Edit reel', 'productreels' )
-				}
-				description={ __(
-					'One vertical video and the products it sells.',
-					'productreels'
-				) }
-				body={ false }
-				dismissible={ ! saving }
-				onClose={ requestClose }
-				note={ note }
-				noteTone={ noteTone }
-				footer={
-					<>
-						<Button onClick={ requestClose } disabled={ saving }>
-							{ __( 'Cancel', 'productreels' ) }
-						</Button>
-						<Button
-							variant="primary"
-							icon="check"
-							busy={ saving }
-							disabled={ loading || loadFailed }
-							onClick={ save }
-						>
-							{ __( 'Save reel', 'productreels' ) }
-						</Button>
-					</>
-				}
+			<Dialog.Root
+				open={ ! away }
+				onOpenChange={ ( open ) => ! open && leave() }
 			>
-				<div className="pr-sheet">
-					<div className="pr-sheet__preview">
-						<div className="pr-sheet__player">
-							{ ! loading && ! loadFailed ? (
-								<CompactPlayer
-									reel={ previewReel }
-									styles={ previewStyles }
-									services={ editorServices }
-									label={ __( 'Preview', 'productreels' ) }
-								/>
-							) : (
-								<span className="pr-sheet__blank" />
-							) }
-						</div>
-						<span className="pr-sheet__previewcap pr-t-caption">
-							<Icon name="eye" size={ 14 } />
-							{ __(
-								'How it looks when it opens',
-								'productreels'
-							) }
-						</span>
-					</div>
-					{ form }
-				</div>
-			</Dialog>
+				<Dialog.Popup
+					ref={ popup }
+					size="large"
+					initialFocus={ () => {
+						// Back from the media window: to the button that opened it,
+						// or, when it is gone because clips came with it, the next.
+						const from = back.current;
+
+						back.current = null;
+
+						if ( from ) {
+							return (
+								from.current || more.current || popup.current
+							);
+						}
+
+						return ( isNew && sourceTab() ) || popup.current;
+					} }
+					finalFocus={ away ? false : undefined }
+				>
+					<Dialog.Header>
+						<Dialog.Title>
+							{ isNew
+								? __( 'Add reel', 'productreels' )
+								: __( 'Edit reel', 'productreels' ) }
+						</Dialog.Title>
+						<Dialog.CloseIconButton disabled={ saving } />
+					</Dialog.Header>
+					<Dialog.Content>
+						{ wide ? (
+							<Grid
+								templateColumns="300px minmax(0, 1fr)"
+								templateRows="min(680px, calc(100vh - 208px))"
+								gap={ 4 }
+							>
+								{ preview }
+								<Pad
+									isScrollable
+									size={ {
+										blockStart: 'none',
+										blockEnd: 'xSmall',
+										// Room for the ring around what has focus.
+										inlineStart: 'xSmall',
+										inlineEnd: 'small',
+									} }
+								>
+									<Sheet>{ form }</Sheet>
+								</Pad>
+							</Grid>
+						) : (
+							<VStack spacing={ 6 }>
+								{ form }
+								{ files.length > 0 && (
+									<Fold
+										open={ unfolded.preview }
+										onOpen={ ( open ) =>
+											unfold( 'preview', open )
+										}
+										title={ __(
+											'Preview',
+											'productreels'
+										) }
+										text={ __(
+											'How it looks when it opens',
+											'productreels'
+										) }
+									>
+										{ preview }
+									</Fold>
+								) }
+							</VStack>
+						) }
+					</Dialog.Content>
+					<Dialog.Footer>
+						<FlexBlock>
+							<VStack spacing={ 3 }>
+								{ saveError && (
+									<Say
+										intent="error"
+										role="alert"
+										title={ __(
+											'Couldn’t save this reel',
+											'productreels'
+										) }
+									>
+										{ saveError }
+									</Say>
+								) }
+								<Flex
+									gap={ 3 }
+									direction={ wide ? 'row' : 'column' }
+									align={ wide ? 'center' : 'stretch' }
+									expanded
+								>
+									<FlexBlock>
+										<Text
+											variant={
+												missing ? undefined : 'muted'
+											}
+											weight={ missing ? 500 : 400 }
+											role="status"
+										>
+											{ note }
+										</Text>
+									</FlexBlock>
+									<FlexItem>
+										<Flex gap={ 2 } justify="flex-end">
+											<Button
+												variant="outline"
+												tone="neutral"
+												disabled={ saving }
+												onClick={ leave }
+											>
+												{ __(
+													'Cancel',
+													'productreels'
+												) }
+											</Button>
+											<Button
+												disabled={ ! usable || busy }
+												loading={ saving }
+												onClick={ save }
+											>
+												<Button.Icon icon={ check } />
+												{ __(
+													'Save reel',
+													'productreels'
+												) }
+											</Button>
+										</Flex>
+									</FlexItem>
+								</Flex>
+							</VStack>
+						</FlexBlock>
+					</Dialog.Footer>
+				</Dialog.Popup>
+			</Dialog.Root>
 
 			{ tagging && (
-				<Dialog
-					size="md"
-					className="pr-tagdialog"
-					title={ __( 'Tag products', 'productreels' ) }
-					description={ __(
-						'Their cards appear over the video in the player.',
-						'productreels'
-					) }
-					onClose={ () => setTagging( null ) }
-					note={
-						wooActive
-							? sprintf(
-									/* translators: %s: number of products. */
-									_n(
-										'%s selected',
-										'%s selected',
-										tagCount,
-										'productreels'
-									),
-									formatNumber( tagCount )
-								)
-							: undefined
-					}
-					footer={
-						wooActive ? (
-							<>
-								<Button onClick={ () => setTagging( null ) }>
-									{ __( 'Cancel', 'productreels' ) }
-								</Button>
-								<Button
-									variant="primary"
-									icon="tag"
-									disabled={
-										tagCount === 0 && tagging.before === 0
-									}
-									onClick={ confirmTagging }
-								>
-									{ tagLabel }
-								</Button>
-							</>
-						) : (
-							<Button onClick={ () => setTagging( null ) }>
-								{ __( 'Close', 'productreels' ) }
-							</Button>
-						)
-					}
-				>
-					<ProductPicker
-						chosen={ tagging.chosen }
-						onToggle={ toggleProduct }
-						wooActive={ wooActive }
-						pluginsUrl={ boot.pluginsUrl }
-						newProductUrl={ boot.newProductUrl }
-						onUseButton={ () => {
-							setTagging( null );
-							openButton();
-						} }
-					/>
-				</Dialog>
+				<ProductPicker
+					start={ tagged() }
+					onClose={ () => setTagging( false ) }
+					onDone={ tagProducts }
+					onButton={ () => {
+						setTagging( false );
+						setButton( { link: null } );
+					} }
+				/>
 			) }
 
 			{ button && (
-				<Dialog
-					size="md"
-					className="pr-linkdialog"
-					title={
-						button.link
-							? __( 'Edit button', 'productreels' )
-							: __( 'Add a button', 'productreels' )
-					}
-					description={ __(
-						'Shown over the video. Opens any link and counts its clicks.',
-						'productreels'
-					) }
+				<ButtonForm
+					link={ button.link }
 					onClose={ () => setButton( null ) }
-					footer={
-						<>
-							<Button onClick={ () => setButton( null ) }>
-								{ __( 'Cancel', 'productreels' ) }
-							</Button>
-							<Button
-								variant="primary"
-								icon="check"
-								onClick={ confirmButton }
-							>
-								{ button.link
-									? __( 'Save button', 'productreels' )
-									: __( 'Add button', 'productreels' ) }
-							</Button>
-						</>
-					}
-				>
-					<LinkForm
-						draft={ button.draft }
-						errors={ button.errors }
-						onChange={ ( draft ) => {
-							const errors = {};
-
-							// A fixed field loses its error as soon as it is fixed.
-							Object.keys( button.errors ).forEach( ( key ) => {
-								if ( validateLink( draft )[ key ] ) {
-									errors[ key ] = button.errors[ key ];
-								}
-							} );
-							setButton( { ...button, draft, errors } );
-						} }
-					/>
-				</Dialog>
+					onDone={ saveButton }
+				/>
 			) }
 
 			{ discarding && (
-				<ConfirmDialog
-					tone="danger"
-					icon="alert"
+				<Confirm
+					danger
 					title={ __(
 						'Discard changes to this reel?',
 						'productreels'
 					) }
-					confirm={ __( 'Discard', 'productreels' ) }
-					cancelLabel={ __( 'Keep editing', 'productreels' ) }
+					confirm={ __( 'Discard changes', 'productreels' ) }
+					cancel={ __( 'Keep editing', 'productreels' ) }
 					onClose={ () => setDiscarding( false ) }
-					onConfirm={ () => {
-						setDiscarding( false );
-						onClose();
-					} }
+					onConfirm={ onClose }
 				>
 					{ __(
-						'What you changed since opening it will not be saved.',
+						'What you changed here will be lost.',
 						'productreels'
 					) }
-				</ConfirmDialog>
+				</Confirm>
 			) }
 		</>
 	);

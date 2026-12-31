@@ -1,8 +1,8 @@
 /**
  * The settings screen.
  *
- * Section links on the left, four setting cards, and a save bar that floats
- * up only while something differs from what is stored. The form holds its own
+ * Four sections, one open at a time, and a dark bar that shows only while
+ * something differs from what is stored. The form holds its own
  * draft and sends only the keys that changed, so a stored value nobody touched
  * (say a 1.0.0 cache lifetime that isn't a whole number of minutes) is never
  * rewritten. The API validates and clamps, and whatever it stores is what the
@@ -10,31 +10,41 @@
  * refused.
  */
 
-import {
-	createInterpolateElement,
-	useCallback,
-	useEffect,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Icon } from '@shared/Icon';
-import { boot, settings as settingsApi } from '../api';
 import {
-	Button,
-	ConfirmDialog,
-	FloatingBar,
-	Notice,
-	PageHeader,
-	SettingRow,
-	SettingsCard,
-	Skeleton,
-	Switch,
-	TextField,
-	useToasts,
-} from '../components/pr';
+	caution,
+	copy as copyIcon,
+	globe,
+	scheduled,
+	seen,
+	trash,
+} from '@wordpress/icons';
+import { boot, settings as settingsApi } from '../api';
 import { formatNumber } from '../format';
 import { useUnsavedChanges } from '../hooks/use-unsaved-guard';
+import { DarkBar } from '../ui/bottom';
+import { Confirm } from '../ui/confirm';
+import { copyText } from '../ui/copy-text';
+import { OnDark, Say, Title, Toggle, Tone, Waiting } from '../ui/kit';
+import { Trouble } from '../ui/states';
+import { useToasts } from '../ui/toasts';
+import {
+	Button,
+	Card,
+	Flex,
+	FlexItem,
+	Grid,
+	Heading,
+	IconButton,
+	InputControl,
+	Line,
+	Pad,
+	Suffix,
+	Text,
+	VStack,
+	useViewportMatch,
+} from '../ui/wp';
 
 const MINUTE = 60;
 const HOUR_MINUTES = 60;
@@ -47,7 +57,7 @@ const NUMBERS = {
 	cache_ttl: { min: 1, max: 7 * DAY_MINUTES },
 };
 
-const fieldId = ( key ) => `pr-setting-${ key }`;
+const fieldId = ( key ) => `productreels-setting-${ key }`;
 
 /**
  * Draft shape: numbers as strings so a half-typed field is never clamped under the cursor.
@@ -164,247 +174,182 @@ export const viewSummary = ( views, minutes ) =>
 		everyWords( minutes )
 	) +
 	' ' +
-	__( 'IPs are hashed and never stored.', 'productreels' );
-
-const sections = () => [
-	{
-		id: 'pr-settings-tracking',
-		icon: 'eye',
-		label: __( 'View tracking', 'productreels' ),
-	},
-	{
-		id: 'pr-settings-api',
-		icon: 'code',
-		label: __( 'Public API', 'productreels' ),
-	},
-	{
-		id: 'pr-settings-performance',
-		icon: 'zap',
-		label: __( 'Performance', 'productreels' ),
-	},
-	{
-		id: 'pr-settings-data',
-		icon: 'trash',
-		label: __( 'Data', 'productreels' ),
-	},
-];
+	__(
+		'We never store a visitor’s address, only a scrambled code of it.',
+		'productreels'
+	);
 
 /**
- * The section links: sticky, marking the card in view, and moving focus to a
- * card's heading when followed so the keyboard carries on from there.
+ * The cache lifetime in words: "7 days", "12 hours", "90 minutes".
  *
- * Links rather than buttons, but they never change the address: the hash is
- * the app's router.
- *
- * @param {Object} props       Props.
- * @param {Array}  props.items The sections.
- * @return {Object} The nav.
+ * @param {number} minutes The lifetime.
+ * @return {string} The words.
  */
-const SectionNav = ( { items } ) => {
-	const [ active, setActive ] = useState( items[ 0 ].id );
-	// While a followed link scrolls the page, keep its section marked, even
-	// if the page bottoms out before that card reaches the top.
-	const pinned = useRef( false );
+const lifetimeWords = ( minutes ) => {
+	if ( minutes % DAY_MINUTES === 0 ) {
+		const days = minutes / DAY_MINUTES;
 
-	useEffect( () => {
-		let frame = 0;
+		return sprintf(
+			/* translators: %d: number of days. */
+			_n( '%d day', '%d days', days, 'productreels' ),
+			days
+		);
+	}
 
-		const update = () => {
-			frame = 0;
+	if ( minutes % HOUR_MINUTES === 0 ) {
+		const hours = minutes / HOUR_MINUTES;
 
-			if ( pinned.current ) {
-				return;
-			}
+		return sprintf(
+			/* translators: %d: number of hours. */
+			_n( '%d hour', '%d hours', hours, 'productreels' ),
+			hours
+		);
+	}
 
-			const cards = items
-				.map( ( item ) => document.getElementById( item.id ) )
-				.filter( Boolean );
-
-			if ( ! cards.length ) {
-				return;
-			}
-
-			const root = document.documentElement;
-			const atBottom =
-				window.scrollY > 0 &&
-				window.innerHeight + window.scrollY >= root.scrollHeight - 2;
-			const line =
-				( document.getElementById( 'wpadminbar' )?.offsetHeight || 0 ) +
-				window.innerHeight * 0.3;
-			let current = cards[ 0 ].id;
-
-			if ( atBottom ) {
-				current = cards[ cards.length - 1 ].id;
-			} else {
-				cards.forEach( ( card ) => {
-					if ( card.getBoundingClientRect().top <= line ) {
-						current = card.id;
-					}
-				} );
-			}
-
-			setActive( current );
-		};
-
-		const onScroll = () => {
-			if ( ! frame ) {
-				frame = window.requestAnimationFrame( update );
-			}
-		};
-
-		// The person scrolls (or types) again: follow the page from here,
-		// even if it can't scroll any further.
-		const release = () => {
-			pinned.current = false;
-			onScroll();
-		};
-
-		window.addEventListener( 'scroll', onScroll, { passive: true } );
-		window.addEventListener( 'resize', onScroll );
-		window.addEventListener( 'wheel', release, { passive: true } );
-		window.addEventListener( 'touchmove', release, { passive: true } );
-		window.addEventListener( 'keydown', release );
-		update();
-
-		return () => {
-			window.cancelAnimationFrame( frame );
-			window.removeEventListener( 'scroll', onScroll );
-			window.removeEventListener( 'resize', onScroll );
-			window.removeEventListener( 'wheel', release );
-			window.removeEventListener( 'touchmove', release );
-			window.removeEventListener( 'keydown', release );
-		};
-	}, [ items ] );
-
-	const go = ( id ) => {
-		const card = document.getElementById( id );
-
-		if ( ! card ) {
-			return;
-		}
-
-		const heading = document.getElementById( `${ id }-title` );
-
-		pinned.current = true;
-		setActive( id );
-		card.scrollIntoView( {
-			behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' )
-				.matches
-				? 'auto'
-				: 'smooth',
-			block: 'start',
-		} );
-
-		if ( heading ) {
-			heading.setAttribute( 'tabindex', '-1' );
-			heading.focus( { preventScroll: true } );
-		}
-	};
-
-	return (
-		<nav
-			className="pr-settings-nav"
-			aria-label={ __( 'Settings sections', 'productreels' ) }
-		>
-			{ items.map( ( item ) => (
-				<a
-					key={ item.id }
-					href="#/settings"
-					className="pr-menu__item pr-t-body"
-					aria-current={ active === item.id ? 'true' : undefined }
-					onClick={ ( event ) => {
-						event.preventDefault();
-						go( item.id );
-					} }
-				>
-					<Icon name={ item.icon } size={ 17 } />
-					{ item.label }
-				</a>
-			) ) }
-		</nav>
+	return sprintf(
+		/* translators: %d: number of minutes. */
+		_n( '%d minute', '%d minutes', minutes, 'productreels' ),
+		minutes
 	);
 };
 
+const sections = () => [
+	{
+		id: 'tracking',
+		icon: seen,
+		label: __( 'View tracking', 'productreels' ),
+	},
+	{ id: 'api', icon: globe, label: __( 'Public API', 'productreels' ) },
+	{
+		id: 'performance',
+		icon: scheduled,
+		label: __( 'Performance', 'productreels' ),
+	},
+	{ id: 'data', icon: trash, label: __( 'Data', 'productreels' ) },
+];
+
+/** Which section each number is in, to open it when the number is wrong. */
+const PART_OF = {
+	view_limit: 'tracking',
+	view_interval: 'tracking',
+	cache_ttl: 'performance',
+};
+
 /**
- * A number setting: the input on the right, its error across the row.
+ * The sections: beside the open one, or above it where there is no room.
  *
- * @param {Object}   props          Props.
- * @param {string}   props.name     The settings key.
- * @param {string}   props.title    The row title (also the input's name).
- * @param {string}   props.text     The row description.
- * @param {string}   props.suffix   Unit shown in the input.
- * @param {boolean}  props.wide     A wider input.
- * @param {Object}   props.draft    The draft.
- * @param {Object}   props.errors   Errors by key.
- * @param {Function} props.onChange Called with the key and the new text.
- * @param {Function} props.onBlur   Called with the key.
- * @param {boolean}  props.disabled Whether the input is off.
- * @return {Object} The row.
+ * @param {Object}   props        Props.
+ * @param {boolean}  props.wide   Whether they are beside it.
+ * @param {string}   props.part   The open one.
+ * @param {Function} props.onPart Called with another one.
+ * @return {Object} The links.
  */
+const SectionNav = ( { wide, part, onPart } ) => (
+	<Grid
+		columns={ wide ? 1 : 2 }
+		gap={ 1 }
+		role="navigation"
+		aria-label={ __( 'Settings sections', 'productreels' ) }
+	>
+		{ sections().map( ( { id, label, icon } ) => (
+			<Button
+				key={ id }
+				tone="neutral"
+				variant={ part === id ? 'outline' : 'minimal' }
+				aria-current={ part === id ? 'true' : undefined }
+				onClick={ () => onPart( id ) }
+			>
+				<Flex justify="flex-start" gap={ wide ? 3 : 2 }>
+					<Button.Icon icon={ icon } />
+					<FlexItem>{ label }</FlexItem>
+				</Flex>
+			</Button>
+		) ) }
+	</Grid>
+);
+
+// One card: a heading, a line of text and its settings.
+const Part = ( { title, text, children } ) => (
+	<Card.Root role="region" aria-label={ title }>
+		<Pad size="large">
+			<VStack spacing={ 5 }>
+				<VStack spacing={ 2 }>
+					<Heading level={ 2 } size={ 18 }>
+						{ title }
+					</Heading>
+					<Text variant="muted" lineHeight="1.55">
+						{ text }
+					</Text>
+				</VStack>
+				{ children }
+			</VStack>
+		</Pad>
+	</Card.Root>
+);
+
+// A number setting: its name on the left, the field on the right, a problem below.
 const NumberRow = ( {
 	name,
 	title,
 	text,
-	suffix,
-	wide,
+	unit,
 	draft,
 	errors,
 	onChange,
 	onBlur,
-	disabled,
 } ) => {
 	const id = fieldId( name );
 	const error = errors[ name ];
 
 	return (
-		<SettingRow
-			title={ title }
-			description={ text }
-			descriptionId={ `${ id }-desc` }
-			foot={
-				error && (
-					<p
-						className="pr-field__error pr-t-small"
-						id={ `${ id }-error` }
-					>
-						<Icon name="alert" size={ 15 } />
-						<span>{ error }</span>
-					</p>
-				)
-			}
-		>
-			<div
-				className={
-					wide
-						? 'pr-settings-page__num pr-settings-page__num--wide'
-						: 'pr-settings-page__num'
-				}
+		<VStack spacing={ 3 }>
+			<Grid
+				templateColumns="minmax(0, 1fr) 128px"
+				gap={ 5 }
+				align="center"
 			>
-				<TextField
+				<VStack spacing={ 1 }>
+					<Text size={ 14 } weight={ 600 }>
+						{ title }
+					</Text>
+					<Text
+						id={ `${ id }-help` }
+						variant="muted"
+						lineHeight="1.5"
+					>
+						{ text }
+					</Text>
+				</VStack>
+				<InputControl
+					__next40pxDefaultSize
 					id={ id }
-					type="text"
 					inputMode="numeric"
 					autoComplete="off"
-					suffix={ suffix }
-					aria-label={ title }
+					label={ title }
+					hideLabelFromVision
 					aria-describedby={
-						error ? `${ id }-error ${ id }-desc` : `${ id }-desc`
+						error ? `${ id }-error ${ id }-help` : `${ id }-help`
 					}
 					aria-invalid={ error ? 'true' : undefined }
-					disabled={ disabled }
 					value={ draft[ name ] }
-					onChange={ ( event ) =>
-						onChange( name, event.target.value )
-					}
+					onChange={ ( value ) => onChange( name, value || '' ) }
 					onBlur={ () => onBlur( name ) }
+					suffix={ unit && <Suffix>{ unit }</Suffix> }
 				/>
-			</div>
-		</SettingRow>
+			</Grid>
+			{ error && (
+				<Say intent="error" id={ `${ id }-error` }>
+					{ error }
+				</Say>
+			) }
+		</VStack>
 	);
 };
 
 export const Settings = () => {
 	const toasts = useToasts();
+	const wide = useViewportMatch( 'large' );
+	const [ part, setPart ] = useState( 'tracking' );
 	const [ saved, setSaved ] = useState( () =>
 		boot.settings ? toDraft( boot.settings ) : null
 	);
@@ -413,7 +358,6 @@ export const Settings = () => {
 	const [ saving, setSaving ] = useState( false );
 	const [ errors, setErrors ] = useState( {} );
 	const [ confirmingDelete, setConfirmingDelete ] = useState( false );
-	const [ items ] = useState( sections );
 	// Whether anything has been typed, so a fresh copy from the server never
 	// replaces a draft in progress.
 	const touched = useRef( false );
@@ -487,15 +431,22 @@ export const Settings = () => {
 	};
 
 	// Centred, so the error under the field clears the save bar.
-	const focusField = ( key ) =>
+	const focusField = ( key ) => {
+		setPart( PART_OF[ key ] );
 		window.requestAnimationFrame( () => {
 			const input = document.getElementById( fieldId( key ) );
 
 			input?.focus( { preventScroll: true } );
 			input?.scrollIntoView( { block: 'center' } );
 		} );
+	};
+
+	// The message about a save that failed stays until the next try.
+	const failure = useRef( 0 );
 
 	const save = async () => {
+		toasts.dismiss( failure.current );
+
 		const payload = {};
 		const problems = {};
 
@@ -554,7 +505,7 @@ export const Settings = () => {
 					)
 				);
 				focusField( refused[ 0 ] );
-				toasts.error(
+				failure.current = toasts.error(
 					_n(
 						'Settings weren’t saved. Fix the marked field and try again.',
 						'Settings weren’t saved. Fix the marked fields and try again.',
@@ -563,7 +514,7 @@ export const Settings = () => {
 					)
 				);
 			} else {
-				toasts.error( error.message );
+				failure.current = toasts.error( error.message );
 			}
 		} finally {
 			setSaving( false );
@@ -573,291 +524,351 @@ export const Settings = () => {
 	const discard = () => {
 		setDraft( saved );
 		setErrors( {} );
-		toasts.success( __( 'Changes discarded', 'productreels' ), {
-			icon: 'undo',
-		} );
+		toasts.success( __( 'Changes discarded', 'productreels' ) );
 	};
+
+	const header = (
+		<Title
+			title={ __( 'Settings', 'productreels' ) }
+			text={ __(
+				'These already suit most stores. You don’t need to change anything to start selling.',
+				'productreels'
+			) }
+		/>
+	);
 
 	if ( ! draft ) {
 		return (
-			<>
-				<PageHeader
-					title={ __( 'Settings', 'productreels' ) }
-					description={ __(
-						'How views are counted, who can read your widgets, caching, and what happens on uninstall.',
-						'productreels'
-					) }
-				/>
+			<VStack spacing={ 6 }>
+				{ header }
 				{ loadError ? (
-					<Notice
-						tone="danger"
+					<Trouble
+						icon={ caution }
 						title={ __(
-							'Settings couldn’t be loaded',
+							'We couldn’t load your settings',
 							'productreels'
 						) }
-						actions={
-							<Button size="sm" onClick={ () => load() }>
-								{ __( 'Try again', 'productreels' ) }
-							</Button>
-						}
-					>
-						{ loadError.message }
-					</Notice>
+						text={ loadError.message }
+						onRetry={ load }
+					/>
 				) : (
-					<Skeleton count={ 6 } />
+					<Waiting columns={ 1 } rows="repeat(3, 180px)" n={ 3 } />
 				) }
-			</>
+			</VStack>
 		);
 	}
 
 	const views = isValid( 'view_limit', draft.view_limit )
 		? Number( draft.view_limit )
-		: Number( saved.view_limit );
+		: null;
 	const minutes = isValid( 'view_interval', draft.view_interval )
 		? Number( draft.view_interval )
-		: Number( saved.view_interval );
-	const numberProps = {
-		draft,
-		errors,
-		onChange: set,
-		onBlur: check,
+		: null;
+	const lifetime = isValid( 'cache_ttl', draft.cache_ttl )
+		? Number( draft.cache_ttl )
+		: null;
+	// A lifetime nobody sees, with caching off, is nothing to fix.
+	const wrong = Object.keys( errors ).filter(
+		( key ) => key !== 'cache_ttl' || draft.cache_render
+	).length;
+	const numbers = { draft, errors, onChange: set, onBlur: check };
+	const address = `${ boot.restUrl || '' }productreels/v1/render/1`;
+
+	const copyAddress = async ( event ) => {
+		if ( await copyText( address, event.currentTarget ) ) {
+			toasts.success( __( 'Address copied', 'productreels' ) );
+		} else {
+			toasts.error(
+				__(
+					'We couldn’t copy the address. Select it and press Ctrl+C.',
+					'productreels'
+				)
+			);
+		}
 	};
 
 	return (
-		<>
-			<PageHeader
-				title={ __( 'Settings', 'productreels' ) }
-				description={ __(
-					'How views are counted, who can read your widgets, caching, and what happens on uninstall.',
-					'productreels'
-				) }
-			/>
-
-			<div className="pr-settings-page">
-				<SectionNav items={ items } />
-
-				<div className="pr-settings-page__cards">
-					<SettingsCard
-						id="pr-settings-tracking"
-						title={ __( 'View tracking', 'productreels' ) }
-						description={ __(
-							'Each visitor can add a limited number of views to a reel in a time window, so refreshes don’t inflate your numbers.',
-							'productreels'
-						) }
-					>
-						<NumberRow
-							{ ...numberProps }
-							name="view_limit"
-							title={ __( 'Views per visitor', 'productreels' ) }
+		<VStack spacing={ 6 }>
+			{ header }
+			<Grid
+				templateColumns={
+					wide ? '200px minmax(0, 760px)' : 'minmax(0, 1fr)'
+				}
+				gap={ wide ? 8 : 4 }
+				align="start"
+			>
+				<SectionNav wide={ wide } part={ part } onPart={ setPart } />
+				<VStack spacing={ 6 }>
+					{ part === 'tracking' && (
+						<Part
+							title={ __( 'View tracking', 'productreels' ) }
 							text={ __(
-								'Per reel, within the time window.',
+								'Each visitor can add a limited number of views to a reel, so refreshing a page doesn’t inflate your numbers.',
 								'productreels'
 							) }
-						/>
-						<NumberRow
-							{ ...numberProps }
-							name="view_interval"
-							suffix={ __( 'min', 'productreels' ) }
-							title={ __( 'Time window', 'productreels' ) }
-							text={ __(
-								'How long the limit lasts.',
-								'productreels'
-							) }
-						/>
-						<SettingRow
-							below
-							title={ __( 'What this means', 'productreels' ) }
 						>
-							<p
-								className="pr-summary pr-t-body"
-								aria-live="polite"
-							>
-								<Icon name="info" size={ 16 } />
-								{ viewSummary( views, minutes ) }
-							</p>
-						</SettingRow>
-					</SettingsCard>
-
-					<SettingsCard
-						id="pr-settings-api"
-						title={ __( 'Public API', 'productreels' ) }
-						description={ __(
-							'Your own pages always work. This decides whether other sites and apps can read a widget from the REST API.',
-							'productreels'
-						) }
-					>
-						<SettingRow
-							title={ __( 'Allow public fetch', 'productreels' ) }
-							descriptionId="pr-setting-allow_public_fetch-desc"
-							description={ createInterpolateElement(
-								sprintf(
-									/* translators: %s: the REST endpoint, e.g. GET /productreels/v1/render/{id}. */
-									__(
-										'%s answers anyone. It returns reel titles, video and cover links, view counts and product links, never anything about visitors or orders.',
+							<Line />
+							<NumberRow
+								{ ...numbers }
+								name="view_limit"
+								title={ __(
+									'Views per visitor',
+									'productreels'
+								) }
+								text={ __(
+									'For each reel, inside the time window.',
+									'productreels'
+								) }
+							/>
+							<Line />
+							<NumberRow
+								{ ...numbers }
+								name="view_interval"
+								unit={ __( 'min', 'productreels' ) }
+								title={ __( 'Time window', 'productreels' ) }
+								text={ __(
+									'How long the limit lasts.',
+									'productreels'
+								) }
+							/>
+							{ views && minutes && (
+								<Say
+									title={ __(
+										'What this means',
 										'productreels'
-									),
-									'<endpoint />'
-								),
-								{
-									endpoint: (
-										<code className="pr-t-code">
-											GET /productreels/v1/render/
-											{ '{id}' }
-										</code>
-									),
-								}
+									) }
+								>
+									{ viewSummary( views, minutes ) }
+								</Say>
+							) }
+						</Part>
+					) }
+
+					{ part === 'api' && (
+						<Part
+							title={ __( 'Public API', 'productreels' ) }
+							text={ __(
+								'Your own pages always work. This decides whether other sites and apps can show your widgets too.',
+								'productreels'
 							) }
 						>
-							<Switch
-								id="pr-setting-allow_public_fetch"
+							<Line />
+							<Toggle
+								size={ 14 }
 								label={ __(
 									'Allow public fetch',
 									'productreels'
 								) }
-								describedBy="pr-setting-allow_public_fetch-desc"
+								help={ __(
+									'Anyone can read a widget’s reel titles, videos, covers, view counts and product links. Never anything about visitors or orders.',
+									'productreels'
+								) }
 								checked={ draft.allow_public_fetch }
 								onChange={ ( value ) =>
 									set( 'allow_public_fetch', value )
 								}
 							/>
-						</SettingRow>
-					</SettingsCard>
+							{ draft.allow_public_fetch && (
+								<VStack spacing={ 2 }>
+									<Text variant="muted" lineHeight="1.5">
+										{ __(
+											'Address for your developer. The number at the end is the widget.',
+											'productreels'
+										) }
+									</Text>
+									<InputControl
+										__next40pxDefaultSize
+										readOnly
+										dir="ltr"
+										label={ __(
+											'Address for your developer',
+											'productreels'
+										) }
+										hideLabelFromVision
+										value={ address }
+										suffix={
+											<Suffix variant="control">
+												<IconButton
+													size="small"
+													variant="minimal"
+													tone="neutral"
+													icon={ copyIcon }
+													label={ __(
+														'Copy the address',
+														'productreels'
+													) }
+													onClick={ copyAddress }
+												/>
+											</Suffix>
+										}
+									/>
+								</VStack>
+							) }
+						</Part>
+					) }
 
-					<SettingsCard
-						id="pr-settings-performance"
-						title={ __( 'Performance', 'productreels' ) }
-						description={ __(
-							'Widgets are assembled once and reused until something changes.',
-							'productreels'
-						) }
-					>
-						<SettingRow
-							title={ __( 'Cache widgets', 'productreels' ) }
-							descriptionId="pr-setting-cache_render-desc"
-							description={ __(
-								'Editing a widget, reel or video clears its cache straight away.',
+					{ part === 'performance' && (
+						<Part
+							title={ __( 'Performance', 'productreels' ) }
+							text={ __(
+								'Each widget is built once and used again until something changes, so your pages load faster.',
 								'productreels'
 							) }
 						>
-							<Switch
-								id="pr-setting-cache_render"
+							<Line />
+							<Toggle
+								size={ 14 }
 								label={ __( 'Cache widgets', 'productreels' ) }
-								describedBy="pr-setting-cache_render-desc"
+								help={ __(
+									'Editing a widget, reel or video refreshes it straight away.',
+									'productreels'
+								) }
 								checked={ draft.cache_render }
 								onChange={ ( value ) =>
 									set( 'cache_render', value )
 								}
 							/>
-						</SettingRow>
-						<NumberRow
-							{ ...numberProps }
-							name="cache_ttl"
-							wide
-							suffix={ __( 'min', 'productreels' ) }
-							title={ __( 'Cache lifetime', 'productreels' ) }
-							text={
-								draft.cache_render
-									? __(
+							{ draft.cache_render && (
+								<>
+									<Line />
+									<NumberRow
+										{ ...numbers }
+										name="cache_ttl"
+										unit={ __( 'min', 'productreels' ) }
+										title={ __(
+											'Cache lifetime',
+											'productreels'
+										) }
+										text={ __(
 											'Between 1 minute and 7 days.',
 											'productreels'
-										)
-									: __(
-											'Turn on Cache widgets to set how long a widget is kept.',
-											'productreels'
-										)
-							}
-							disabled={ ! draft.cache_render }
-						/>
-					</SettingsCard>
+										) }
+									/>
+								</>
+							) }
+							{ ( ! draft.cache_render || lifetime ) && (
+								<Say
+									title={ __(
+										'What this means',
+										'productreels'
+									) }
+								>
+									{ draft.cache_render
+										? sprintf(
+												/* translators: %s: a length of time, e.g. "12 hours". */
+												__(
+													'Every widget is built again after %s, even when nothing changed.',
+													'productreels'
+												),
+												lifetimeWords( lifetime )
+											)
+										: __(
+												'Every page builds its widgets again. Your pages can be slower.',
+												'productreels'
+											) }
+								</Say>
+							) }
+						</Part>
+					) }
 
-					<SettingsCard
-						id="pr-settings-data"
-						tone="danger"
-						title={ __( 'Data', 'productreels' ) }
-						description={ __(
-							'What happens to your reels, widgets and statistics when the plugin is deleted. Deactivating never removes anything.',
-							'productreels'
-						) }
-					>
-						<SettingRow
-							title={ __(
-								'Delete all data on uninstall',
-								'productreels'
-							) }
-							descriptionId="pr-setting-delete_data_on_uninstall-desc"
-							description={ __(
-								'Removes every reel, widget and statistic when you delete ProductReels from Plugins. This can’t be undone.',
-								'productreels'
-							) }
-						>
-							<Switch
-								id="pr-setting-delete_data_on_uninstall"
-								tone="danger"
-								label={ __(
-									'Delete all data on uninstall',
+					{ part === 'data' && (
+						<Tone of="red">
+							<Part
+								title={ __( 'Data', 'productreels' ) }
+								text={ __(
+									'What happens to your reels, widgets and statistics when the plugin is deleted. Turning the plugin off never removes anything.',
 									'productreels'
 								) }
-								describedBy="pr-setting-delete_data_on_uninstall-desc"
-								checked={ draft.delete_data_on_uninstall }
-								onChange={ ( value ) =>
-									value
-										? setConfirmingDelete( true )
-										: set(
-												'delete_data_on_uninstall',
-												false
-											)
-								}
-							/>
-						</SettingRow>
-					</SettingsCard>
-				</div>
-			</div>
+							>
+								<Line />
+								<Toggle
+									size={ 14 }
+									label={ __(
+										'Delete all data on uninstall',
+										'productreels'
+									) }
+									help={
+										draft.delete_data_on_uninstall
+											? __(
+													'On: deleting ProductReels erases every reel, widget and statistic for good. Videos in your Media Library stay.',
+													'productreels'
+												)
+											: __(
+													'Off: everything is still here if you install ProductReels again.',
+													'productreels'
+												)
+									}
+									checked={ draft.delete_data_on_uninstall }
+									onChange={ ( value ) =>
+										value
+											? setConfirmingDelete( true )
+											: set(
+													'delete_data_on_uninstall',
+													false
+												)
+									}
+								/>
+							</Part>
+						</Tone>
+					) }
+
+					{ /* Room for the bar, so it never covers the last card. */ }
+					{ dirty && <Pad size="large" /> }
+				</VStack>
+			</Grid>
 
 			{ dirty && (
-				<FloatingBar
+				<DarkBar
 					dot
-					text={ __( 'You have unsaved changes', 'productreels' ) }
+					label={ __( 'Unsaved changes', 'productreels' ) }
+					text={
+						wrong
+							? _n(
+									'One number needs fixing',
+									'Some numbers need fixing',
+									wrong,
+									'productreels'
+								)
+							: __( 'You have unsaved changes', 'productreels' )
+					}
+					short={
+						wrong
+							? __( 'Fix the numbers', 'productreels' )
+							: __( 'Unsaved changes', 'productreels' )
+					}
 				>
 					<Button
-						variant="on-ink"
-						size="sm"
+						size="compact"
+						variant="minimal"
+						tone="neutral"
 						disabled={ saving }
 						onClick={ discard }
 					>
 						{ __( 'Discard', 'productreels' ) }
 					</Button>
-					<Button
-						variant="primary"
-						size="sm"
-						icon="check"
-						busy={ saving }
-						onClick={ save }
-					>
+					<OnDark loading={ saving } onClick={ save }>
 						{ __( 'Save settings', 'productreels' ) }
-					</Button>
-				</FloatingBar>
+					</OnDark>
+				</DarkBar>
 			) }
 
 			{ confirmingDelete && (
-				<ConfirmDialog
+				<Confirm
+					danger
 					title={ __(
-						'Delete all data on uninstall?',
+						'Erase everything when the plugin is deleted?',
 						'productreels'
 					) }
-					icon="alert"
 					confirm={ __( 'Turn on', 'productreels' ) }
+					onConfirm={ () => set( 'delete_data_on_uninstall', true ) }
 					onClose={ () => setConfirmingDelete( false ) }
-					onConfirm={ () => {
-						set( 'delete_data_on_uninstall', true );
-						setConfirmingDelete( false );
-					} }
 				>
 					{ __(
-						'Once you save, deleting ProductReels from Plugins removes every reel, widget and statistic for good. Videos and images in your Media Library stay.',
+						'If someone deletes ProductReels, your reels, widgets and statistics are erased for good. Videos in your Media Library stay.',
 						'productreels'
 					) }
-				</ConfirmDialog>
+				</Confirm>
 			) }
-		</>
+		</VStack>
 	);
 };

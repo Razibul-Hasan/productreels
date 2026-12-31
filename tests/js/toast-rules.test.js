@@ -1,4 +1,4 @@
-import { autoDismisses } from '../../admin/src/components/pr/toast-rules';
+import { autoDismisses } from '../../admin/src/ui/toast-rules';
 
 describe( 'autoDismisses', () => {
 	it( 'lets a confirmation go by itself', () => {

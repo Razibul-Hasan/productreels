@@ -10,16 +10,12 @@
  */
 
 import { useState } from '@wordpress/element';
-import { useInstanceId } from '@wordpress/compose';
 import { __ } from '@wordpress/i18n';
 import { boot } from '../api';
-import {
-	Button,
-	Dialog,
-	Segmented,
-	TemplatePicker,
-	TextField,
-} from '../components/pr';
+import { after } from '../ui/arrows';
+import { Input, Pick } from '../ui/kit';
+import { Diagram, LAYOUTS, Layouts, TallChoice } from '../ui/pictures';
+import { Button, Dialog, Grid, Text, VStack, useViewportMatch } from '../ui/wp';
 import { rememberStep } from './editor/step-memory';
 
 export const DRAFT_ROUTE = '#/widgets/draft';
@@ -68,25 +64,20 @@ export const clearDraft = () => {
 	}
 };
 
-export const SHAPES = [
-	{
-		value: 'rectangle',
-		label: __( 'Rectangle', 'productreels' ),
-		icon: 'rectangle',
-	},
-	{ value: 'circle', label: __( 'Circle', 'productreels' ), icon: 'circle' },
+export const shapes = () => [
+	[ 'rectangle', __( 'Rectangle', 'productreels' ) ],
+	[ 'circle', __( 'Circle', 'productreels' ) ],
 ];
 
 export const CreateWidgetDialog = ( { navigate, onClose } ) => {
-	const formId = useInstanceId( CreateWidgetDialog, 'pr-create-widget' );
+	const wide = useViewportMatch( 'medium' );
 	const [ name, setName ] = useState( '' );
 	const [ template, setTemplate ] = useState(
 		boot.defaults?.template || 'carousel'
 	);
 	const [ shape, setShape ] = useState( boot.defaults?.shape || 'rectangle' );
 
-	const submit = ( event ) => {
-		event.preventDefault();
+	const submit = () => {
 		writeDraft( { name: name.trim(), template, shape } );
 		// Every new widget starts on Reels, whatever step the last draft was on.
 		rememberStep( 'draft', 'reels' );
@@ -94,59 +85,105 @@ export const CreateWidgetDialog = ( { navigate, onClose } ) => {
 	};
 
 	return (
-		<Dialog
-			size="wide"
-			title={ __( 'Create widget', 'productreels' ) }
-			description={ __(
-				'Choose how reels sit on the page. You can change it any time.',
-				'productreels'
-			) }
-			onClose={ onClose }
-			footer={
-				<>
-					<Button onClick={ onClose }>
+		<Dialog.Root open onOpenChange={ ( open ) => ! open && onClose() }>
+			<Dialog.Popup size="large">
+				<Dialog.Header>
+					<Dialog.Title>
+						{ __( 'Create widget', 'productreels' ) }
+					</Dialog.Title>
+					<Dialog.CloseIconButton />
+				</Dialog.Header>
+				<Dialog.Content>
+					<VStack spacing={ 6 }>
+						<Text variant="muted" size={ 14 }>
+							{ __(
+								'Choose how reels sit on the page. You can change it any time.',
+								'productreels'
+							) }
+						</Text>
+						<Input
+							label={ __( 'Widget name', 'productreels' ) }
+							placeholder={ __(
+								'Homepage stories',
+								'productreels'
+							) }
+							help={ __(
+								'Shown above the reels only if you turn on the heading.',
+								'productreels'
+							) }
+							maxLength={ 191 }
+							value={ name }
+							onChange={ setName }
+							onKeyDown={ ( event ) => {
+								if (
+									event.key === 'Enter' &&
+									! event.nativeEvent.isComposing
+								) {
+									event.preventDefault();
+									submit();
+								}
+							} }
+						/>
+						{ wide ? (
+							<Grid
+								columns={ 5 }
+								gap={ 3 }
+								role="group"
+								aria-label={ __( 'Layout', 'productreels' ) }
+							>
+								{ Object.entries( LAYOUTS ).map(
+									( [ id, { label, text } ] ) => (
+										<TallChoice
+											key={ id }
+											on={ template === id }
+											title={ label }
+											text={ text }
+											art={
+												<Diagram
+													kind={ id }
+													on={ template === id }
+													tick
+												/>
+											}
+											onClick={ () => setTemplate( id ) }
+										/>
+									)
+								) }
+							</Grid>
+						) : (
+							<Layouts
+								value={ template }
+								onChange={ setTemplate }
+							/>
+						) }
+						<Grid
+							templateColumns={
+								wide ? '320px' : 'minmax(0, 1fr)'
+							}
+						>
+							<Pick
+								label={ __( 'Reel shape', 'productreels' ) }
+								value={ shape }
+								onChange={ setShape }
+								options={ shapes() }
+							/>
+						</Grid>
+					</VStack>
+				</Dialog.Content>
+				<Dialog.Footer>
+					<Button
+						variant="outline"
+						tone="neutral"
+						onClick={ onClose }
+					>
 						{ __( 'Cancel', 'productreels' ) }
 					</Button>
-					<Button
-						type="submit"
-						form={ formId }
-						variant="primary"
-						iconRight="chevron-right"
-					>
+					<Button onClick={ submit }>
 						{ __( 'Choose reels', 'productreels' ) }
+						<Button.Icon icon={ after } />
 					</Button>
-				</>
-			}
-		>
-			<form id={ formId } className="pr-create" onSubmit={ submit }>
-				<TextField
-					label={ __( 'Widget name', 'productreels' ) }
-					help={ __(
-						'Shown above the reels only if you turn on the heading.',
-						'productreels'
-					) }
-					placeholder={ __( 'Homepage stories', 'productreels' ) }
-					maxLength={ 191 }
-					value={ name }
-					onChange={ ( event ) => setName( event.target.value ) }
-				/>
-				<TemplatePicker
-					variant="tile"
-					value={ template }
-					onChange={ setTemplate }
-				/>
-				<div className="pr-create__shape">
-					<span className="pr-t-label" aria-hidden="true">
-						{ __( 'Reel shape', 'productreels' ) }
-					</span>
-					<Segmented
-						label={ __( 'Reel shape', 'productreels' ) }
-						value={ shape }
-						onChange={ setShape }
-						options={ SHAPES }
-					/>
-				</div>
-			</form>
-		</Dialog>
+				</Dialog.Footer>
+			</Dialog.Popup>
+		</Dialog.Root>
 	);
 };

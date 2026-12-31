@@ -1,4 +1,4 @@
-import { validateLink } from '../../admin/src/components/pr/link-draft';
+import { validateLink } from '../../admin/src/screens/reel/link-draft';
 
 describe( 'validateLink', () => {
 	it( 'saves a button without a campaign', () => {

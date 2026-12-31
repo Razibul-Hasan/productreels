@@ -15,8 +15,8 @@
  * Plugin Name:       ProductReels – Shoppable Video Reels for WooCommerce
  * Plugin URI:        https://bestwebexpert.com/productreels/
  * Description:       Turn product videos and customer UGC into shoppable Instagram-style reels. Grid, carousel, marquee, stacked and popup layouts, WooCommerce product tagging, CTA buttons, and built-in view/click analytics.
- * Version:           1.1.8
- * Requires at least: 6.6
+ * Version:           1.2.0
+ * Requires at least: 7.1
  * Requires PHP:      7.4
  * Author:            bestwpexpert
  * Author URI:        https://bestwebexpert.com/
@@ -35,7 +35,7 @@ if ( ! defined( 'WPINC' ) ) {
 /**
  * The plugin version, following SemVer — https://semver.org
  */
-define( 'PRODUCTREELS_VERSION', '1.1.8' );
+define( 'PRODUCTREELS_VERSION', '1.2.0' );
 
 /**
  * The database schema revision.

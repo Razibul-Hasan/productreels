@@ -19,7 +19,7 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 ?>
-<div class="wrap productreels-wrap">
-	<h1 class="screen-reader-text"><?php esc_html_e( 'ProductReels', 'productreels' ); ?></h1>
-	<div id="productreels-admin-app" class="pr-app"></div>
-</div>
+<h1 class="screen-reader-text"><?php esc_html_e( 'ProductReels', 'productreels' ); ?></h1>
+<?php // WordPress moves the notices of every plugin to just after this line. ?>
+<hr class="wp-header-end">
+<div id="productreels-admin-app"></div>

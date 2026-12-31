@@ -1,8 +1,7 @@
 /**
  * An icon on the storefront: tiles, product cards and the player.
  *
- * The same component as Icon over the storefront subset (icons-storefront.js),
- * so the public bundle never carries the admin's icons.
+ * The admin draws WordPress's own icons instead.
  */
 
 import { STOREFRONT_ICONS } from './icons-storefront';

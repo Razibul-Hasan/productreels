@@ -8,70 +8,59 @@
  * did, so any column sorts without a round trip.
  */
 
-import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
-// wp-date is a core script handle: the build externalises it, nothing to install.
-// eslint-disable-next-line import/no-unresolved
-import { gmdateI18n, getSettings } from '@wordpress/date';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Icon } from '@shared/Icon';
+import {
+	link,
+	percent,
+	plus,
+	search as searchIcon,
+	seen,
+	video,
+} from '@wordpress/icons';
 import {
 	overview as overviewApi,
 	reels as reelsApi,
 	widgets as widgetsApi,
 } from '../api';
-import {
-	Button,
-	ConfirmDialog,
-	EmptyState,
-	LayoutBadge,
-	MetricBand,
-	Menu,
-	Notice,
-	PageHeader,
-	PromoBanner,
-	ReelStack,
-	SearchField,
-	ShortcodeChip,
-	Skeleton,
-	SortHeader,
-	StepGuide,
-	copyText,
-	useToasts,
-} from '../components/pr';
 import { formatNumber, formatRate } from '../format';
 import { useDebounced } from '../hooks/use-debounced';
-import { ReelEditor } from './ReelEditor';
+import { after } from '../ui/arrows';
+import { Confirm } from '../ui/confirm';
+import { copyText } from '../ui/copy-text';
+import { Numbers, Say, Small, Title, Waiting } from '../ui/kit';
+import { Cover } from '../ui/pictures';
+import { Nothing } from '../ui/states';
+import { useToasts } from '../ui/toasts';
+import {
+	Button,
+	ButtonLink,
+	Flex,
+	Grid,
+	Heading,
+	SearchControl,
+	Text,
+	VStack,
+	useViewportMatch,
+} from '../ui/wp';
 import { CreateWidgetDialog } from './CreateWidget';
-
-/** How long a duplicated row stays highlighted. */
-const HIGHLIGHT_MS = 2400;
+import { ReelEditor } from './ReelEditor';
+import { Guide } from './widgets/Guide';
+import { Promo } from './widgets/Promo';
+import { Rows } from './widgets/Rows';
+import { shortcodeOf } from './widgets/shortcode';
+import { oneLine } from '../ui/one-line';
 
 /** Top reels show only when at least this many reels have views. */
 const TOP_REELS_MIN = 3;
-
-const shortcodeOf = ( id ) => `[productreels id="${ id }"]`;
-
-const ctrOf = ( widget ) =>
-	widget.view_total > 0 ? widget.click_total / widget.view_total : 0;
-
-/**
- * A stored date in the site's own date format.
- *
- * The column holds the database's wall-clock time with no zone, so it is
- * read and printed as UTC: the day shown is the day stored, as in 1.0.0.
- *
- * @param {string} value "Y-m-d H:i:s".
- * @return {string} The date.
- */
-const formatDate = ( value ) => {
-	if ( ! value ) {
-		return '';
-	}
-
-	const format = getSettings()?.formats?.date || 'F j, Y';
-
-	return gmdateI18n( format, `${ value.replace( ' ', 'T' ) }Z` );
-};
+/** One row of them: this many, or as many as the least on a phone. */
+const TOP_REELS_MAX = 6;
 
 /**
  * Every widget matching a search, however many pages the API splits it into.
@@ -114,7 +103,6 @@ const guideStep = ( data ) => {
 };
 
 const Metrics = ( { data } ) => {
-	const placeholder = <span className="pr-metric__ph" aria-hidden="true" />;
 	const unused = data ? data.reels_total - data.reels_in_use : 0;
 	let reelsHint = __( 'Every reel is in a widget', 'productreels' );
 
@@ -132,344 +120,117 @@ const Metrics = ( { data } ) => {
 	}
 
 	return (
-		<MetricBand
+		<Numbers
 			items={ [
-				{
-					label: __( 'Views', 'productreels' ),
-					icon: 'eye',
-					value: data ? formatNumber( data.views ) : placeholder,
-					hint: __(
+				[
+					seen,
+					__( 'Views', 'productreels' ),
+					data ? formatNumber( data.views ) : '–',
+					__(
 						'Counted after one second of playback',
 						'productreels'
 					),
-				},
-				{
-					label: __( 'Clicks', 'productreels' ),
-					icon: 'click',
-					value: data ? formatNumber( data.clicks ) : placeholder,
-					hint: __( 'Buttons and product cards', 'productreels' ),
-				},
-				{
-					label: __( 'Click rate', 'productreels' ),
-					icon: 'percent',
-					value: data
-						? formatRate( data.clicks, data.views )
-						: placeholder,
-					hint: __( 'Clicks per view', 'productreels' ),
-				},
-				{
-					label: __( 'Reels in use', 'productreels' ),
-					icon: 'film',
-					value: data
+				],
+				[
+					link,
+					__( 'Clicks', 'productreels' ),
+					data ? formatNumber( data.clicks ) : '–',
+					__( 'Buttons and product cards', 'productreels' ),
+				],
+				[
+					percent,
+					__( 'Click rate', 'productreels' ),
+					data ? formatRate( data.clicks, data.views ) : '–',
+					__( 'Clicks per view', 'productreels' ),
+				],
+				[
+					video,
+					__( 'Reels in use', 'productreels' ),
+					data
 						? sprintf(
 								/* translators: 1: reels in at least one widget, 2: all reels. */
 								__( '%1$s of %2$s', 'productreels' ),
 								formatNumber( data.reels_in_use ),
 								formatNumber( data.reels_total )
 							)
-						: placeholder,
-					hint: data ? reelsHint : '',
-				},
+						: '–',
+					data ? reelsHint : '',
+				],
 			] }
 		/>
 	);
 };
 
-const TopReels = ( { reels, onOpen, onSeeAll } ) => (
-	<section className="pr-topreels" aria-labelledby="pr-topreels-title">
-		<div className="pr-topreels__head">
-			<h2 id="pr-topreels-title" className="pr-t-title">
-				{ __( 'Top reels', 'productreels' ) }
-			</h2>
-			<a
-				href="#/reels"
-				className="pr-topreels__all pr-t-label"
-				onClick={ ( event ) => {
-					event.preventDefault();
-					onSeeAll();
-				} }
-			>
-				{ __( 'See all reels', 'productreels' ) }
-			</a>
-		</div>
-		<ol className="pr-topreels__list">
-			{ reels.map( ( reel, index ) => (
-				<li className="pr-topreel" key={ reel.id }>
-					<button
-						type="button"
-						className="prs-tile"
-						onClick={ () => onOpen( reel.id ) }
-						aria-label={ sprintf(
-							/* translators: %s: the name of a reel, widget or button. */
-							__( 'Edit %s', 'productreels' ),
-							reel.title
-						) }
-					>
-						<span className="prs-tile__media">
-							{ reel.thumbnail && (
-								<img
-									src={ reel.thumbnail }
-									alt=""
-									loading="lazy"
-									decoding="async"
-								/>
-							) }
-						</span>
-					</button>
-					<span
-						className="pr-topreel__rank pr-t-caption"
-						aria-hidden="true"
-					>
-						{ index + 1 }
-					</span>
-					<span className="pr-topreel__title pr-t-body-strong">
-						{ reel.title }
-					</span>
-					<span className="pr-topreel__meta pr-t-small">
-						<span className="pr-topreel__views">
-							<Icon name="eye" size={ 13 } />
-							<span className="pr-sr">
-								{ __( 'Views:', 'productreels' ) }
-							</span>
-							{ formatNumber( reel.view_count ) }
-						</span>
-						<span>
-							{ sprintf(
-								/* translators: %s: click rate, e.g. 9.2%. */
-								__( '%s click rate', 'productreels' ),
-								formatRate( reel.clicks, reel.view_count )
-							) }
-						</span>
-					</span>
-				</li>
-			) ) }
-		</ol>
-	</section>
-);
+const TopReels = ( { reels, onOpen } ) => {
+	const row = useViewportMatch( 'medium' );
+	const wide = useViewportMatch( 'wide' );
+	const roomy = useViewportMatch( 'huge' );
+	const columns = row ? TOP_REELS_MAX : TOP_REELS_MIN;
 
-const WidgetTable = ( {
-	items,
-	sort,
-	onSort,
-	highlight,
-	busyId,
-	navigate,
-	onDuplicate,
-	onCopy,
-	onDelete,
-} ) => (
-	<div className="pr-tablewrap pr-widgettable">
-		<table className="pr-table">
-			<thead>
-				<tr className="pr-t-label">
-					<SortHeader
-						column="name"
-						label={ __( 'Widget', 'productreels' ) }
-						sort={ sort }
-						onSort={ onSort }
-					/>
-					<SortHeader
-						column="reel_count"
-						label={ __( 'Reels', 'productreels' ) }
-						sort={ sort }
-						onSort={ onSort }
-						numeric
-					/>
-					<th scope="col">{ __( 'Shortcode', 'productreels' ) }</th>
-					<SortHeader
-						column="view_total"
-						label={ __( 'Views', 'productreels' ) }
-						sort={ sort }
-						onSort={ onSort }
-						numeric
-					/>
-					<SortHeader
-						column="click_total"
-						label={ __( 'Clicks', 'productreels' ) }
-						sort={ sort }
-						onSort={ onSort }
-						numeric
-					/>
-					<SortHeader
-						column="ctr"
-						label={ __( 'Click rate', 'productreels' ) }
-						sort={ sort }
-						onSort={ onSort }
-						numeric
-					/>
-					<SortHeader
-						column="created_at"
-						label={ __( 'Created', 'productreels' ) }
-						sort={ sort }
-						onSort={ onSort }
-					/>
-					<th scope="col">
-						<span className="pr-sr">
-							{ __( 'Actions', 'productreels' ) }
-						</span>
-					</th>
-				</tr>
-			</thead>
-			<tbody>
-				{ items.map( ( widget ) => (
-					<tr
-						key={ widget.id }
-						data-highlight={
-							highlight === widget.id ? 'true' : undefined
-						}
-					>
-						<td>
-							<div className="pr-wname">
-								<ReelStack
-									posters={
-										widget.posters?.length
-											? widget.posters
-											: [ '' ]
-									}
-									round={ widget.shape === 'circle' }
-								/>
-								<div className="pr-wname__text">
-									<a
-										href={ `#/widgets/${ widget.id }` }
-										className="pr-wname__title pr-t-body-strong"
-									>
-										{ widget.name }
-									</a>
-									<span className="pr-wname__meta">
-										<LayoutBadge
-											layout={ widget.template }
-										/>
-										<span className="pr-t-caption">
-											#{ widget.id }
-										</span>
-									</span>
-								</div>
-							</div>
-						</td>
-						<td className="num pr-t-body">
-							{ formatNumber( widget.reel_count ) }
-						</td>
-						<td>
-							<ShortcodeChip code={ shortcodeOf( widget.id ) } />
-						</td>
-						{ /* The numbers lead to the widget's Statistics. Only the
-						     first link is a tab stop: one per row is enough. */ }
-						<td className="num pr-t-body">
-							<a
-								className="pr-numlink"
-								href={ `#/widgets/${ widget.id }/stats` }
-								aria-label={ sprintf(
-									/* translators: 1: number of views, 2: widget name. */
-									__(
-										'%1$s views. Statistics for %2$s',
-										'productreels'
-									),
-									formatNumber( widget.view_total ),
-									widget.name
+	return (
+		<VStack
+			spacing={ 3 }
+			role="region"
+			aria-label={ __( 'Top reels', 'productreels' ) }
+		>
+			<Flex>
+				<Heading level={ 2 } size={ 16 }>
+					{ __( 'Top reels', 'productreels' ) }
+				</Heading>
+				<ButtonLink variant="minimal" size="compact" href="#/reels">
+					{ __( 'See all reels', 'productreels' ) }
+					<ButtonLink.Icon icon={ after } />
+				</ButtonLink>
+			</Flex>
+			<Grid columns={ columns } gap={ row ? 4 : 3 }>
+				{ reels.slice( 0, columns ).map( ( reel, index ) => {
+					const rate = formatRate( reel.clicks, reel.view_count );
+
+					return (
+						<VStack key={ reel.id } spacing={ 1 }>
+							<Cover
+								reel={ reel }
+								h={ 200 }
+								rank={ index + 1 }
+								play
+								label={ sprintf(
+									/* translators: %s: the name of a reel, widget or button. */
+									__( 'Edit %s', 'productreels' ),
+									reel.title
 								) }
-							>
-								{ formatNumber( widget.view_total ) }
-							</a>
-						</td>
-						<td className="num pr-t-body">
-							<a
-								className="pr-numlink"
-								href={ `#/widgets/${ widget.id }/stats` }
-								tabIndex={ -1 }
-							>
-								{ formatNumber( widget.click_total ) }
-							</a>
-						</td>
-						<td className="num pr-t-body">
-							<a
-								className="pr-numlink"
-								href={ `#/widgets/${ widget.id }/stats` }
-								tabIndex={ -1 }
-							>
-								{ formatRate(
-									widget.click_total,
-									widget.view_total
-								) }
-							</a>
-						</td>
-						<td className="muted pr-t-body">
-							{ formatDate( widget.created_at ) }
-						</td>
-						<td>
-							<div className="pr-rowactions">
-								<Button
-									size="sm"
-									icon="pencil"
-									onClick={ () =>
-										navigate( `#/widgets/${ widget.id }` )
-									}
-									aria-label={ sprintf(
-										/* translators: %s: the name of a reel, widget or button. */
-										__( 'Edit %s', 'productreels' ),
-										widget.name
+								onOpen={ () => onOpen( reel.id ) }
+							/>
+							<VStack spacing={ 1 }>
+								<Text weight={ 600 } { ...oneLine }>
+									{ reel.title }
+								</Text>
+								<Flex>
+									<Small icon={ seen }>
+										{ formatNumber( reel.view_count ) }
+									</Small>
+									{ wide && (
+										<Text variant="muted">
+											{ roomy
+												? sprintf(
+														/* translators: %s: click rate, e.g. 9.2%. */
+														__(
+															'%s click rate',
+															'productreels'
+														),
+														rate
+													)
+												: rate }
+										</Text>
 									) }
-								>
-									{ __( 'Edit', 'productreels' ) }
-								</Button>
-								<Menu
-									label={ sprintf(
-										/* translators: %s: a reel title or widget name. */
-										__(
-											'More actions for %s',
-											'productreels'
-										),
-										widget.name
-									) }
-									items={ [
-										{
-											icon: 'chart',
-											label: __(
-												'Statistics',
-												'productreels'
-											),
-											onSelect: () =>
-												navigate(
-													`#/widgets/${ widget.id }/stats`
-												),
-										},
-										{
-											icon: 'duplicate',
-											label: __(
-												'Duplicate',
-												'productreels'
-											),
-											disabled: busyId === widget.id,
-											onSelect: () =>
-												onDuplicate( widget ),
-										},
-										{
-											icon: 'copy',
-											label: __(
-												'Copy shortcode',
-												'productreels'
-											),
-											onSelect: () => onCopy( widget ),
-										},
-										'-',
-										{
-											icon: 'trash',
-											label: __(
-												'Delete widget',
-												'productreels'
-											),
-											danger: true,
-											onSelect: () => onDelete( widget ),
-										},
-									] }
-								/>
-							</div>
-						</td>
-					</tr>
-				) ) }
-			</tbody>
-		</table>
-	</div>
-);
+								</Flex>
+							</VStack>
+						</VStack>
+					);
+				} ) }
+			</Grid>
+		</VStack>
+	);
+};
 
 export const WidgetsList = ( { navigate, creating = false } ) => {
 	const toasts = useToasts();
@@ -480,14 +241,9 @@ export const WidgetsList = ( { navigate, creating = false } ) => {
 	const [ loading, setLoading ] = useState( true );
 	const [ error, setError ] = useState( '' );
 	const [ confirming, setConfirming ] = useState( null );
-	const [ deleting, setDeleting ] = useState( false );
 	const [ busyId, setBusyId ] = useState( 0 );
-	const [ highlight, setHighlight ] = useState( 0 );
+	const [ freshId, setFreshId ] = useState( 0 );
 	const [ editingReel, setEditingReel ] = useState( null );
-	const [ sort, setSort ] = useState( {
-		column: 'created_at',
-		direction: 'desc',
-	} );
 
 	const term = useDebounced( search, 300 );
 
@@ -499,11 +255,22 @@ export const WidgetsList = ( { navigate, creating = false } ) => {
 		return next;
 	}, [] );
 
-	const loadWidgets = useCallback( async () => {
-		const page = await loadAll( term );
+	// Always the search as it is now, also for a load that something older
+	// asked for, like a widget that has just been copied.
+	const asked = useRef( 0 );
+	const searched = useRef( term );
 
-		setItems( page.items );
-	}, [ term ] );
+	searched.current = term;
+
+	const loadWidgets = useCallback( async () => {
+		const request = ++asked.current;
+		const page = await loadAll( searched.current );
+
+		// The answer to an older search may come last.
+		if ( request === asked.current ) {
+			setItems( page.items );
+		}
+	}, [] );
 
 	const reload = useCallback( async () => {
 		setLoading( true );
@@ -540,7 +307,7 @@ export const WidgetsList = ( { navigate, creating = false } ) => {
 		return () => {
 			cancelled = true;
 		};
-	}, [ loadWidgets ] );
+	}, [ loadWidgets, term ] );
 
 	const step = data ? guideStep( data ) : null;
 	const showGuide = step !== null && step < 3;
@@ -587,254 +354,190 @@ export const WidgetsList = ( { navigate, creating = false } ) => {
 		try {
 			await overviewApi.completeGuide();
 			await loadOverview();
-			toasts.success( __( 'You’re all set', 'productreels' ), {
-				icon: 'success',
-			} );
+			toasts.success( __( 'You’re all set', 'productreels' ) );
 		} catch ( requestError ) {
 			toasts.error( requestError.message );
 		}
 	};
 
-	useEffect( () => {
-		if ( ! highlight ) {
-			return undefined;
-		}
-
-		const timer = setTimeout( () => setHighlight( 0 ), HIGHLIGHT_MS );
-
-		return () => clearTimeout( timer );
-	}, [ highlight ] );
-
-	const sorted = useMemo( () => {
-		const sign = sort.direction === 'asc' ? 1 : -1;
-		const collator = new Intl.Collator(
-			document.documentElement.lang || undefined,
-			{ sensitivity: 'base', numeric: true }
-		);
-
-		return [ ...items ].sort( ( a, b ) => {
-			switch ( sort.column ) {
-				case 'name':
-					return collator.compare( a.name, b.name ) * sign;
-				case 'reel_count':
-				case 'view_total':
-				case 'click_total':
-					return ( a[ sort.column ] - b[ sort.column ] ) * sign;
-				case 'ctr':
-					return ( ctrOf( a ) - ctrOf( b ) ) * sign;
-				default:
-					return ( a.id - b.id ) * sign;
+	const tools = useMemo( () => {
+		const copy = async ( id ) => {
+			if ( await copyText( shortcodeOf( id ) ) ) {
+				toasts.success( __( 'Shortcode copied', 'productreels' ) );
+			} else {
+				toasts.error(
+					__(
+						'Couldn’t copy. Select the shortcode and copy it yourself.',
+						'productreels'
+					)
+				);
 			}
-		} );
-	}, [ items, sort ] );
+		};
 
-	const toggleSort = ( column ) =>
-		setSort( ( current ) =>
-			current.column === column
-				? {
-						column,
-						direction: current.direction === 'asc' ? 'desc' : 'asc',
-					}
-				: { column, direction: column === 'name' ? 'asc' : 'desc' }
-		);
+		const onDuplicate = async ( widget ) => {
+			setBusyId( widget.id );
 
-	const copyShortcode = async ( id ) => {
-		if ( await copyText( shortcodeOf( id ) ) ) {
-			toasts.success( __( 'Shortcode copied', 'productreels' ), {
-				icon: 'copy',
-			} );
-		} else {
-			toasts.error(
-				__(
-					'Couldn’t copy. Select the shortcode and copy it yourself.',
-					'productreels'
-				)
-			);
-		}
-	};
+			try {
+				const made = await widgetsApi.duplicate( widget.id );
 
-	const duplicate = async ( widget ) => {
-		setBusyId( widget.id );
+				await Promise.all( [ loadOverview(), loadWidgets() ] );
+				setFreshId( made.id );
+				toasts.success( __( 'Widget duplicated', 'productreels' ) );
+			} catch ( requestError ) {
+				toasts.error( requestError.message );
+			} finally {
+				setBusyId( 0 );
+			}
+		};
 
-		try {
-			const copy = await widgetsApi.duplicate( widget.id );
+		return {
+			navigate,
+			busyId,
+			freshId,
+			copy,
+			onCopy: ( widget ) => copy( widget.id ),
+			onDuplicate,
+			onDelete: setConfirming,
+		};
+	}, [ navigate, toasts, busyId, freshId, loadOverview, loadWidgets ] );
 
-			await Promise.all( [ loadOverview(), loadWidgets() ] );
-			setHighlight( copy.id );
-			toasts.success( __( 'Widget duplicated', 'productreels' ), {
-				icon: 'duplicate',
-			} );
-		} catch ( requestError ) {
-			toasts.error( requestError.message );
-		} finally {
-			setBusyId( 0 );
-		}
-	};
-
+	// The dialog waits for this, and shows what went wrong if it fails.
 	const remove = async () => {
-		setDeleting( true );
-
-		try {
-			await widgetsApi.remove( confirming.id );
-			setConfirming( null );
-			toasts.success( __( 'Widget deleted', 'productreels' ), {
-				icon: 'trash',
-			} );
-			await Promise.all( [ loadOverview(), loadWidgets() ] );
-		} catch ( requestError ) {
-			toasts.error( requestError.message );
-		} finally {
-			setDeleting( false );
-		}
+		await widgetsApi.remove( confirming.id );
+		toasts.success( __( 'Widget deleted', 'productreels' ) );
+		Promise.all( [ loadOverview(), loadWidgets() ] ).catch(
+			( requestError ) => toasts.error( requestError.message )
+		);
 	};
 
 	const firstWidgetId = items.length
 		? Math.min( ...items.map( ( widget ) => widget.id ) )
 		: 0;
-
-	const table = (
-		<WidgetTable
-			items={ sorted }
-			sort={ sort }
-			onSort={ toggleSort }
-			highlight={ highlight }
-			busyId={ busyId }
-			navigate={ navigate }
-			onDuplicate={ duplicate }
-			onCopy={ ( widget ) => copyShortcode( widget.id ) }
-			onDelete={ setConfirming }
-		/>
-	);
+	const searching = search.trim() !== '';
 
 	let body;
 
 	if ( error ) {
 		body = (
-			<Notice
-				tone="danger"
+			<Say
+				intent="error"
 				title={ __( 'Couldn’t load your widgets.', 'productreels' ) }
 				actions={
-					<Button size="sm" onClick={ reload }>
+					<Button size="compact" variant="outline" onClick={ reload }>
 						{ __( 'Try again', 'productreels' ) }
 					</Button>
 				}
 			>
 				{ error }
-			</Notice>
+			</Say>
 		);
 	} else if ( showGuide ) {
 		body = (
 			<>
-				<StepGuide
+				<Guide
 					done={ step }
 					covers={ covers }
 					shortcode={ shortcodeOf( firstWidgetId || 1 ) }
 					onAddReel={ () => setEditingReel( 0 ) }
 					onCreateWidget={ () => navigate( '#/widgets/new' ) }
-					onCopyShortcode={ () => copyShortcode( firstWidgetId ) }
+					onCopyShortcode={ () => tools.copy( firstWidgetId ) }
 					onMarkDone={ completeGuide }
 				/>
 				{ /* Widgets without views stay reachable under the guide. */ }
-				{ step === 2 && items.length > 0 && table }
+				{ step === 2 && items.length > 0 && (
+					<Rows rows={ items } tools={ tools } />
+				) }
 			</>
 		);
 	} else {
-		let list = table;
+		let list = <Rows rows={ items } tools={ tools } />;
 
-		if ( loading ) {
+		if ( loading && ! items.length ) {
 			list = (
-				<Skeleton
-					count={ 3 }
+				<Waiting
+					columns={ 1 }
+					rows="repeat(4, 72px)"
+					n={ 4 }
 					label={ __( 'Loading widgets…', 'productreels' ) }
 				/>
 			);
 		} else if ( items.length === 0 && term !== '' ) {
 			list = (
-				<EmptyState
-					panel
-					icon="search"
+				<Nothing
+					icon={ searchIcon }
 					title={ sprintf(
 						/* translators: %s: the search term. */
 						__( 'No widgets match “%s”', 'productreels' ),
 						term
 					) }
-					description={ __(
+					text={ __(
 						'Try another name, or clear the search to see every widget.',
 						'productreels'
 					) }
-					actions={
-						<Button icon="x" onClick={ () => setSearch( '' ) }>
-							{ __( 'Clear search', 'productreels' ) }
-						</Button>
-					}
-				/>
+				>
+					<Button
+						variant="outline"
+						tone="neutral"
+						onClick={ () => setSearch( '' ) }
+					>
+						{ __( 'Clear search', 'productreels' ) }
+					</Button>
+				</Nothing>
 			);
 		}
 
 		body = (
 			<>
-				<PageHeader
+				<Title
 					title={ __( 'Widgets', 'productreels' ) }
-					count={ data ? data.widgets : null }
-					description={ __(
+					count={ data ? formatNumber( data.widgets ) : null }
+					text={ __(
 						'Styled sets of reels you can place on any page.',
 						'productreels'
 					) }
-					actions={
-						<>
-							<SearchField
-								value={ search }
-								onChange={ ( event ) =>
-									setSearch( event.target.value )
-								}
-								onKeyDown={ ( event ) => {
-									if (
-										event.key === 'Escape' &&
-										search !== ''
-									) {
-										setSearch( '' );
-									}
-								} }
-								placeholder={ __(
-									'Search widgets',
-									'productreels'
-								) }
-								width={ 240 }
-							/>
-							<Button
-								icon="plus"
-								onClick={ () => setEditingReel( 0 ) }
-							>
-								{ __( 'Add reel', 'productreels' ) }
-							</Button>
-							<Button
-								variant="primary"
-								icon="plus"
-								onClick={ () => navigate( '#/widgets/new' ) }
-							>
-								{ __( 'Create widget', 'productreels' ) }
-							</Button>
-						</>
+					find={
+						<SearchControl
+							label={ __( 'Search widgets', 'productreels' ) }
+							placeholder={ __(
+								'Search widgets',
+								'productreels'
+							) }
+							value={ search }
+							onChange={ setSearch }
+						/>
 					}
-				/>
-				<Metrics data={ data } />
-				{ data && data.top_reels.length >= TOP_REELS_MIN && (
-					<TopReels
-						reels={ data.top_reels }
-						onOpen={ setEditingReel }
-						onSeeAll={ () => navigate( '#/reels' ) }
-					/>
-				) }
+				>
+					<Button
+						variant="outline"
+						tone="neutral"
+						onClick={ () => setEditingReel( 0 ) }
+					>
+						<Button.Icon icon={ plus } />
+						{ __( 'Add reel', 'productreels' ) }
+					</Button>
+					<Button onClick={ () => navigate( '#/widgets/new' ) }>
+						<Button.Icon icon={ plus } />
+						{ __( 'Create widget', 'productreels' ) }
+					</Button>
+				</Title>
+				{ ! searching && <Metrics data={ data } /> }
+				{ ! searching &&
+					data &&
+					data.top_reels.length >= TOP_REELS_MIN && (
+						<TopReels
+							reels={ data.top_reels }
+							onOpen={ setEditingReel }
+						/>
+					) }
 				{ list }
 			</>
 		);
 	}
 
 	return (
-		<div className="pr-home">
-			{ /* First thing under the app bar, above the page header. */ }
+		<VStack spacing={ 5 }>
 			{ /* Not over the first-run guide: setup comes first. */ }
-			{ ! showGuide && <PromoBanner /> }
+			{ ! showGuide && <Promo /> }
 			{ body }
 
 			{ editingReel !== null && (
@@ -856,14 +559,15 @@ export const WidgetsList = ( { navigate, creating = false } ) => {
 			) }
 
 			{ confirming && (
-				<ConfirmDialog
+				<Confirm
+					danger
 					title={ sprintf(
 						/* translators: %s: a reel title or widget name. */
 						__( 'Delete “%s”?', 'productreels' ),
 						confirming.name
 					) }
 					confirm={ __( 'Delete widget', 'productreels' ) }
-					busy={ deleting }
+					cancel={ __( 'Keep it', 'productreels' ) }
 					onConfirm={ remove }
 					onClose={ () => setConfirming( null ) }
 				>
@@ -871,8 +575,8 @@ export const WidgetsList = ( { navigate, creating = false } ) => {
 						'Pages that use its shortcode or block will show nothing. Its reels stay in your library.',
 						'productreels'
 					) }
-				</ConfirmDialog>
+				</Confirm>
 			) }
-		</div>
+		</VStack>
 	);
 };

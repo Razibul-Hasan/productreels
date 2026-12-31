@@ -1,10 +1,10 @@
 === ProductReels – Shoppable Video Reels for WooCommerce ===
 Contributors: bestwpexpert
 Tags: shoppable reels, reels, woocommerce, shoppable video, product video
-Requires at least: 6.6
+Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.8
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,37 +16,50 @@ Create free shoppable reels for WooCommerce with product video carousels, reel s
 
 Display **WooCommerce reels** on product pages, homepages and landing pages as a video carousel, reel slider, grid, marquee, stacked cards or floating popup. Shoppers can swipe through fullscreen reels and explore products without leaving the video experience.
 
+**See what you can do with ProductReels:**
+
+[youtube https://www.youtube.com/watch?v=EvHCtWmsq78]
+
 = Live Demo and Reel Previews =
 
 **Want to see how shoppable reels could look on your store? Explore the demos:**
 
 * [Live Demo – See ProductReels in Action](https://bestwebexpert.com/productreels/)
+
 * [Preview Reel Layouts – Find Your Favorite Video Style](https://bestwebexpert.com/reel-layouts/)
+
 * [Shop the Look Demo – See the Interactive Shopping Experience](https://bestwebexpert.com/shop-the-look/)
+
 * [Lookbook Preview – Explore a More Visual Way to Shop](https://bestwebexpert.com/lookbook/)
+
 * [Explore BestWebExpert – More WordPress Tools and Demos](https://bestwebexpert.com/)
-
-= Video Tutorial =
-
-**New to ProductReels? Watch the step-by-step tutorial:**
-
-[youtube https://www.youtube.com/watch?v=LrdGQSYt1Zw]
 
 **100% free:** No Pro plan, license key or locked features. Build shoppable video reels with Elementor, WPBakery, Gutenberg or a shortcode. Non-WooCommerce WordPress sites can also use video reels and custom links.
 
 = Shoppable Reels Features =
 
 * **Shoppable video reels:** Tag WooCommerce products, show product cards and let customers add items to the cart from a video.
+
 * **Product page reels:** Add video carousels to product pages, including automatic placement without individual shortcodes.
+
 * **Reels slider and carousel:** Create scrollable video reels for homepages, shop pages and landing pages.
+
 * **Five reel layouts:** Grid, carousel, marquee, stacked cards and floating popup, plus story-style round thumbnails.
+
 * **Floating video reels:** Show a compact product video popup after a delay, on scroll or immediately.
+
 * **Product-specific reels:** Automatically display videos tagged to the current WooCommerce product, with fallback videos.
+
 * **Fullscreen reels player:** Mobile swipe, mouse-wheel and keyboard navigation with video controls.
+
 * **Video sources:** WordPress Media Library, MP4, WebM, YouTube Shorts and Vimeo.
+
 * **Visual reel builder:** Customize appearance, spacing, overlays, product cards and responsive previews.
+
 * **Reels analytics:** Track views, clicks, click rate, eligible paid orders and attributed revenue.
+
 * **Easy embedding:** Reusable widgets, Elementor widget, WPBakery elements, Gutenberg block and shortcodes.
+
 * **Lightweight loading:** Lazy-loaded videos, conditional assets and accessible player controls.
 
 = Create WooCommerce Video Reels in 4 Steps =
@@ -86,7 +99,7 @@ Provider SDKs are loaded only when needed. Self-hosted videos do not require the
 
 Readable JS, JSX and SCSS source is included in `admin/src`, `public/src`, `block/src` and `src/shared`. Build instructions: `README.md`. Dependency licenses: `THIRD-PARTY-NOTICES.txt`.
 
-Credits: Inter (SIL OFL 1.1), Lucide (ISC) and dnd-kit (MIT).
+Credits: WordPress component packages (GPL), Lucide (ISC) and dnd-kit (MIT).
 
 == Installation ==
 
@@ -150,6 +163,13 @@ Data is preserved by default. Enable **Delete all data on uninstall** under **Pr
 == Changelog ==
 
 wp-rankings verification string: [https://wp-rankings.com/plugins/productreels](https://wp-rankings.com/plugins/productreels)
+= 1.2.0 =
+* Requires WordPress 7.1 or newer. Sites on an older WordPress stay on 1.1.8.
+* New admin screens for Widgets, Reels, Statistics and Settings, built with WordPress's own components. Same places and names as before, and they fit any screen from a large desktop to a small phone.
+* The live preview in the widget editor now shows your widget on a sample store page, on desktop, tablet and phone, the way shoppers get it.
+* Statistics: hover the daily chart, or use the arrow keys, to read any day.
+* Your widgets, reels, settings, shortcodes and everything on your store stay as they are.
+
 = 1.1.8 =
 * WPBakery Page Builder: added ProductReels and ProductReels: single reel elements, with a widget or reel picker, live preview in the frontend editor and Design Options.
 * Fixed reels being invisible in the Woodmart theme, and in any theme that centres button content.
@@ -213,6 +233,9 @@ wp-rankings verification string: [https://wp-rankings.com/plugins/productreels](
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+New admin screens built with WordPress's own components. Needs WordPress 7.1 or newer. No data changes; your store looks the same.
 
 = 1.1.8 =
 Adds WPBakery elements, fixes invisible reels in the Woodmart theme, and improves mobile layouts. No data changes.

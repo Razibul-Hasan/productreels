@@ -96,6 +96,10 @@ export const Player = ( {
 	returnFocusTo,
 } ) => {
 	const services = useMemo( () => withDefaults( given ), [ given ] );
+	// The admin shows the player in a frame beside its settings. There it takes
+	// the focus only from its own page, never from a setting being changed, and
+	// it leaves the browser's history alone.
+	const { preview } = services;
 	const slots = useMemo( () => slotsFor( widget.reels ), [ widget.reels ] );
 	const count = slots.length;
 	const many = count > 1;
@@ -445,6 +449,10 @@ export const Player = ( {
 
 		wasDocked.current = docked;
 
+		if ( preview && ! node.ownerDocument.hasFocus() ) {
+			return;
+		}
+
 		const active = node.ownerDocument.activeElement;
 
 		if (
@@ -464,7 +472,7 @@ export const Player = ( {
 		if ( target ) {
 			target.focus();
 		}
-	}, [ docked ] );
+	}, [ docked, preview ] );
 
 	const closeSheet = useCallback( () => setSheet( false ), [] );
 	const foldPanel = useCallback( () => setPanelOpen( false ), [] );
@@ -568,6 +576,10 @@ export const Player = ( {
 
 	// A history entry, so a phone's back button closes the player.
 	useEffect( () => {
+		if ( preview ) {
+			return undefined;
+		}
+
 		const marker = { productreelsPlayer: widget.id };
 
 		window.history.pushState( marker, '' );
@@ -590,14 +602,14 @@ export const Player = ( {
 				window.history.back();
 			}
 		};
-	}, [ widget.id, requestClose ] );
+	}, [ widget.id, requestClose, preview ] );
 
 	// Focus in on open, trapped while open, back to the thumbnail on close.
 	useEffect( () => {
 		const node = root.current;
 		const first = node ? node.querySelector( '.wr-player__close' ) : null;
 
-		if ( first ) {
+		if ( first && ( ! preview || document.hasFocus() ) ) {
 			first.focus();
 		}
 
@@ -644,11 +656,15 @@ export const Player = ( {
 				releaseClaim.current();
 			}
 
-			if ( returnFocusTo && typeof returnFocusTo.focus === 'function' ) {
+			if (
+				returnFocusTo &&
+				typeof returnFocusTo.focus === 'function' &&
+				( ! preview || document.hasFocus() )
+			) {
 				returnFocusTo.focus();
 			}
 		};
-	}, [ returnFocusTo ] );
+	}, [ returnFocusTo, preview ] );
 
 	useKeyboardNav( {
 		direction: horizontal ? 'horizontal' : 'vertical',
